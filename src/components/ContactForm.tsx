@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { ArrowUpRight } from "@phosphor-icons/react";
 
 export type ContactFormValues = {
   name: string;
@@ -65,7 +66,7 @@ export default function ContactForm({ onSubmit }: { onSubmit?: ContactSubmitHand
       <label>پیام<textarea required rows={5} value={values.message} onChange={(event) => update("message", event.target.value)} /></label>
       {error && <p className="form-error" role="alert">{error}</p>}
       {result && <p className="form-message" role="status">{result}</p>}
-      <button className="button button-light contact-submit" type="submit" disabled={isSubmitting}>{isSubmitting ? "در حال آماده‌سازی…" : "ارسال پیام"}<span aria-hidden="true">↗</span></button>
+      <button className="button button-light contact-submit" type="submit" disabled={isSubmitting}>{isSubmitting ? "در حال آماده‌سازی…" : "ارسال پیام"}<ArrowUpRight size={18} weight="regular" aria-hidden="true" /></button>
     </form>
   );
 }

@@ -8,6 +8,7 @@ import type { ProductCategory } from "@/types";
 import HeroSlideshow from "@/components/HeroSlideshow";
 import ProductImage from "@/components/ProductImage";
 import BrandVideoSection from "@/components/BrandVideoSection";
+import { ArrowUpRight, Plus, Sparkle } from "@phosphor-icons/react";
 
 function formatPrice(price: number): string {
   return `${new Intl.NumberFormat("fa-IR").format(price)} تومان`;
@@ -25,12 +26,12 @@ function ProductCard({ product }: { product: (typeof products)[number] }) {
     <article className="product-card">
       <Link className="card-image" href={`/product/${product.slug}`}>
         <ProductImage src={product.images[0]} alt={product.name} productName={product.name} fill sizes="(max-width: 650px) 50vw, 25vw" />
-        <span className="card-arrow">↗</span>
+        <span className="card-arrow"><ArrowUpRight size={17} weight="regular" aria-hidden="true" /></span>
       </Link>
       <div className="card-meta"><span>{categoryLabels[product.category]}</span><span>{product.id.slice(-2)}</span></div>
       <div className="card-title-row">
         <Link href={`/product/${product.slug}`}><h3>{product.name}</h3></Link>
-        <button className="quick-add" type="button" onClick={() => addItem(product, product.availableColors[0])} aria-label={`افزودن ${product.name} به سبد`}>+</button>
+        <button className="quick-add" type="button" onClick={() => addItem(product, product.availableColors[0])} aria-label={`افزودن ${product.name} به سبد`}><Plus size={16} weight="regular" aria-hidden="true" /></button>
       </div>
       <p>{formatPrice(product.price)}</p>
     </article>
@@ -62,7 +63,7 @@ export default function Home() {
           {categories.map((category) => (
             <button className="category-card" key={category.key} type="button" onClick={() => { setActiveCategory(category.key); document.getElementById("collection")?.scrollIntoView({ behavior: "smooth" }); }}>
               <ProductImage src={category.image} alt={category.title} productName={category.title} fill sizes="(max-width: 700px) 100vw, 33vw" />
-              <span className="category-overlay" /><span className="category-number">{category.number}</span><span className="category-name">{category.title}<b>↗</b></span>
+              <span className="category-overlay" /><span className="category-number">{category.number}</span><span className="category-name">{category.title}<b><ArrowUpRight size={22} weight="regular" aria-hidden="true" /></b></span>
             </button>
           ))}
         </div>
@@ -76,7 +77,7 @@ export default function Home() {
       <BrandVideoSection />
 
       <section className="try-on-section shell" id="try-on">
-          <div className="try-on-content"><span className="eyebrow">در حال توسعه / ۱۴۰۳</span><h2>قبل از انتخاب، <em>خودتان را ببینید.</em></h2><p>تجربه تست مجازی ناوا به‌زودی آماده می‌شود. برای باخبر شدن از زمان عرضه، ایمیل خود را ثبت کنید.</p><form noValidate onSubmit={handleSubmit}><label className="sr-only" htmlFor="try-on-email">ایمیل</label><input id="try-on-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="ایمیل شما" /><button type="submit" aria-label="ثبت ایمیل">↗</button></form>{emailMessage && <p className="form-message" role="status">{emailMessage}</p>}</div><div className="try-on-mark">N<span>⌁</span></div>
+          <div className="try-on-content"><span className="eyebrow">در حال توسعه / ۱۴۰۳</span><h2>قبل از انتخاب، <em>خودتان را ببینید.</em></h2><p>تجربه تست مجازی ناوا به‌زودی آماده می‌شود. برای باخبر شدن از زمان عرضه، ایمیل خود را ثبت کنید.</p><form noValidate onSubmit={handleSubmit}><label className="sr-only" htmlFor="try-on-email">ایمیل</label><input id="try-on-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="ایمیل شما" /><button type="submit" aria-label="ثبت ایمیل"><ArrowUpRight size={18} weight="regular" aria-hidden="true" /></button></form>{emailMessage && <p className="form-message" role="status">{emailMessage}</p>}</div><div className="try-on-mark">N<Sparkle size={38} weight="thin" aria-hidden="true" /></div>
       </section>
     </main>
   );

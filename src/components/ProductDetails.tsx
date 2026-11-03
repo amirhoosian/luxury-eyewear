@@ -6,6 +6,7 @@ import { useCart } from "@/context/CartContext";
 import { categoryLabels } from "@/data/products";
 import type { Product } from "@/types";
 import ProductImage from "@/components/ProductImage";
+import { ArrowUpRight, Minus, Plus } from "@phosphor-icons/react";
 
 function formatPrice(price: number): string {
   return `${new Intl.NumberFormat("fa-IR").format(price)} تومان`;
@@ -57,14 +58,14 @@ export default function ProductDetails({ product }: { product: Product }) {
           </div>
           <div className="purchase-row">
             <div className="quantity-control large-control" aria-label="تعداد">
-              <button type="button" onClick={() => setQuantity((current) => Math.max(1, current - 1))} aria-label="کم کردن">−</button>
+              <button type="button" onClick={() => setQuantity((current) => Math.max(1, current - 1))} aria-label="کم کردن"><Minus size={15} weight="regular" aria-hidden="true" /></button>
               <span>{quantity}</span>
-              <button type="button" onClick={() => setQuantity((current) => current + 1)} aria-label="زیاد کردن">+</button>
+              <button type="button" onClick={() => setQuantity((current) => current + 1)} aria-label="زیاد کردن"><Plus size={15} weight="regular" aria-hidden="true" /></button>
             </div>
             <button className="button button-light add-button" type="button" onClick={addToCart}>افزودن به سبد</button>
           </div>
           {feedback && <p className="success-message" role="status">{feedback}</p>}
-          <button className="try-on-button" type="button" onClick={() => setFeedback("تست زنده به‌زودی در ناوا فعال می‌شود.")}>تست زنده روی صورت <span>↗</span></button>
+          <button className="try-on-button" type="button" onClick={() => setFeedback("تست زنده به‌زودی در ناوا فعال می‌شود.")}>تست زنده روی صورت <ArrowUpRight size={19} weight="regular" aria-hidden="true" /></button>
           <div className="specifications">
             <span className="eyebrow">اندازه‌ها / میلی‌متر</span>
             <div className="spec-grid">

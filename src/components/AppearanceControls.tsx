@@ -1,6 +1,7 @@
 "use client";
 
 import { useAppearance, type AccentPalette } from "@/context/AppearanceContext";
+import { Moon, Sun } from "@phosphor-icons/react";
 
 const palettes: { key: AccentPalette; label: string }[] = [
   { key: "champagne", label: "شامپاین" },
@@ -16,7 +17,7 @@ export default function AppearanceControls({ compact = false }: { compact?: bool
   return (
     <div className={`appearance-controls ${compact ? "is-compact" : ""}`} aria-label="تنظیمات ظاهر">
       <button className="theme-toggle" type="button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={theme === "dark" ? "فعال کردن پوسته روشن" : "فعال کردن پوسته تیره"}>
-        <span aria-hidden="true">{theme === "dark" ? "☼" : "☾"}</span>
+        {theme === "dark" ? <Sun size={17} weight="regular" aria-hidden="true" /> : <Moon size={17} weight="regular" aria-hidden="true" />}
         {!compact && <span>{theme === "dark" ? "تیره" : "روشن"}</span>}
       </button>
       <div className="palette-picker" aria-label="پالت رنگی">

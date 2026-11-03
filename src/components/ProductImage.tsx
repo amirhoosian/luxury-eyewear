@@ -2,6 +2,7 @@
 
 import Image, { type ImageProps } from "next/image";
 import { useState } from "react";
+import { ArrowClockwise } from "@phosphor-icons/react";
 
 type ProductImageProps = Omit<ImageProps, "src" | "alt" | "onError" | "onLoad"> & {
   src: string;
@@ -43,7 +44,7 @@ function ProductImageState({ src, alt, productName, fallbackLabel, className, ..
           <span className="image-fallback-mark" aria-hidden="true">N</span>
           <span className="image-fallback-label">{fallbackLabel}</span>
           {productName && <strong>{productName}</strong>}
-          <button type="button" onClick={retry} aria-label={`تلاش دوباره برای تصویر ${productName ?? fallbackLabel}`}>تلاش دوباره <span aria-hidden="true">↗</span></button>
+          <button type="button" onClick={retry} aria-label={`تلاش دوباره برای تصویر ${productName ?? fallbackLabel}`}>تلاش دوباره <ArrowClockwise size={14} weight="regular" aria-hidden="true" /></button>
         </span>
       )}
     </span>

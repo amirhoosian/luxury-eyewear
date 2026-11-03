@@ -29,10 +29,26 @@ export type CartItem = {
   selectedColor: ProductColor;
 };
 
+export type Coupon = {
+  code: string;
+  label: string;
+  discountType: "percentage" | "fixed";
+  discountValue: number;
+  isDemo: boolean;
+};
+
+export type CouponApplyResult = {
+  success: boolean;
+  message: string;
+};
+
 export type CartContextValue = {
   cart: CartItem[];
   totalItems: number;
+  subtotal: number;
+  discountAmount: number;
   totalPrice: number;
+  appliedCoupon: Coupon | null;
   isCartOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
@@ -40,4 +56,6 @@ export type CartContextValue = {
   removeItem: (id: string, selectedColor?: ProductColor) => void;
   updateQuantity: (id: string, selectedColor: ProductColor, quantity: number) => void;
   clearCart: () => void;
+  applyCoupon: (code: string) => CouponApplyResult;
+  clearCoupon: () => void;
 };

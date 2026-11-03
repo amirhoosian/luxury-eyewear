@@ -1,5 +1,5 @@
 import type React from "react";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Home from "@/app/page";
 import CartDrawer from "@/components/CartDrawer";
@@ -47,17 +47,17 @@ afterEach(() => {
 });
 
 describe("navigation and cart UI", () => {
-  it("opens and closes the cart with the trigger, backdrop, and Escape", () => {
+  it("opens and closes the cart with the trigger, backdrop, and Escape", async () => {
     renderCartUi();
     fireEvent.click(screen.getByRole("button", { name: "باز کردن سبد خرید" }));
     expect(screen.getByRole("dialog", { name: "سبد خرید" })).toBeInTheDocument();
 
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByRole("dialog", { name: "سبد خرید" })).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "سبد خرید" })).not.toBeInTheDocument());
 
     fireEvent.click(screen.getByRole("button", { name: "باز کردن سبد خرید" }));
     fireEvent.click(screen.getByRole("button", { name: "بستن سبد خرید" }));
-    expect(screen.queryByRole("dialog", { name: "سبد خرید" })).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "سبد خرید" })).not.toBeInTheDocument());
   });
 
   it("updates quantity, removes an item, and clears the cart in the drawer", () => {
@@ -75,6 +75,23 @@ describe("navigation and cart UI", () => {
     fireEvent.click(screen.getByRole("button", { name: "افزودن محصول آزمایشی" }));
     fireEvent.click(within(screen.getByRole("dialog", { name: "سبد خرید" })).getByRole("button", { name: "پاک کردن سبد" }));
     expect(screen.getByText("سبد شما خالی است")).toBeInTheDocument();
+  });
+
+  it("validates, applies, and removes a coupon in the drawer", () => {
+    renderCartUi();
+    fireEvent.click(screen.getByRole("button", { name: "افزودن محصول آزمایشی" }));
+    const dialog = screen.getByRole("dialog", { name: "سبد خرید" });
+    const coupon = within(dialog).getByRole("textbox", { name: "کد تخفیف" });
+    fireEvent.change(coupon, { target: { value: "NOT-VALID" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "اعمال" }));
+    expect(within(dialog).getByText("کد تخفیف معتبر نیست یا منقضی شده است.")).toBeInTheDocument();
+
+    fireEvent.change(coupon, { target: { value: "NAVA-DEMO" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "اعمال" }));
+    expect(within(dialog).getByText("کد تخفیف با موفقیت اعمال شد.")).toBeInTheDocument();
+    expect(within(dialog).getByText("NAVA-DEMO")).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "حذف کد" }));
+    expect(within(dialog).getByText("کد تخفیف حذف شد.")).toBeInTheDocument();
   });
 
   it("opens the mobile menu and closes it after navigation", () => {

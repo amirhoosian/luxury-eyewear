@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { brandVideos, type BrandVideo } from "@/data/content";
 import ProductImage from "@/components/ProductImage";
+import { Play } from "@phosphor-icons/react";
 
 function VideoPreview({ video }: { video: BrandVideo }) {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -15,7 +16,7 @@ function VideoPreview({ video }: { video: BrandVideo }) {
     <div className="brand-video-poster">
       <ProductImage src={video.posterUrl} alt={video.title} fallbackLabel="پوستر ویدئو" productName="استودیو ناوا" fill sizes="(max-width: 850px) 100vw, 68vw" />
       <button className="video-play-button" type="button" onClick={() => video.videoUrl ? setIsPlaying(true) : undefined} aria-label={video.videoUrl ? `پخش ${video.title}` : "ویدئویی برای پخش موجود نیست"}>
-        <span aria-hidden="true">▶</span>
+         <Play size={18} weight="fill" aria-hidden="true" />
       </button>
       {!video.videoUrl && <span className="video-empty-state">ویدئوی کمپین به‌زودی اضافه می‌شود</span>}
     </div>

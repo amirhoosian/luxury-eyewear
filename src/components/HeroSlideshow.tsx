@@ -5,13 +5,13 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { categoryLabels, products } from "@/data/products";
 import type { Product, ProductCategory } from "@/types";
 import ProductImage from "@/components/ProductImage";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 
 type HeroSlide = {
   product: Product;
   headline: string;
   detail: string;
 };
-
 const heroSlides: HeroSlide[] = [
   { product: products[0], headline: "جزئیاتی که نگاه را عوض می‌کنند", detail: "خطوطی آرام با شیشه‌های دودی" },
   { product: products[1], headline: "شفافیت، در فرم روزمره", detail: "سیلوئتی سبک برای نگاه‌های تازه" },
@@ -20,7 +20,6 @@ const heroSlides: HeroSlide[] = [
   { product: products[4], headline: "نسخه‌ای محدود برای شب‌های آرام", detail: "عدسی‌هایی مه‌آلود در فرمی متمایز" },
   { product: products[5], headline: "رنگی خاکی؛ حضوری ماندگار", detail: "گوشه‌هایی نرم برای مجموعه‌ای بی‌زمان" },
 ];
-
 const motionQuery = "(prefers-reduced-motion: reduce)";
 
 function subscribeToMotionPreference(onChange: () => void): () => void {
@@ -37,7 +36,6 @@ function getMotionPreference(): boolean {
 function getServerMotionPreference(): boolean {
   return false;
 }
-
 function formatPrice(price: number): string {
   return `${new Intl.NumberFormat("fa-IR").format(price)} تومان`;
 }
@@ -113,7 +111,7 @@ export default function HeroSlideshow({ selectedCategory = "all" }: { selectedCa
                   <span className="hero-slide-detail">{slide.detail}</span>
                   <span className="hero-slide-product">فریم / {slide.product.name}</span>
                   <span className="hero-slide-price">{formatPrice(slide.product.price)}</span>
-                <Link className="button button-light hero-slide-cta" href={`/product/${slide.product.slug}`}>مشاهده محصول <span>↗</span></Link>
+                <Link className="button button-light hero-slide-cta" href={`/product/${slide.product.slug}`}>مشاهده محصول <ArrowUpRight size={18} weight="regular" aria-hidden="true" /></Link>
                 </span>
               )}
             </div>
@@ -122,15 +120,15 @@ export default function HeroSlideshow({ selectedCategory = "all" }: { selectedCa
       </div>
 
       <div className="hero-actions hero-static-actions">
-        <a className="text-link" href="#collection">مشاهده کلکسیون <span>↗</span></a>
-        <a className="text-link" href="#contact">تماس با ما <span>↗</span></a>
-        <a className="text-link" href="#try-on">تست مجازی هوشمند <span>↗</span></a>
+        <a className="text-link" href="#collection">مشاهده کلکسیون <ArrowUpRight size={16} weight="regular" aria-hidden="true" /></a>
+        <a className="text-link" href="#contact">تماس با ما <ArrowUpRight size={16} weight="regular" aria-hidden="true" /></a>
+        <a className="text-link" href="#try-on">تست مجازی هوشمند <ArrowUpRight size={16} weight="regular" aria-hidden="true" /></a>
       </div>
 
       <div className="hero-caption"><span>استودیو فریم / ۱۴۰۳</span><span>{String(currentIndex + 1).padStart(2, "0")} / {String(visibleSlides.length).padStart(2, "0")}</span></div>
 
       <div className="hero-controls" aria-label="کنترل اسلایدها">
-        <button className="hero-arrow" type="button" onClick={goToPrevious} aria-label="اسلاید قبلی">←</button>
+        <button className="hero-arrow" type="button" onClick={goToPrevious} aria-label="اسلاید قبلی"><ArrowLeft size={18} weight="regular" aria-hidden="true" /></button>
         <div className="hero-indicators">
           {visibleSlides.map((slide, index) => (
             <button
@@ -143,10 +141,10 @@ export default function HeroSlideshow({ selectedCategory = "all" }: { selectedCa
             />
           ))}
         </div>
-        <button className="hero-arrow" type="button" onClick={goToNext} aria-label="اسلاید بعدی">→</button>
+        <button className="hero-arrow" type="button" onClick={goToNext} aria-label="اسلاید بعدی"><ArrowRight size={18} weight="regular" aria-hidden="true" /></button>
       </div>
 
-      <div className="hero-scroll">پایین بروید <span>↓</span></div>
+      <div className="hero-scroll">پایین بروید <ArrowDown size={16} weight="regular" aria-hidden="true" /></div>
     </section>
   );
 }
