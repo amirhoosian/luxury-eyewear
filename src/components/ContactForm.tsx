@@ -1,0 +1,71 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+
+export type ContactFormValues = {
+  name: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+};
+
+export type ContactSubmitResult = { ok: boolean; message: string };
+export type ContactSubmitHandler = (values: ContactFormValues) => ContactSubmitResult | Promise<ContactSubmitResult>;
+
+const initialValues: ContactFormValues = { name: "", email: "", phone: "", subject: "", message: "" };
+
+export default function ContactForm({ onSubmit }: { onSubmit?: ContactSubmitHandler }) {
+  const [values, setValues] = useState<ContactFormValues>(initialValues);
+  const [error, setError] = useState("");
+  const [result, setResult] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const update = (field: keyof ContactFormValues, value: string) => {
+    setValues((current) => ({ ...current, [field]: value }));
+    setError("");
+    setResult("");
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!values.name.trim() || !values.email.trim() || !values.subject.trim() || !values.message.trim()) {
+      setError("لطفاً همه فیلدهای ضروری را تکمیل کنید.");
+      return;
+    }
+    if (!/^\S+@\S+\.\S+$/.test(values.email)) {
+      setError("لطفاً یک ایمیل معتبر وارد کنید.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const response = onSubmit ? await onSubmit(values) : { ok: true, message: "پیام شما برای اتصال آینده آماده شد؛ ارسال واقعی هنوز فعال نیست." };
+      if (response.ok) {
+        setResult(response.message);
+        setValues(initialValues);
+      } else {
+        setError(response.message);
+      }
+    } catch {
+      setError("در آماده‌سازی پیام مشکلی پیش آمد. دوباره تلاش کنید.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <form className="contact-form" noValidate onSubmit={handleSubmit} aria-busy={isSubmitting}>
+      <div className="contact-form-grid">
+        <label>نام و نام خانوادگی<input required value={values.name} onChange={(event) => update("name", event.target.value)} /></label>
+        <label>ایمیل<input required type="email" value={values.email} onChange={(event) => update("email", event.target.value)} /></label>
+        <label>تلفن <span>(اختیاری)</span><input type="tel" value={values.phone} onChange={(event) => update("phone", event.target.value)} /></label>
+        <label>موضوع<input required value={values.subject} onChange={(event) => update("subject", event.target.value)} /></label>
+      </div>
+      <label>پیام<textarea required rows={5} value={values.message} onChange={(event) => update("message", event.target.value)} /></label>
+      {error && <p className="form-error" role="alert">{error}</p>}
+      {result && <p className="form-message" role="status">{result}</p>}
+      <button className="button button-light contact-submit" type="submit" disabled={isSubmitting}>{isSubmitting ? "در حال آماده‌سازی…" : "ارسال پیام"}<span aria-hidden="true">↗</span></button>
+    </form>
+  );
+}

@@ -1,0 +1,126 @@
+import type { Product, ProductCategory } from "@/types";
+
+export const categoryLabels: Record<ProductCategory, string> = {
+  sunglasses: "آفتابی",
+  optical: "طبی",
+  limited: "محدود",
+};
+
+export const products: Product[] = [
+  {
+    id: "sahand-01",
+    name: "سهند مشکی",
+    slug: "sahand-black",
+    price: 12800000,
+    images: [
+      "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1577803645773-f96470509666?auto=format&fit=crop&w=1200&q=85",
+    ],
+    category: "sunglasses",
+    description:
+      "فریمی معماری‌شده با خطوطی آرام و شیشه‌های دودی؛ برای روزهایی که جزئیات، حرف اول را می‌زنند.",
+    dimensions: { frameWidth: 143, bridgeWidth: 20, templeLength: 145 },
+    availableColors: [
+      { name: "مشکی عمیق", value: "#111111" },
+      { name: "کهربایی", value: "#87654a" },
+    ],
+  },
+  {
+    id: "baran-02",
+    name: "باران شفاف",
+    slug: "baran-clear",
+    price: 10900000,
+    images: [
+      "https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1508296695146-257a814070b4?auto=format&fit=crop&w=1200&q=85",
+    ],
+    category: "optical",
+    description:
+      "سیلوئت شفاف و سبک باران، تعادلی میان نگاه روزمره و زبان طراحی معاصر است.",
+    dimensions: { frameWidth: 140, bridgeWidth: 19, templeLength: 143 },
+    availableColors: [
+      { name: "شفاف", value: "#d8d4cb" },
+      { name: "دودی", value: "#6e6c68" },
+    ],
+  },
+  {
+    id: "darya-03",
+    name: "دریا نقره‌ای",
+    slug: "darya-silver",
+    price: 14600000,
+    images: [
+      "https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1200&q=85",
+    ],
+    category: "sunglasses",
+    description:
+      "دریا با پل فلزی ظریف و فرم کشیده، ترجمانی مینیمال از نور و حرکت است.",
+    dimensions: { frameWidth: 145, bridgeWidth: 18, templeLength: 140 },
+    availableColors: [
+      { name: "نقره‌ای", value: "#a9adb0" },
+      { name: "طلایی مات", value: "#b1a083" },
+    ],
+  },
+  {
+    id: "arvand-04",
+    name: "اروند خاکستری",
+    slug: "arvand-grey",
+    price: 11500000,
+    images: [
+      "https://images.unsplash.com/photo-1508296695146-257a814070b4?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=1200&q=85",
+    ],
+    category: "optical",
+    description:
+      "اروند، فریمی با حجم کنترل‌شده و پل نرم برای استفاده طولانی و بی‌وقفه.",
+    dimensions: { frameWidth: 138, bridgeWidth: 21, templeLength: 145 },
+    availableColors: [
+      { name: "خاکستری سنگی", value: "#696b69" },
+      { name: "مشکی", value: "#161616" },
+    ],
+  },
+  {
+    id: "mah-05",
+    name: "ماه شماره پنج",
+    slug: "mah-number-five",
+    price: 19800000,
+    images: [
+      "https://images.unsplash.com/photo-1577803645773-f96470509666?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?auto=format&fit=crop&w=1200&q=85",
+    ],
+    category: "limited",
+    description:
+      "نسخه‌ای محدود با عدسی‌های مه‌آلود و فرمی که از سکوت شب الهام گرفته است.",
+    dimensions: { frameWidth: 147, bridgeWidth: 17, templeLength: 148 },
+    availableColors: [
+      { name: "دودی مه‌آلود", value: "#474849" },
+      { name: "قهوه‌ای شب", value: "#453932" },
+    ],
+  },
+  {
+    id: "nava-06",
+    name: "نوا خاکی",
+    slug: "nava-earth",
+    price: 13200000,
+    images: [
+      "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=1200&q=85",
+    ],
+    category: "limited",
+    description:
+      "نوا با رنگ خاکی گرم و گوشه‌های نرم، امضایی آرام برای مجموعه‌ای بی‌زمان است.",
+    dimensions: { frameWidth: 141, bridgeWidth: 20, templeLength: 142 },
+    availableColors: [
+      { name: "خاکی", value: "#9a806b" },
+      { name: "زیتونی تیره", value: "#4e5143" },
+    ],
+  },
+];
+
+export function getProductBySlug(slug: string): Product | undefined {
+  return products.find((product) => product.slug === slug);
+}
+
+export function filterProductsByCategory(category: ProductCategory | "all"): Product[] {
+  return category === "all" ? products : products.filter((product) => product.category === category);
+}

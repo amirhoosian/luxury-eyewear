@@ -1,69 +1,83 @@
-import Image from "next/image";
+"use client";
+
+import Link from "next/link";
+import { FormEvent, useState } from "react";
+import { categoryLabels, filterProductsByCategory, products } from "@/data/products";
+import { useCart } from "@/context/CartContext";
+import type { ProductCategory } from "@/types";
+import HeroSlideshow from "@/components/HeroSlideshow";
+import ProductImage from "@/components/ProductImage";
+import BrandVideoSection from "@/components/BrandVideoSection";
+
+function formatPrice(price: number): string {
+  return `${new Intl.NumberFormat("fa-IR").format(price)} تومان`;
+}
+
+const categories: { key: ProductCategory; title: string; number: string; image: string }[] = [
+  { key: "sunglasses", title: "آفتابی", number: "۰۱", image: products[0].images[0] },
+  { key: "optical", title: "طبی", number: "۰۲", image: products[1].images[0] },
+  { key: "limited", title: "محدود", number: "۰۳", image: products[4].images[0] },
+];
+
+function ProductCard({ product }: { product: (typeof products)[number] }) {
+  const { addItem } = useCart();
+  return (
+    <article className="product-card">
+      <Link className="card-image" href={`/product/${product.slug}`}>
+        <ProductImage src={product.images[0]} alt={product.name} productName={product.name} fill sizes="(max-width: 650px) 50vw, 25vw" />
+        <span className="card-arrow">↗</span>
+      </Link>
+      <div className="card-meta"><span>{categoryLabels[product.category]}</span><span>{product.id.slice(-2)}</span></div>
+      <div className="card-title-row">
+        <Link href={`/product/${product.slug}`}><h3>{product.name}</h3></Link>
+        <button className="quick-add" type="button" onClick={() => addItem(product, product.availableColors[0])} aria-label={`افزودن ${product.name} به سبد`}>+</button>
+      </div>
+      <p>{formatPrice(product.price)}</p>
+    </article>
+  );
+}
 
 export default function Home() {
+  const [activeCategory, setActiveCategory] = useState<ProductCategory | "all">("all");
+  const [email, setEmail] = useState("");
+  const [emailMessage, setEmailMessage] = useState("");
+  const visibleProducts = filterProductsByCategory(activeCategory);
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!email.trim() || !email.includes("@")) {
+      setEmailMessage("لطفاً یک ایمیل معتبر وارد کنید.");
+      return;
+    }
+    setEmailMessage("ایمیل شما ثبت نشد؛ این فرم در حال حاضر فقط نمایشی است.");
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main>
+      <HeroSlideshow selectedCategory={activeCategory} />
+
+      <section className="category-section shell" id="categories">
+        <div className="section-heading"><div><span className="eyebrow">انتخاب بر اساس حال‌وهوا</span><h2>برای هر نگاه، <em>یک فرم</em></h2></div><span className="section-index">۰۱ / ۰۳</span></div>
+        <div className="category-grid">
+          {categories.map((category) => (
+            <button className="category-card" key={category.key} type="button" onClick={() => { setActiveCategory(category.key); document.getElementById("collection")?.scrollIntoView({ behavior: "smooth" }); }}>
+              <ProductImage src={category.image} alt={category.title} productName={category.title} fill sizes="(max-width: 700px) 100vw, 33vw" />
+              <span className="category-overlay" /><span className="category-number">{category.number}</span><span className="category-name">{category.title}<b>↗</b></span>
+            </button>
+          ))}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="collection-section shell" id="collection">
+        <div className="section-heading collection-heading"><div><span className="eyebrow">اشیای پوشیدنی</span><h2>کلکسیون <em>ناوا</em></h2></div><div className="filter-tabs"><button className={activeCategory === "all" ? "active" : ""} onClick={() => setActiveCategory("all")} type="button">همه</button>{categories.map((category) => <button className={activeCategory === category.key ? "active" : ""} onClick={() => setActiveCategory(category.key)} type="button" key={category.key}>{category.title}</button>)}</div></div>
+        <div className="product-grid">{visibleProducts.map((product) => <ProductCard key={product.id} product={product} />)}</div>
+      </section>
+
+      <BrandVideoSection />
+
+      <section className="try-on-section shell" id="try-on">
+          <div className="try-on-content"><span className="eyebrow">در حال توسعه / ۱۴۰۳</span><h2>قبل از انتخاب، <em>خودتان را ببینید.</em></h2><p>تجربه تست مجازی ناوا به‌زودی آماده می‌شود. برای باخبر شدن از زمان عرضه، ایمیل خود را ثبت کنید.</p><form noValidate onSubmit={handleSubmit}><label className="sr-only" htmlFor="try-on-email">ایمیل</label><input id="try-on-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="ایمیل شما" /><button type="submit" aria-label="ثبت ایمیل">↗</button></form>{emailMessage && <p className="form-message" role="status">{emailMessage}</p>}</div><div className="try-on-mark">N<span>⌁</span></div>
+      </section>
+    </main>
   );
 }
