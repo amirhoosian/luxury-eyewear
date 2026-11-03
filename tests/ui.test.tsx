@@ -95,10 +95,19 @@ describe("navigation and cart UI", () => {
   });
 
   it("opens the mobile menu and closes it after navigation", () => {
-    render(<CartProvider><Navbar /></CartProvider>);
+    render(<CartProvider><Navbar /><CartDrawer /></CartProvider>);
     const menu = screen.getByRole("button", { name: "باز کردن منو" });
+    expect(screen.getByRole("button", { name: "باز کردن سبد خرید" })).toHaveClass("desktop-cart-trigger");
+    expect(screen.getByRole("button", { name: /باز کردن سبد خرید، 0 کالا/ })).toHaveClass("mobile-cart-trigger");
     fireEvent.click(menu);
     expect(menu).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(screen.getByRole("button", { name: /باز کردن سبد خرید، 0 کالا/ }));
+    expect(screen.getByRole("dialog", { name: "سبد خرید" })).toBeInTheDocument();
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(screen.getByRole("button", { name: "بستن سبد خرید" }));
+    expect(screen.getByRole("button", { name: "باز کردن منو" })).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(menu);
     fireEvent.click(screen.getByRole("link", { name: "کلکسیون" }));
     expect(screen.getByRole("button", { name: "باز کردن منو" })).toHaveAttribute("aria-expanded", "false");
   });
