@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" fill="none">
+  <circle cx="320" cy="320" r="252" stroke="#8a8d88" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="320" cy="320" r="292" stroke="#c2a878" stroke-opacity="0.16" stroke-width="1"/>
+  <circle cx="320" cy="320" r="170" fill="#c2a878" fill-opacity="0.06"/>
+  <g stroke="#6f7370" stroke-width="4" stroke-linecap="round">
+    <rect x="88" y="236" width="164" height="118" rx="56"/>
+    <rect x="388" y="236" width="164" height="118" rx="56"/>
+    <path d="M252 268 Q320 240 388 268"/>
+    <path d="M88 268 L20 250"/>
+    <path d="M552 268 L620 250"/>
+    <path d="M282 356 Q288 384 306 392"/>
+    <path d="M358 356 Q352 384 334 392"/>
+  </g>
+  <g stroke="#8a8d88" stroke-opacity="0.5" stroke-width="2.5">
+    <rect x="108" y="256" width="124" height="78" rx="40"/>
+    <rect x="408" y="256" width="124" height="78" rx="40"/>
+  </g>
+  <g fill="#c2a878">
+    <circle cx="96" cy="268" r="7"/>
+    <circle cx="544" cy="268" r="7"/>
+    <rect x="284" y="250" width="72" height="6" rx="3"/>
+  </g>
+  <path d="M320 420 v36 M320 420 l-12 14 M320 420 l12 14" stroke="#c2a878" stroke-opacity="0.7" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

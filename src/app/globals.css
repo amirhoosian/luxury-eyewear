@@ -424,6 +424,21 @@ em { color: var(--accent-strong); }
 .contact-form input::placeholder, .contact-form textarea::placeholder { color: var(--color-input-placeholder); }
 .contact-form input:focus, .contact-form textarea:focus { border-color: var(--color-focus); }
 .video-play-button { border-color: var(--color-on-image); background: rgba(10,11,10,.58); color: var(--color-on-image); }
+
+/* 3D hero stage */
+.hero-stage { position: relative; order: 1; min-width: 0; height: clamp(340px, 42vw, 560px); overflow: hidden; border: 1px solid var(--line); background: radial-gradient(130% 130% at 30% 18%, var(--accent-soft), transparent 62%), var(--panel); }
+.hero-stage-poster { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; padding: 7%; object-fit: contain; transition: opacity .9s ease; }
+.hero-stage.is-ready .hero-stage-poster { opacity: 0; }
+.hero-stage-canvas { position: absolute; z-index: 1; inset: 0; opacity: 0; transition: opacity 1.2s ease .15s; }
+.hero-stage.is-ready .hero-stage-canvas { opacity: 1; }
+.hero-stage-canvas canvas { touch-action: pan-y; pointer-events: none; }
+.hero .hero-caption { color: var(--color-text-muted); }
+@media (max-width: 850px) { .hero-stage { height: 340px; } }
+@media (max-width: 560px) { .hero-stage { height: 300px; } .hero-stage-poster { padding: 12%; } }
+
+/* Long store details must wrap on small screens (nowrap is desktop-only). */
+@media (max-width: 560px) { .footer-column { white-space: normal; } }
+
 .video-empty-state { background: rgba(10,11,10,.72); color: var(--color-on-image); }
 .image-fallback { color: var(--color-text-muted); }
 .image-fallback strong { color: var(--color-page-text); }

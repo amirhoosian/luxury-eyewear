@@ -5,7 +5,7 @@ import { FormEvent, useState } from "react";
 import { categoryLabels, filterProductsByCategory, products } from "@/data/products";
 import { useCart } from "@/context/CartContext";
 import type { ProductCategory } from "@/types";
-import HeroSlideshow from "@/components/HeroSlideshow";
+import Hero from "@/components/Hero";
 import ProductImage from "@/components/ProductImage";
 import BrandVideoSection from "@/components/BrandVideoSection";
 import { ArrowUpRight, Plus, Sparkle } from "@phosphor-icons/react";
@@ -55,7 +55,7 @@ export default function Home() {
 
   return (
     <main>
-      <HeroSlideshow selectedCategory={activeCategory} />
+      <Hero />
 
       <section className="category-section shell" id="categories">
         <div className="section-heading"><div><span className="eyebrow">انتخاب بر اساس حال‌وهوا</span><h2>برای هر نگاه، <em>یک فرم</em></h2></div><span className="section-index">۰۱ / ۰۳</span></div>
