@@ -48,28 +48,17 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
-          <button
-            className="mobile-cart-trigger"
-            type="button"
-            onClick={() => { setIsMenuOpen(false); openCart(); }}
-            aria-label={`باز کردن سبد خرید، ${totalItems} کالا`}
-          >
-            <span>سبد خرید</span>
-            <span className="mobile-cart-meta">
-              <ShoppingBagOpen size={18} weight="regular" aria-hidden="true" />
-              <span className="cart-count" aria-label={`${totalItems} کالا در سبد`}>{totalItems}</span>
-            </span>
-          </button>
         </nav>
 
         <div className="nav-actions flex flex-col gap-1">
           <button
-            className="cart-trigger desktop-cart-trigger"
+            className="cart-trigger"
             type="button"
             onClick={openCart}
             aria-label="باز کردن سبد خرید"
           >
-            <span>سبد</span>
+            <span className="cart-label">سبد</span>
+            <ShoppingBagOpen className="cart-icon" size={19} weight="regular" aria-hidden="true" />
             <span
               className="cart-count"
               aria-label={`${totalItems} کالا در سبد`}
