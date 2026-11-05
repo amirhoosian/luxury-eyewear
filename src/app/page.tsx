@@ -1,42 +1,19 @@
 "use client";
 
-import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { categoryLabels, filterProductsByCategory, products } from "@/data/products";
-import { useCart } from "@/context/CartContext";
+import { filterProductsByCategory, products } from "@/data/products";
 import type { ProductCategory } from "@/types";
 import Hero from "@/components/Hero";
+import ProductCard from "@/components/ProductCard";
 import ProductImage from "@/components/ProductImage";
 import BrandVideoSection from "@/components/BrandVideoSection";
-import { ArrowUpRight, Plus, Sparkle } from "@phosphor-icons/react";
-
-function formatPrice(price: number): string {
-  return `${new Intl.NumberFormat("fa-IR").format(price)} تومان`;
-}
+import { ArrowUpRight, Sparkle } from "@phosphor-icons/react";
 
 const categories: { key: ProductCategory; title: string; number: string; image: string }[] = [
   { key: "sunglasses", title: "آفتابی", number: "۰۱", image: products[0].images[0] },
   { key: "optical", title: "طبی", number: "۰۲", image: products[1].images[0] },
   { key: "limited", title: "محدود", number: "۰۳", image: products[4].images[0] },
 ];
-
-function ProductCard({ product }: { product: (typeof products)[number] }) {
-  const { addItem } = useCart();
-  return (
-    <article className="product-card">
-      <Link className="card-image" href={`/product/${product.slug}`}>
-        <ProductImage src={product.images[0]} alt={product.name} productName={product.name} fill sizes="(max-width: 650px) 50vw, 25vw" />
-        <span className="card-arrow"><ArrowUpRight size={17} weight="regular" aria-hidden="true" /></span>
-      </Link>
-      <div className="card-meta"><span>{categoryLabels[product.category]}</span><span>{product.id.slice(-2)}</span></div>
-      <div className="card-title-row">
-        <Link href={`/product/${product.slug}`}><h3>{product.name}</h3></Link>
-        <button className="quick-add" type="button" onClick={() => addItem(product, product.availableColors[0])} aria-label={`افزودن ${product.name} به سبد`}><Plus size={16} weight="regular" aria-hidden="true" /></button>
-      </div>
-      <p>{formatPrice(product.price)}</p>
-    </article>
-  );
-}
 
 export default function Home() {
   const [activeCategory, setActiveCategory] = useState<ProductCategory | "all">("all");

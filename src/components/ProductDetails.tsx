@@ -65,7 +65,7 @@ export default function ProductDetails({ product }: { product: Product }) {
             <button className="button button-light add-button" type="button" onClick={addToCart}>افزودن به سبد</button>
           </div>
           {feedback && <p className="success-message" role="status">{feedback}</p>}
-          <button className="try-on-button" type="button" onClick={() => setFeedback("تست زنده به‌زودی در ناوا فعال می‌شود.")}>تست زنده روی صورت <ArrowUpRight size={19} weight="regular" aria-hidden="true" /></button>
+          <Link className="try-on-button" href={`/try-on?product=${product.slug}`}>تست زنده روی صورت <ArrowUpRight size={19} weight="regular" aria-hidden="true" /></Link>
           <div className="specifications">
             <span className="eyebrow">اندازه‌ها / میلی‌متر</span>
             <div className="spec-grid">

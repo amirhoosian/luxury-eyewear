@@ -27,9 +27,11 @@ export default function Footer() {
         </div>
         <div className="footer-column">
           <span className="eyebrow">دسترسی سریع</span>
+          <Link href="/products">فروشگاه</Link>
           <Link href="/#collection">کلکسیون</Link>
           <Link href="/#categories">دسته‌بندی‌ها</Link>
-          <Link href="/#try-on">تست مجازی</Link>
+          <Link href="/favorites">علاقه‌مندی‌ها</Link>
+          <Link href="/try-on">تست مجازی</Link>
         </div>
       </section>
       <div className="shell footer-bottom" style={{ flexDirection: "column", alignItems: "flex-start", gap: "8px" }}>

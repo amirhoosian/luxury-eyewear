@@ -6,6 +6,8 @@ import CartDrawer from "@/components/CartDrawer";
 import Navbar from "@/components/Navbar";
 import ProductDetails from "@/components/ProductDetails";
 import { CartProvider, useCart } from "@/context/CartContext";
+import { DemoAuthProvider } from "@/context/DemoAuthContext";
+import { FavoritesProvider } from "@/context/FavoritesContext";
 import { products } from "@/data/products";
 
 vi.mock("next/image", () => ({
@@ -32,13 +34,14 @@ function AddToCartProbe() {
     images: ["https://example.com/test.jpg"],
     category: "sunglasses",
     description: "محصول آزمایشی",
+    brand: "ناوا",
     dimensions: { frameWidth: 140, bridgeWidth: 20, templeLength: 145 },
     availableColors: [{ name: "مشکی", value: "#000" }],
   }, { name: "مشکی", value: "#000" })}>افزودن محصول آزمایشی</button>;
 }
 
 function renderCartUi() {
-  return render(<CartProvider><Navbar /><AddToCartProbe /><CartDrawer /></CartProvider>);
+  return render(<DemoAuthProvider><FavoritesProvider><CartProvider><Navbar /><AddToCartProbe /><CartDrawer /></CartProvider></FavoritesProvider></DemoAuthProvider>);
 }
 
 afterEach(() => {
@@ -95,7 +98,7 @@ describe("navigation and cart UI", () => {
   });
 
   it("opens the mobile menu and closes it after navigation", () => {
-    render(<CartProvider><Navbar /><CartDrawer /></CartProvider>);
+    render(<DemoAuthProvider><FavoritesProvider><CartProvider><Navbar /><CartDrawer /></CartProvider></FavoritesProvider></DemoAuthProvider>);
     const menu = screen.getByRole("button", { name: "باز کردن منو" });
     const cart = screen.getByRole("button", { name: "باز کردن سبد خرید" });
     expect(cart).toHaveClass("cart-trigger");
@@ -113,7 +116,7 @@ describe("navigation and cart UI", () => {
 
 describe("homepage interactions", () => {
   it("filters products through category cards and provides real destinations", () => {
-    render(<CartProvider><Home /></CartProvider>);
+    render(<DemoAuthProvider><FavoritesProvider><CartProvider><Home /></CartProvider></FavoritesProvider></DemoAuthProvider>);
 
     expect(screen.getByRole("link", { name: /مشاهده کلکسیون/ })).toHaveAttribute("href", "#collection");
     expect(screen.getByRole("link", { name: /تماس با ما/ })).toHaveAttribute("href", "#contact");
@@ -127,7 +130,7 @@ describe("homepage interactions", () => {
   });
 
   it("validates the teaser email without claiming to store it or run AI", () => {
-    render(<CartProvider><Home /></CartProvider>);
+    render(<DemoAuthProvider><FavoritesProvider><CartProvider><Home /></CartProvider></FavoritesProvider></DemoAuthProvider>);
     const email = screen.getByLabelText("ایمیل");
     fireEvent.change(email, { target: { value: "not-an-email" } });
     fireEvent.click(screen.getByRole("button", { name: "ثبت ایمیل" }));
@@ -141,7 +144,7 @@ describe("homepage interactions", () => {
 
   it("selects a product color, changes quantity, and confirms the add action", () => {
     const product = products[0];
-    render(<CartProvider><Navbar /><ProductDetails product={product} /></CartProvider>);
+    render(<DemoAuthProvider><FavoritesProvider><CartProvider><Navbar /><ProductDetails product={product} /></CartProvider></FavoritesProvider></DemoAuthProvider>);
 
     fireEvent.click(screen.getByRole("button", { name: "انتخاب رنگ کهربایی" }));
     fireEvent.click(screen.getAllByRole("button", { name: "زیاد کردن" })[0]);

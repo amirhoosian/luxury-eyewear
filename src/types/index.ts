@@ -21,6 +21,23 @@ export type Product = {
   description: string;
   dimensions: FrameDimensions;
   availableColors: ProductColor[];
+  /** Demo-only house line; the Directus schema will provide the real brand relation. */
+  brand: string;
+  isFeatured?: boolean;
+};
+
+export type ProductSortKey = "newest" | "price-asc" | "price-desc" | "featured";
+
+export type CatalogFilters = {
+  query?: string;
+  category?: ProductCategory | "all";
+  brand?: string | "all";
+  sort?: ProductSortKey;
+};
+
+export type CatalogFacets = {
+  brands: { name: string; count: number }[];
+  categories: { key: ProductCategory; label: string; count: number }[];
 };
 
 export type CartItem = {
@@ -58,4 +75,42 @@ export type CartContextValue = {
   clearCart: () => void;
   applyCoupon: (code: string) => CouponApplyResult;
   clearCoupon: () => void;
+};
+
+export type OrderItem = {
+  productName: string;
+  productSlug: string;
+  colorName: string;
+  quantity: number;
+  price: number;
+};
+
+export type OrderStatus = "pending" | "processing" | "shipped" | "delivered" | "cancelled";
+
+export type Order = {
+  id: string;
+  items: OrderItem[];
+  total: number;
+  status: OrderStatus;
+  createdAt: string;
+};
+
+export type DemoUser = {
+  name: string;
+  email: string;
+  phone: string;
+};
+
+export type FavoriteContextValue = {
+  favorites: string[];
+  isFavorite: (productId: string) => boolean;
+  toggleFavorite: (productId: string) => void;
+  clearFavorites: () => void;
+};
+
+export type DemoAuthContextValue = {
+  user: DemoUser | null;
+  /** Registers the frontend demo session only; real auth arrives with the Directus phase. */
+  signInDemo: (user: DemoUser) => void;
+  signOutDemo: () => void;
 };

@@ -3,10 +3,15 @@
 import Link from "next/link";
 import { useState } from "react";
 import AppearanceControls from "@/components/AppearanceControls";
+import SearchOverlay from "@/components/SearchOverlay";
 import { useCart } from "@/context/CartContext";
+import { useDemoAuth } from "@/context/DemoAuthContext";
+import { useFavorites } from "@/context/FavoritesContext";
+import { Heart, MagnifyingGlass, User } from "@phosphor-icons/react";
 import { ShoppingBagOpen } from "@phosphor-icons/react";
 
 const links = [
+  { href: "/products", label: "فروشگاه" },
   { href: "/#collection", label: "کلکسیون" },
   { href: "/#categories", label: "دستهبندیها" },
   { href: "/#story", label: "داستان ما" },
@@ -14,7 +19,14 @@ const links = [
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { totalItems, openCart } = useCart();
+  const { favorites } = useFavorites();
+  const { user } = useDemoAuth();
+  const accountHref = user ? "/account" : "/login";
+  const accountLabel = user ? "حساب کاربری" : "ورود";
+
+  const closeAll = () => setIsMenuOpen(false);
 
   return (
     <header className="site-header">
@@ -43,32 +55,50 @@ export default function Navbar() {
             <Link
               key={link.href}
               href={link.href}
-              onClick={() => setIsMenuOpen(false)}
+              onClick={closeAll}
             >
               {link.label}
             </Link>
           ))}
+          <Link className="main-nav-mobile-link" href={accountHref} onClick={closeAll}>
+            {accountLabel}
+          </Link>
         </nav>
 
-        <div className="nav-actions flex flex-col gap-1">
-          <button
-            className="cart-trigger"
-            type="button"
-            onClick={openCart}
-            aria-label="باز کردن سبد خرید"
-          >
-            <span className="cart-label">سبد</span>
-            <ShoppingBagOpen className="cart-icon" size={19} weight="regular" aria-hidden="true" />
-            <span
-              className="cart-count"
-              aria-label={`${totalItems} کالا در سبد`}
+        <div className="nav-actions">
+          <div className="nav-icon-group">
+            <button className="icon-button nav-icon-trigger" type="button" onClick={() => setIsSearchOpen(true)} aria-label="باز کردن جستجو">
+              <MagnifyingGlass size={19} weight="regular" aria-hidden="true" />
+            </button>
+            <Link className="icon-button nav-icon-trigger" href="/favorites" onClick={closeAll} aria-label={`علاقه‌مندی‌ها، ${favorites.length} کالا`}>
+              <Heart size={19} weight={favorites.length > 0 ? "fill" : "regular"} aria-hidden="true" />
+              {favorites.length > 0 && <span className="nav-count" aria-hidden="true">{favorites.length}</span>}
+            </Link>
+            <Link className="icon-button nav-icon-trigger" href={accountHref} onClick={closeAll} aria-label={accountLabel}>
+              <User size={19} weight="regular" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="nav-actions-primary flex flex-col gap-1">
+            <button
+              className="cart-trigger"
+              type="button"
+              onClick={openCart}
+              aria-label="باز کردن سبد خرید"
             >
-              {totalItems}
-            </span>
-          </button>
-          <AppearanceControls compact />
+              <span className="cart-label">سبد</span>
+              <ShoppingBagOpen className="cart-icon" size={19} weight="regular" aria-hidden="true" />
+              <span
+                className="cart-count"
+                aria-label={`${totalItems} کالا در سبد`}
+              >
+                {totalItems}
+              </span>
+            </button>
+            <AppearanceControls compact />
+          </div>
         </div>
       </div>
+      {isSearchOpen && <SearchOverlay onClose={() => setIsSearchOpen(false)} />}
     </header>
   );
 }

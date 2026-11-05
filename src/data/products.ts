@@ -24,6 +24,8 @@ export const products: Product[] = [
       { name: "مشکی عمیق", value: "#111111" },
       { name: "کهربایی", value: "#87654a" },
     ],
+    brand: "ناوا",
+    isFeatured: true
   },
   {
     id: "baran-02",
@@ -42,6 +44,8 @@ export const products: Product[] = [
       { name: "شفاف", value: "#d8d4cb" },
       { name: "دودی", value: "#6e6c68" },
     ],
+    brand: "استودیو ناوا",
+    isFeatured: false
   },
   {
     id: "darya-03",
@@ -60,6 +64,8 @@ export const products: Product[] = [
       { name: "نقره‌ای", value: "#a9adb0" },
       { name: "طلایی مات", value: "#b1a083" },
     ],
+    brand: "ناوا",
+    isFeatured: true
   },
   {
     id: "arvand-04",
@@ -78,6 +84,8 @@ export const products: Product[] = [
       { name: "خاکستری سنگی", value: "#696b69" },
       { name: "مشکی", value: "#161616" },
     ],
+    brand: "استودیو ناوا",
+    isFeatured: false
   },
   {
     id: "mah-05",
@@ -96,6 +104,8 @@ export const products: Product[] = [
       { name: "دودی مه‌آلود", value: "#474849" },
       { name: "قهوه‌ای شب", value: "#453932" },
     ],
+    brand: "ماه",
+    isFeatured: true
   },
   {
     id: "nava-06",
@@ -114,6 +124,8 @@ export const products: Product[] = [
       { name: "خاکی", value: "#9a806b" },
       { name: "زیتونی تیره", value: "#4e5143" },
     ],
+    brand: "ماه",
+    isFeatured: false
   },
 ];
 
