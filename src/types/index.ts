@@ -3,6 +3,8 @@ export type ProductCategory = "sunglasses" | "optical" | "limited";
 export type ProductColor = {
   name: string;
   value: string;
+  /** شناسه گزینه (variant) در Directus؛ رنگ‌ها از گزینه‌های واقعی محصول می‌آیند. */
+  variantId?: number;
 };
 
 export type FrameDimensions = {
@@ -16,65 +18,71 @@ export type Product = {
   name: string;
   slug: string;
   price: number;
+  basePrice: number;
+  onSale: boolean;
   images: string[];
-  category: ProductCategory;
+  category: string;
+  categoryLabel: string | null;
   description: string;
-  dimensions: FrameDimensions;
-  availableColors: ProductColor[];
-  /** Demo-only house line; the Directus schema will provide the real brand relation. */
+  /** اسلاگ برند از Directus؛ برندهای واقعی در فاز بک‌اند تعریف شده‌اند. */
   brand: string;
-  isFeatured?: boolean;
+  brandSlug: string | null;
+  specifications: [string, string][];
+  availableColors: ProductColor[];
+  isFeatured: boolean;
+  inStock: boolean;
+  stockQuantity: number;
 };
 
 export type ProductSortKey = "newest" | "price-asc" | "price-desc" | "featured";
 
 export type CatalogFilters = {
   query?: string;
-  category?: ProductCategory | "all";
-  brand?: string | "all";
+  category?: string;
+  brand?: string;
   sort?: ProductSortKey;
+  page?: number;
+  perPage?: number;
 };
 
 export type CatalogFacets = {
-  brands: { name: string; count: number }[];
-  categories: { key: ProductCategory; label: string; count: number }[];
+  brands: { slug: string; name: string; count: number }[];
+  categories: { slug: string; name: string; count: number }[];
+};
+
+export type CatalogPage = {
+  products: Product[];
+  total: number;
+  page: number;
+  perPage: number;
+  totalPages: number;
 };
 
 export type CartItem = {
   product: Product;
   quantity: number;
-  selectedColor: ProductColor;
+  selectedColor: ProductColor | null;
+  variantId?: number | null;
+  /** شناسه ردیف سبد سمت سرور برای کاربران واردشده. */
+  serverItemId?: number;
 };
 
-export type Coupon = {
-  code: string;
-  label: string;
-  discountType: "percentage" | "fixed";
-  discountValue: number;
-  isDemo: boolean;
-};
 
-export type CouponApplyResult = {
-  success: boolean;
-  message: string;
-};
 
 export type CartContextValue = {
   cart: CartItem[];
   totalItems: number;
   subtotal: number;
-  discountAmount: number;
   totalPrice: number;
-  appliedCoupon: Coupon | null;
   isCartOpen: boolean;
+  /** true وقتی سبد کاربر واردشده از سرور خوانده می‌شود. */
+  serverCartActive: boolean;
   openCart: () => void;
   closeCart: () => void;
-  addItem: (product: Product, selectedColor: ProductColor, quantity?: number) => void;
-  removeItem: (id: string, selectedColor?: ProductColor) => void;
-  updateQuantity: (id: string, selectedColor: ProductColor, quantity: number) => void;
+  addItem: (product: Product, selectedColor: ProductColor | null, quantity?: number) => Promise<void>;
+  removeItem: (id: string, variantId?: number | null) => Promise<void>;
+  updateQuantity: (id: string, variantId: number | null | undefined, quantity: number) => Promise<void>;
   clearCart: () => void;
-  applyCoupon: (code: string) => CouponApplyResult;
-  clearCoupon: () => void;
 };
 
 export type OrderItem = {
@@ -95,22 +103,9 @@ export type Order = {
   createdAt: string;
 };
 
-export type DemoUser = {
-  name: string;
-  email: string;
-  phone: string;
-};
-
 export type FavoriteContextValue = {
   favorites: string[];
   isFavorite: (productId: string) => boolean;
   toggleFavorite: (productId: string) => void;
   clearFavorites: () => void;
-};
-
-export type DemoAuthContextValue = {
-  user: DemoUser | null;
-  /** Registers the frontend demo session only; real auth arrives with the Directus phase. */
-  signInDemo: (user: DemoUser) => void;
-  signOutDemo: () => void;
 };

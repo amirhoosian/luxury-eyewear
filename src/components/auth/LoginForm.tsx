@@ -6,14 +6,14 @@ import { FormEvent, useState } from "react";
 import AuthShell from "@/components/auth/AuthShell";
 import Field from "@/components/auth/Field";
 import PasswordField from "@/components/auth/PasswordField";
-import { useDemoAuth } from "@/context/DemoAuthContext";
+import { useSession } from "@/context/SessionContext";
 import { requestLogin } from "@/services/auth";
 import { ArrowUpRight } from "@phosphor-icons/react";
 
 export default function LoginForm() {
   const router = useRouter();
-  const { signInDemo, user } = useDemoAuth();
-  const [email, setEmail] = useState(user?.email ?? "");
+  const { signIn } = useSession();
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -25,15 +25,16 @@ export default function LoginForm() {
     setMessage(null);
     setFieldErrors({});
     const result = await requestLogin(email, password);
-    setIsSubmitting(false);
     if (result.success && result.user) {
-      signInDemo(result.user);
+      signIn(result.user);
       setMessage({ kind: "success", text: result.message });
       router.push("/account");
+      router.refresh();
       return;
     }
     setFieldErrors(result.fieldErrors ?? {});
     setMessage({ kind: "error", text: result.message });
+    setIsSubmitting(false);
   };
 
   return (

@@ -21,9 +21,9 @@ describe("product catalog", () => {
       expect(product.images.every((image) => image.startsWith("https://"))).toBe(true);
       expect(product.availableColors.length).toBeGreaterThan(0);
       expect(product.availableColors.every((color) => color.name && color.value)).toBe(true);
-      expect(product.dimensions.frameWidth).toBeGreaterThan(0);
-      expect(product.dimensions.bridgeWidth).toBeGreaterThan(0);
-      expect(product.dimensions.templeLength).toBeGreaterThan(0);
+      expect(product.basePrice).toBeGreaterThanOrEqual(0);
+      expect(product.inStock).toBeTypeOf("boolean");
+      expect(product.slug).toBeTruthy();
     }
   });
 

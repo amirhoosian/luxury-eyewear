@@ -3,7 +3,7 @@ import { Vazirmatn } from "next/font/google";
 import SiteShell from "@/components/SiteShell";
 import { AppearanceProvider } from "@/context/AppearanceContext";
 import { CartProvider } from "@/context/CartContext";
-import { DemoAuthProvider } from "@/context/DemoAuthContext";
+import { SessionProvider } from "@/context/SessionContext";
 import { FavoritesProvider } from "@/context/FavoritesContext";
 import "./globals.css";
 
@@ -22,13 +22,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="fa" dir="rtl" className={vazirmatn.variable}>
       <body>
         <AppearanceProvider>
-          <DemoAuthProvider>
+          <SessionProvider>
             <FavoritesProvider>
               <CartProvider>
                 <SiteShell>{children}</SiteShell>
               </CartProvider>
             </FavoritesProvider>
-          </DemoAuthProvider>
+          </SessionProvider>
         </AppearanceProvider>
       </body>
     </html>

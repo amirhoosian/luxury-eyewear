@@ -1,47 +1,79 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { useDemoAuth } from "@/context/DemoAuthContext";
-import { validateEmail } from "@/services/auth";
+import { useEffect, useState } from "react";
 import Field from "@/components/auth/Field";
 
+type Profile = { first_name: string; last_name: string; phone: string | null };
+
 export default function ProfilePanel() {
-  const { user, signInDemo } = useDemoAuth();
-  const [name, setName] = useState(user?.name ?? "");
-  const [phone, setPhone] = useState(user?.phone ?? "");
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phone, setPhone] = useState("");
   const [feedback, setFeedback] = useState<{ kind: "error" | "success"; text: string } | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
 
-  if (!user) return null;
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      // ایجاد پروفایل در اولین ورود و سپس خواندن آن
+      await fetch("/api/commerce/profile", { method: "POST" }).catch(() => undefined);
+      const response = await fetch("/api/commerce/profile", { cache: "no-store" }).catch(() => null);
+      if (cancelled) return;
+      if (response?.ok) {
+        const payload = await response.json().catch(() => null);
+        const data = payload?.data as Profile | undefined;
+        if (data) {
+          setProfile(data);
+          setFirstName(data.first_name ?? "");
+          setLastName(data.last_name ?? "");
+          setPhone(data.phone ?? "");
+        }
+      } else {
+        setFeedback({ kind: "error", text: "خواندن پروفایل ممکن نشد. صفحه را دوباره بارگذاری کنید." });
+      }
+      setIsLoading(false);
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const save = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!name.trim()) {
-      setFeedback({ kind: "error", text: "نام و نام خانوادگی را وارد کنید." });
+    setIsSaving(true);
+    setFeedback(null);
+    const response = await fetch("/api/commerce/profile", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ first_name: firstName.trim(), last_name: lastName.trim(), phone: phone.trim() }),
+    }).catch(() => null);
+    setIsSaving(false);
+    if (response?.ok) {
+      setFeedback({ kind: "success", text: "پروفایل به‌روزرسانی شد." });
       return;
     }
-    if (phone && !/^09\d{9}$/.test(phone.replace(/\s/g, ""))) {
-      setFeedback({ kind: "error", text: "شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود." });
-      return;
-    }
-    const emailError = validateEmail(user.email);
-    if (emailError) {
-      setFeedback({ kind: "error", text: emailError });
-      return;
-    }
-    signInDemo({ ...user, name: name.trim(), phone: phone.replace(/\s/g, "") });
-    setFeedback({ kind: "success", text: "پروفایل نمایشی به‌روزرسانی شد." });
+    const payload = await response?.json().catch(() => null);
+    setFeedback({ kind: "error", text: payload?.message ?? "ذخیره پروفایل ممکن نشد." });
   };
+
+  if (isLoading) return <p className="form-message" role="status">در حال خواندن پروفایل…</p>;
 
   return (
     <section className="account-panel" aria-label="پروفایل">
       <h2>پروفایل</h2>
-      <form className="account-form" onSubmit={submit} noValidate>
-        <Field label="نام و نام خانوادگی" value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" />
-        <Field label="ایمیل" value={user.email} readOnly hint="ایمیل در نسخه نمایشی قابل تغییر نیست." dir="ltr" />
+      <form className="account-form" onSubmit={save} noValidate>
+        <div className="field-grid">
+          <Field label="نام" value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" />
+          <Field label="نام خانوادگی" value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" />
+        </div>
         <Field label="شماره موبایل" value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="tel" autoComplete="tel" dir="ltr" placeholder="۰۹۱۲۳۴۵۶۷۸۹" />
         {feedback && <p className={feedback.kind === "error" ? "form-error" : "form-message"} role={feedback.kind === "error" ? "alert" : "status"}>{feedback.text}</p>}
-        <button className="button button-light" type="submit">ذخیره تغییرات</button>
+        <button className="button button-light" type="submit" disabled={isSaving}>{isSaving ? "در حال ذخیره…" : "ذخیره تغییرات"}</button>
       </form>
+      {profile === null && <p className="demo-note">پروفایل شما در اولین ذخیره‌سازی ساخته می‌شود.</p>}
     </section>
   );
 }

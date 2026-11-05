@@ -1,17 +1,14 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import CartDrawer from "@/components/CartDrawer";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 
-export default function SiteShell({ children }: { children: ReactNode }) {
+function ShellChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const isAdmin = pathname.startsWith("/admin");
-
-  if (isAdmin) return <>{children}</>;
-
+  if (pathname.startsWith("/admin")) return <>{children}</>;
   return (
     <>
       <Navbar />
@@ -19,5 +16,14 @@ export default function SiteShell({ children }: { children: ReactNode }) {
       <Footer />
       <CartDrawer />
     </>
+  );
+}
+
+export default function SiteShell({ children }: { children: ReactNode }) {
+  return (
+    /* در پیش‌رندر مسیرهای داینامیک، خود محتوا به‌عنوان جای‌نگه‌دار رندر می‌شود. */
+    <Suspense fallback={<>{children}</>}>
+      <ShellChrome>{children}</ShellChrome>
+    </Suspense>
   );
 }

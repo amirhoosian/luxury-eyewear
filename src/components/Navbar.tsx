@@ -5,8 +5,8 @@ import { useState } from "react";
 import AppearanceControls from "@/components/AppearanceControls";
 import SearchOverlay from "@/components/SearchOverlay";
 import { useCart } from "@/context/CartContext";
-import { useDemoAuth } from "@/context/DemoAuthContext";
 import { useFavorites } from "@/context/FavoritesContext";
+import { useSession } from "@/context/SessionContext";
 import { Heart, MagnifyingGlass, User } from "@phosphor-icons/react";
 import { ShoppingBagOpen } from "@phosphor-icons/react";
 
@@ -22,7 +22,7 @@ export default function Navbar() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { totalItems, openCart } = useCart();
   const { favorites } = useFavorites();
-  const { user } = useDemoAuth();
+  const { user } = useSession();
   const accountHref = user ? "/account" : "/login";
   const accountLabel = user ? "حساب کاربری" : "ورود";
 

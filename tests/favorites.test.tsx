@@ -4,6 +4,7 @@ import ProductCard from "@/components/ProductCard";
 import FavoritesList from "@/components/favorites/FavoritesList";
 import { FavoritesProvider } from "@/context/FavoritesContext";
 import { CartProvider } from "@/context/CartContext";
+import { SessionProvider } from "@/context/SessionContext";
 import { products } from "@/data/products";
 
 vi.mock("next/link", () => ({
@@ -19,7 +20,7 @@ vi.mock("next/image", () => ({
 }));
 
 function renderCard(product = products[0]) {
-  return render(<CartProvider><FavoritesProvider><ProductCard product={product} /></FavoritesProvider></CartProvider>);
+  return render(<SessionProvider><FavoritesProvider><CartProvider><ProductCard product={product} /></CartProvider></FavoritesProvider></SessionProvider>);
 }
 
 afterEach(cleanup);
@@ -35,7 +36,7 @@ describe("favorites", () => {
 
   it("shows saved products and clears the list", async () => {
     window.localStorage.setItem("nava-eyewear-favorites", JSON.stringify([products[0].id]));
-    render(<CartProvider><FavoritesProvider><FavoritesList /></FavoritesProvider></CartProvider>);
+    render(<SessionProvider><FavoritesProvider><CartProvider><FavoritesList /></CartProvider></FavoritesProvider></SessionProvider>);
     expect(screen.getByText("سهند مشکی")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "پاک کردن همه" }));
     expect(screen.getByText(/هنوز علاقه‌مندی ندارید/)).toBeInTheDocument();

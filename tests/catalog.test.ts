@@ -1,65 +1,89 @@
 // @vitest-environment node
 
 import { describe, expect, it } from "vitest";
-import { getBestsellingProducts, getCatalogFacets, getFeaturedProducts, getRelatedProducts, listProducts } from "@/services/catalog";
-import { requestLogin, requestNewPassword, requestRegistration } from "@/services/auth";
+import { mapProduct, assetUrl, effectivePrice } from "@/lib/directus/mappers";
+import { validateEmail, validatePassword } from "@/services/auth";
+import type { DirectusProduct } from "@/lib/directus/types";
 
-describe("catalog service", () => {
-  it("filters products by category, brand, and query", () => {
-    expect(listProducts({ category: "optical" }).every((product) => product.category === "optical")).toBe(true);
-    expect(listProducts({ brand: "ماه" }).every((product) => product.brand === "ماه")).toBe(true);
-    expect(listProducts({ query: "سهند" }).map((product) => product.slug)).toEqual(["sahand-black"]);
-    expect(listProducts({ category: "optical", query: "سهند" }).length).toBe(0);
+const BASE = "https://eyewear.ro6ot.ir";
+
+const productRow: DirectusProduct = {
+  id: 1,
+  slug: "aviator-classic",
+  name_fa: "عینک آفتابی اویاتور کلاسیک",
+  name_en: "Aviator Classic",
+  description_fa: "توضیح فارسی",
+  description_en: null,
+  sku: "AV-1",
+  price: "1290000.00",
+  sale_price: "1090000.00",
+  stock_quantity: 10,
+  availability: "in_stock",
+  is_featured: true,
+  status: "published",
+  frame_material: "فلز",
+  frame_shape: "اویاتور",
+  lens_type: null,
+  lens_color: "دودی",
+  frame_color: null,
+  target_audience: null,
+  brand_id: { id: 1, slug: "aurora", name_fa: "Aurora", name_en: "Aurora" },
+  category_id: { id: 1, slug: "sunglasses", name_fa: "عینک آفتابی", name_en: "Sunglasses" },
+  images: [
+    { id: 1, sort: 2, image: "bbbb", alt_text_fa: null, alt_text_en: null },
+    { id: 2, sort: 1, image: "aaaa", alt_text_fa: null, alt_text_en: null },
+  ],
+  variants: [
+    { id: 7, name_fa: "طلایی", name_en: "Gold", price: null, sale_price: null, stock_quantity: 3, attributes: { color: "#c9a76a" } },
+  ],
+};
+
+describe("directus product mapping", () => {
+  it("maps a product row to the storefront shape with sorted asset URLs", () => {
+    const product = mapProduct(productRow, BASE);
+    expect(product.id).toBe("1");
+    expect(product.name).toBe("عینک آفتابی اویاتور کلاسیک");
+    expect(product.price).toBe(1090000);
+    expect(product.basePrice).toBe(1290000);
+    expect(product.onSale).toBe(true);
+    expect(product.images).toEqual([
+      `${BASE}/assets/aaaa`,
+      `${BASE}/assets/bbbb`,
+    ]);
+    expect(product.brand).toBe("Aurora");
+    expect(product.brandSlug).toBe("aurora");
+    expect(product.categoryLabel).toBe("عینک آفتابی");
+    expect(product.inStock).toBe(true);
+    expect(product.specifications).toContainEqual(["جنس فریم", "فلز"]);
   });
 
-  it("sorts by price ascending and descending", () => {
-    const ascending = listProducts({ sort: "price-asc" }).map((product) => product.price);
-    const descending = listProducts({ sort: "price-desc" }).map((product) => product.price);
-    expect([...ascending].sort((a, b) => a - b)).toEqual(ascending);
-    expect([...descending].sort((a, b) => b - a)).toEqual(descending);
+  it("maps variants to selectable colors with variant ids", () => {
+    const product = mapProduct(productRow, BASE);
+    expect(product.availableColors).toEqual([{ name: "طلایی", value: "#c9a76a", variantId: 7 }]);
   });
 
-  it("provides facets and curated selections", () => {
-    const facets = getCatalogFacets();
-    expect(facets.brands.length).toBeGreaterThan(1);
-    expect(facets.categories.map((category) => category.key)).toContain("sunglasses");
-    expect(getFeaturedProducts().every((product) => product.isFeatured)).toBe(true);
-    expect(getBestsellingProducts()).toHaveLength(4);
+  it("builds resized asset urls and tolerates missing images", () => {
+    expect(assetUrl(BASE, "abc", { width: 400 })).toBe(`${BASE}/assets/abc?width=400&format=webp`);
+    expect(assetUrl(BASE, null)).toBeNull();
+    expect(mapProduct({ ...productRow, images: [] }, BASE).images).toEqual([]);
   });
 
-  it("returns related products without the product itself", () => {
-    const base = listProducts()[0];
-    const related = getRelatedProducts(base, 4);
-    expect(related).toHaveLength(4);
-    expect(related.some((product) => product.id === base.id)).toBe(false);
+  it("parses Directus money strings consistently", () => {
+    expect(effectivePrice("1290000.00", null)).toBe(1290000);
+    expect(effectivePrice("1290000.00", "0.00")).toBe(0);
   });
 });
 
-describe("demo auth service", () => {
-  it("rejects invalid login fields with Persian messages", async () => {
-    const result = await requestLogin("not-an-email", "");
-    expect(result.success).toBe(false);
-    expect(result.fieldErrors?.email).toBe("قالب ایمیل معتبر نیست.");
-    expect(result.fieldErrors?.password).toBe("رمز عبور را وارد کنید.");
+describe("auth validation rules", () => {
+  it("validates email formats with Persian messages", () => {
+    expect(validateEmail("")).toBe("ایمیل را وارد کنید.");
+    expect(validateEmail("not-an-email")).toBe("قالب ایمیل معتبر نیست.");
+    expect(validateEmail("sara@example.com")).toBeUndefined();
   });
 
-  it("validates registration confirmation and password strength", async () => {
-    const result = await requestRegistration("سارا", "sara@example.com", "short", "other");
-    expect(result.success).toBe(false);
-    expect(result.fieldErrors?.password).toContain("۸");
-    expect(result.fieldErrors?.confirmPassword).toBe("تکرار رمز عبور با رمز عبور یکسان نیست.");
-  });
-
-  it("accepts a valid registration as a demo session", async () => {
-    const result = await requestRegistration("سارا احمدی", "sara@example.com", "secret123", "secret123");
-    expect(result.success).toBe(true);
-    expect(result.user).toEqual({ name: "سارا احمدی", email: "sara@example.com", phone: "" });
-  });
-
-  it("validates the new password form", async () => {
-    const weak = await requestNewPassword("12345678", "12345678");
-    expect(weak.fieldErrors?.password).toContain("حرف و عدد");
-    const mismatch = await requestNewPassword("secret123", "other123");
-    expect(mismatch.fieldErrors?.confirmPassword).toBeTruthy();
+  it("requires long passwords with letters and digits", () => {
+    expect(validatePassword("short1")).toContain("۱۲");
+    expect(validatePassword("onlyletterslong")).toContain("حرف و عدد");
+    expect(validatePassword("goodpassword123")).toBeUndefined();
   });
 });

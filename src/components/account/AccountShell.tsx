@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { useDemoAuth } from "@/context/DemoAuthContext";
+import { useSession } from "@/context/SessionContext";
 import { SignOut } from "@phosphor-icons/react";
 
 const accountLinks = [
@@ -13,15 +13,23 @@ const accountLinks = [
 ];
 
 export default function AccountShell({ children }: { children: ReactNode }) {
-  const { user, signOutDemo } = useDemoAuth();
+  const { user, status, signOut } = useSession();
   const pathname = usePathname();
+
+  if (status === "loading") {
+    return (
+      <main className="account-page shell">
+        <p className="form-message" role="status">در حال بررسی نشست…</p>
+      </main>
+    );
+  }
 
   if (!user) {
     return (
       <main className="account-page shell">
         <div className="empty-state">
           <strong>برای مشاهده حساب کاربری وارد شوید.</strong>
-          <p>این بخش در نسخه نمایشی با یک نشست محلی آزمایشی کار می‌کند.</p>
+          <p>اطلاعات حساب و سفارش‌ها فقط برای صاحب حساب نمایش داده می‌شود.</p>
           <Link className="button button-light" href="/login">ورود به حساب</Link>
         </div>
       </main>
@@ -32,7 +40,7 @@ export default function AccountShell({ children }: { children: ReactNode }) {
     <main className="account-page shell">
       <header className="page-heading">
         <span className="eyebrow">حساب کاربری</span>
-        <h1>{user.name}</h1>
+        <h1>{[user.firstName, user.lastName].filter(Boolean).join(" ") || user.email}</h1>
         <p>{user.email}</p>
       </header>
       <div className="account-layout">
@@ -42,7 +50,7 @@ export default function AccountShell({ children }: { children: ReactNode }) {
               {link.label}
             </Link>
           ))}
-          <button className="account-signout" type="button" onClick={signOutDemo}>
+          <button className="account-signout" type="button" onClick={() => void signOut()}>
             <SignOut size={16} weight="regular" aria-hidden="true" /> خروج از حساب
           </button>
         </nav>

@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { getProductBySlug } from "@/services/catalog";
 import { Camera, ImageSquare, Stop } from "@phosphor-icons/react";
 
 type Mode = "idle" | "starting" | "camera" | "photo" | "denied";
@@ -33,9 +33,8 @@ function FrameOverlay({ scale, offsetY }: { scale: number; offsetY: number }) {
 }
 
 export default function TryOnStudio() {
-  const router = useRouter();
-  const productSlug = useSearchParams().get("product");
-  const product = productSlug ? getProductBySlug(productSlug) : undefined;
+  const productName = useSearchParams().get("name") ?? undefined;
+  const productSlug = useSearchParams().get("product") ?? undefined;
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [mode, setMode] = useState<Mode>("idle");
@@ -114,10 +113,10 @@ export default function TryOnStudio() {
             <ImageSquare size={18} weight="regular" aria-hidden="true" /> آپلود عکس
             <input type="file" accept="image/*" onChange={pickPhoto} className="sr-only" aria-label="انتخاب عکس از دستگاه" />
           </label>
-          {product && (
-            <button className="text-link" type="button" onClick={() => router.push(`/product/${product.slug}`)}>
-              بازگشت به {product.name}
-            </button>
+          {productSlug && (
+            <Link className="text-link" href={`/product/${productSlug}`}>
+              بازگشت به {productName ?? "محصول"}
+            </Link>
           )}
         </div>
 
