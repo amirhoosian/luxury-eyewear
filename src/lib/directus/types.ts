@@ -36,8 +36,18 @@ export type DirectusProduct = {
   lens_color: string | null;
   frame_color: string | null;
   target_audience: string | null;
-  brand_id: { id: number; slug: string; name_fa: string; name_en: string | null } | null;
-  category_id: { id: number; slug: string; name_fa: string; name_en: string | null } | null;
+  brand_id: {
+    id: number;
+    slug: string;
+    name_fa: string;
+    name_en: string | null;
+  } | null;
+  category_id: {
+    id: number;
+    slug: string;
+    name_fa: string;
+    name_en: string | null;
+  } | null;
   images?: DirectusProductImage[];
   variants?: DirectusProductVariant[];
 };
@@ -79,6 +89,7 @@ export type DirectusUser = {
   email: string;
   first_name: string | null;
   last_name: string | null;
+  role: string | null;
 };
 
 export type CommerceProfile = {

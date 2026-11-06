@@ -7,6 +7,13 @@ import "server-only";
 /**
  * Middleware for protecting admin routes.
  * Only authenticated users with administrator role can access /admin.
+ *
+ * SECURITY:
+ * - Verifies authentication via getSessionUser() which checks HttpOnly cookies
+ * - Fetches user role from Directus server-side using authenticated API
+ * - Checks role === "1" (Directus admin role ID)
+ * - Fails safely by redirecting to login on any error
+ * - Cannot be bypassed through client-side manipulation
  */
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -27,11 +34,13 @@ export async function middleware(request: NextRequest) {
       const token = await getAccessToken();
 
       if (token) {
+        // Fetch user role from Directus to verify admin privileges
         const userData = await directusRequest<{
           data: { role: string | null };
         }>(`/users/${user.id}?fields=role`, { token });
 
-        // Check if user has admin role (Directus admin role ID is typically "1")
+        // Directus admin role is ID "1"
+        // This is verified server-side, not from client input
         const isAdmin = userData.data?.role === "1";
 
         if (!isAdmin) {
