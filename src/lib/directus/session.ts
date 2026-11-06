@@ -17,8 +17,13 @@ export async function setSessionCookies(accessToken: string, refreshToken: strin
     sameSite: "lax",
     secure: isProduction,
   } as const;
-  store.set(ACCESS_COOKIE, accessToken, { ...base, path: "/", maxAge: accessMaxAge });
-  store.set(REFRESH_COOKIE, refreshToken, { ...base, path: "/", maxAge: REFRESH_MAX_AGE });
+  try {
+    store.set(ACCESS_COOKIE, accessToken, { ...base, path: "/", maxAge: accessMaxAge });
+    store.set(REFRESH_COOKIE, refreshToken, { ...base, path: "/", maxAge: REFRESH_MAX_AGE });
+  } catch {
+    // بی‌ضرر: در Server Component و Middleware نوشتن کوکی مجاز نیست؛
+    // توکن‌های تازه در همان درخواست استفاده و توسط Route Handlerها ست می‌شوند.
+  }
 }
 
 export async function clearSessionCookies(): Promise<void> {
@@ -42,10 +47,42 @@ async function fetchMe(token: string): Promise<DirectusUser> {
   return result.data;
 }
 
+/**
+ * تازه‌سازی توکن با قفل مشترک ماژول.
+ * Directus در هر بار استفاده، refresh_token را می‌چرخاند؛ اگر دو درخواست
+ * هم‌زمان با یک توکن تازه‌سازی کنند، دومی شکست می‌خورد و نشست پاک می‌شود.
+ * با به‌اشتراک‌گذاری یک درخواستِ در جریان، همهٔ فراخواننده‌ها نتیجهٔ یکی را
+ * می‌گیرند و کوکی‌های پاسخ خودشان را با همان توکن‌های تازه می‌نویسند.
+ */
+type RefreshedTokens = { accessToken: string; refreshToken: string } | null;
+
+let refreshInFlight: Promise<RefreshedTokens> | null = null;
+
+function refreshSession(): Promise<RefreshedTokens> {
+  if (!refreshInFlight) {
+    refreshInFlight = (async (): Promise<RefreshedTokens> => {
+      const refreshToken = await readCookie(REFRESH_COOKIE);
+      if (!refreshToken) return null;
+      try {
+        const refreshed = await directusRequest<DirectusAuthResponse>("/auth/refresh", {
+          method: "POST",
+          body: { refresh_token: refreshToken, mode: "json" },
+          revalidate: 0,
+        });
+        return { accessToken: refreshed.data.access_token, refreshToken: refreshed.data.refresh_token };
+      } catch {
+        return null;
+      }
+    })().finally(() => {
+      refreshInFlight = null;
+    });
+  }
+  return refreshInFlight;
+}
+
 /** نشست فعلی را می‌خواند و در صورت انقضای توکن، آن را تازه می‌کند (فقط داخل Route Handler). */
 export async function getSessionUser(): Promise<SessionUser | null> {
   const accessToken = await readCookie(ACCESS_COOKIE);
-  const refreshToken = await readCookie(REFRESH_COOKIE);
   if (accessToken) {
     try {
       const user = await fetchMe(accessToken);
@@ -54,19 +91,13 @@ export async function getSessionUser(): Promise<SessionUser | null> {
       if (!(error instanceof DirectusError) || error.status !== 401) return null;
     }
   }
-  if (!refreshToken) return null;
-  try {
-    const refreshed = await directusRequest<DirectusAuthResponse>("/auth/refresh", {
-      method: "POST",
-      body: { refresh_token: refreshToken, mode: "json" },
-      revalidate: 0,
-    });
-    await setSessionCookies(refreshed.data.access_token, refreshed.data.refresh_token);
-    return toSessionUser(await fetchMe(refreshed.data.access_token));
-  } catch {
+  const refreshed = await refreshSession();
+  if (!refreshed) {
     await clearSessionCookies();
     return null;
   }
+  await setSessionCookies(refreshed.accessToken, refreshed.refreshToken);
+  return toSessionUser(await fetchMe(refreshed.accessToken));
 }
 
 function toSessionUser(user: DirectusUser): SessionUser {
@@ -89,20 +120,13 @@ export async function getAccessToken(): Promise<string | null> {
       if (!(error instanceof DirectusError) || error.status !== 401) return null;
     }
   }
-  const refreshToken = await readCookie(REFRESH_COOKIE);
-  if (!refreshToken) return null;
-  try {
-    const refreshed = await directusRequest<DirectusAuthResponse>("/auth/refresh", {
-      method: "POST",
-      body: { refresh_token: refreshToken, mode: "json" },
-      revalidate: 0,
-    });
-    await setSessionCookies(refreshed.data.access_token, refreshed.data.refresh_token);
-    return refreshed.data.access_token;
-  } catch {
+  const refreshed = await refreshSession();
+  if (!refreshed) {
     await clearSessionCookies();
     return null;
   }
+  await setSessionCookies(refreshed.accessToken, refreshed.refreshToken);
+  return refreshed.accessToken;
 }
 
 export async function loginWithDirectus(email: string, password: string): Promise<{ accessToken: string; refreshToken: string; user: DirectusUser }> {
