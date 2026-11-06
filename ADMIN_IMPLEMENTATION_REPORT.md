@@ -291,3 +291,9 @@ DIRECTUS_URL=http://127.0.0.1:8055 npm run start   # local Docker Directus
 Local backend: `cd luxury-eyewear-backend && docker compose up -d` and run
 `node scripts/bootstrap.mjs && node scripts/bootstrap-commerce.mjs` once, then
 `node scripts/provision-owner.mjs`.
+
+## 12. Release
+Implemented scope was committed as `8b95fb8` (2026-11-06), pushed to
+`amirhoosian/luxury-eyewear` `main`, and deployed to Vercel Production
+(deployment READY, alias https://luxury-eyewear.vercel.app). Post-deployment
+smoke tests passed — see `PRODUCTION_RELEASE_REPORT.md`.

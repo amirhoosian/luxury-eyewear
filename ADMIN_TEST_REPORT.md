@@ -134,3 +134,11 @@ driven).
   confirm-dialog pattern (shared `ConfirmButton` component verified twice).
 - Mobile responsiveness was reviewed via CSS breakpoints (existing admin responsive
   rules + new rules at 1000/760px) but not pixel-tested on real devices.
+
+## 7. Release verification (2026-11-06)
+All checks re-run at release time on the committed tree (`8b95fb8`):
+TypeScript 0 errors · ESLint 0 errors/0 warnings · vitest 41/41 · production
+build OK. Read-only smoke tests on the live production deployment
+(https://luxury-eyewear.vercel.app) passed for homepage, catalog, product
+detail, product images, admin login, auth redirects/401s and account page —
+full matrix in `PRODUCTION_RELEASE_REPORT.md`.

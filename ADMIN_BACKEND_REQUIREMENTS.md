@@ -82,3 +82,9 @@ Repo reference: `luxury-eyewear-backend` (extension:
   Owner is provisioned via `scripts/provision-owner.mjs`, `BANK_TRANSFER_*` env
   vars are set (card-to-card fails closed while `configured: false`), and product
   image files are moved into the `store-media` folder (they currently 403).
+
+## 10. Release status
+The panel is deployed to production (commit `8b95fb8`). Items 1–5 above remain
+the live production gaps; the storefront is fully functional with manual
+card-to-card payments once the production bootstrap and `BANK_TRANSFER_*` env
+vars are completed (item 9).
