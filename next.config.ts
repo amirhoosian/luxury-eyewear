@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "eyewear.ro6ot.ir" },
+      { protocol: "http", hostname: "localhost" },
+      { protocol: "https", hostname: "luxury-eyewear.vercel.app" },
     ],
     // Product assets are the store's own trusted SVG files served from the
     // backend; the optimizer rejects SVG unless this is enabled.

@@ -1,9 +1,12 @@
-import type { DirectusProduct, DirectusProductVariant } from "./types";
 import type { Product, ProductColor } from "@/types";
+import type { DirectusProduct, DirectusProductVariant } from "./types";
 
 /** تبدیل پاسخ Directus به ساختارهای رابط کاربری (تابع خالص؛ بدون دسترسی شبکه). */
 
-export function effectivePrice(price: string, salePrice: string | null): number {
+export function effectivePrice(
+  price: string,
+  salePrice: string | null,
+): number {
   const value = Number(salePrice ?? price);
   return Number.isFinite(value) ? value : 0;
 }
@@ -12,14 +15,20 @@ export function variantPrice(variant: DirectusProductVariant): number {
   return effectivePrice(variant.price ?? "0", variant.sale_price);
 }
 
-export function assetUrl(baseUrl: string, fileId: string | null | undefined, params?: { width?: number; height?: number }): string | null {
+export function assetUrl(
+  baseUrl: string,
+  fileId: string | null | undefined,
+  params?: { width?: number; height?: number },
+): string | null {
   if (!fileId) return null;
   const query = new URLSearchParams();
   if (params?.width) query.set("width", String(params.width));
   if (params?.height) query.set("height", String(params.height));
   if (query.size > 0) query.set("format", "webp");
   const suffix = query.size > 0 ? `?${query.toString()}` : "";
-  return `${baseUrl.replace(/\/$/, "")}/assets/${fileId}${suffix}`;
+  // Use the Next.js asset proxy instead of direct Directus URL
+  // This handles authentication and caching properly
+  return `/api/assets/${fileId}${suffix}`;
 }
 
 export function mapProduct(row: DirectusProduct, baseUrl: string): Product {
@@ -31,7 +40,10 @@ export function mapProduct(row: DirectusProduct, baseUrl: string): Product {
 
   const colors: ProductColor[] = (row.variants ?? []).map((variant) => ({
     name: variant.name_fa ?? variant.name_en ?? `گزینه ${variant.id}`,
-    value: typeof variant.attributes?.color === "string" ? variant.attributes.color : "#565a56",
+    value:
+      typeof variant.attributes?.color === "string"
+        ? variant.attributes.color
+        : "#565a56",
     variantId: variant.id,
   }));
 
@@ -41,7 +53,10 @@ export function mapProduct(row: DirectusProduct, baseUrl: string): Product {
     slug: row.slug,
     price: effectivePrice(row.price, row.sale_price),
     basePrice: Number(row.price) || 0,
-    onSale: row.sale_price != null && Number(row.sale_price) > 0 && Number(row.sale_price) !== Number(row.price),
+    onSale:
+      row.sale_price != null &&
+      Number(row.sale_price) > 0 &&
+      Number(row.sale_price) !== Number(row.price),
     images,
     category: row.category_id?.slug ?? "other",
     categoryLabel: row.category_id?.name_fa ?? null,
