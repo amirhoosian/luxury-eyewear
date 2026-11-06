@@ -92,6 +92,13 @@ export type DirectusUser = {
   role: string | null;
 };
 
+export type DirectusRole = {
+  id: string;
+  name: string;
+  admin_access: boolean | null;
+  app_access: boolean | null;
+};
+
 export type CommerceProfile = {
   id: number;
   first_name: string;

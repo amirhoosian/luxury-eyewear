@@ -11,7 +11,7 @@ import "server-only";
  * SECURITY:
  * - Verifies authentication via getSessionUser() which checks HttpOnly cookies
  * - Fetches user role from Directus server-side using authenticated API
- * - Checks role === "1" (Directus admin role ID)
+ * - Checks role.admin_access flag (Directus built-in admin indicator)
  * - Fails safely by redirecting to login on any error
  * - Cannot be bypassed through client-side manipulation
  */
@@ -34,14 +34,22 @@ export async function middleware(request: NextRequest) {
       const token = await getAccessToken();
 
       if (token) {
-        // Fetch user role from Directus to verify admin privileges
+        // Fetch user role with admin_access flag from Directus
         const userData = await directusRequest<{
-          data: { role: string | null };
-        }>(`/users/${user.id}?fields=role`, { token });
+          data: {
+            role: {
+              id: string;
+              name: string;
+              admin_access: boolean | null;
+            } | null;
+          } | null;
+        }>(`/users/${user.id}?fields=role.id,role.name,role.admin_access`, {
+          token,
+        });
 
-        // Directus admin role is ID "1"
-        // This is verified server-side, not from client input
-        const isAdmin = userData.data?.role === "1";
+        // Check if user has admin access via role.admin_access flag
+        // This is the Directus built-in indicator for administrative privileges
+        const isAdmin = userData.data?.role?.admin_access === true;
 
         if (!isAdmin) {
           // User is authenticated but not an admin - redirect to account
