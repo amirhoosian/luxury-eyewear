@@ -6,12 +6,14 @@ import "server-only";
 
 /**
  * Middleware for protecting admin routes.
- * Only authenticated users with administrator role can access /admin.
+ * Only authenticated users whose role carries an admin_access policy can access /admin.
  *
  * SECURITY:
  * - Verifies authentication via getSessionUser() which checks HttpOnly cookies
  * - Fetches user role from Directus server-side using authenticated API
- * - Checks role.admin_access flag (Directus built-in admin indicator)
+ * - Checks admin_access on the policies attached to the role. Since Directus 11,
+ *   admin_access lives on policies (directus_access), not on the role itself —
+ *   requesting role.admin_access silently drops the whole role expansion.
  * - Fails safely by redirecting to login on any error
  * - Cannot be bypassed through client-side manipulation
  */
@@ -29,27 +31,33 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
 
-    // Check if user has administrator role
+    // Check whether the user's role has an admin_access policy
     try {
       const token = await getAccessToken();
 
       if (token) {
-        // Fetch user role with admin_access flag from Directus
-        const userData = await directusRequest<{
-          data: {
-            role: {
-              id: string;
-              name: string;
-              admin_access: boolean | null;
-            } | null;
-          } | null;
-        }>(`/users/${user.id}?fields=role.id,role.name,role.admin_access`, {
-          token,
-        });
-
-        // Check if user has admin access via role.admin_access flag
-        // This is the Directus built-in indicator for administrative privileges
-        const isAdmin = userData.data?.role?.admin_access === true;
+        let isAdmin = false;
+        try {
+          // Customers may not read their own `role` field (scoped directus_users
+          // permission) and cannot read directus_access at all — either case
+          // simply means the user is not an administrator.
+          const userData = await directusRequest<{
+            data: { role: string | null } | null;
+          }>(`/users/${user.id}?fields=role`, {
+            token,
+          });
+          const roleId = userData.data?.role;
+          if (roleId) {
+            const access = await directusRequest<{
+              data: { policy: { admin_access: boolean | null } | null }[] | null;
+            }>(`/access?filter[role][_eq]=${roleId}&fields=policy.admin_access`, {
+              token,
+            });
+            isAdmin = (access.data ?? []).some((row) => row.policy?.admin_access === true);
+          }
+        } catch {
+          isAdmin = false;
+        }
 
         if (!isAdmin) {
           // User is authenticated but not an admin - redirect to account
