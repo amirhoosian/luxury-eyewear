@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "eyewear.ro6ot.ir" },
     ],
+    // Product assets are the store's own trusted SVG files served from the
+    // backend; the optimizer rejects SVG unless this is enabled.
+    dangerouslyAllowSVG: true,
+    contentDispositionType: "attachment",
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
   cacheComponents: true,
   partialPrefetching: true,
