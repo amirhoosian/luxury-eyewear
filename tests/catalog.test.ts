@@ -47,8 +47,8 @@ describe("directus product mapping", () => {
     expect(product.basePrice).toBe(1290000);
     expect(product.onSale).toBe(true);
     expect(product.images).toEqual([
-      `${BASE}/assets/aaaa`,
-      `${BASE}/assets/bbbb`,
+      "/api/assets/aaaa",
+      "/api/assets/bbbb",
     ]);
     expect(product.brand).toBe("Aurora");
     expect(product.brandSlug).toBe("aurora");
@@ -63,7 +63,7 @@ describe("directus product mapping", () => {
   });
 
   it("builds resized asset urls and tolerates missing images", () => {
-    expect(assetUrl(BASE, "abc", { width: 400 })).toBe(`${BASE}/assets/abc?width=400&format=webp`);
+    expect(assetUrl(BASE, "abc", { width: 400 })).toBe("/api/assets/abc?width=400&format=webp");
     expect(assetUrl(BASE, null)).toBeNull();
     expect(mapProduct({ ...productRow, images: [] }, BASE).images).toEqual([]);
   });
