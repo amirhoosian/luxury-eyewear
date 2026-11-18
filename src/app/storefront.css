@@ -113,16 +113,19 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .field input[aria-invalid="true"],
 .field textarea[aria-invalid="true"] { border-color: var(--color-error); }
 .field-grid { gap: 16px; }
+.field-label { display: flex; align-items: baseline; gap: 6px; min-height: 18px; white-space: nowrap; }
+.field-optional { color: var(--color-text-muted); font-size: 10px; font-style: normal; white-space: nowrap; }
 
 /* RTL-safe password field: icon on the right, text inset on the right */
 .password-input { position: relative; display: block; }
-.password-input input { padding-right: 50px; padding-left: 14px; }
+.password-input input { padding-right: 52px; padding-left: 14px; }
 .password-toggle {
   position: absolute;
-  top: 0;
+  top: 50%;
   right: 0;
-  width: 48px;
-  height: 100%;
+  transform: translateY(-50%);
+  width: 50px;
+  height: 38px;
   border: 0;
   background: transparent;
   color: var(--color-text-muted);
@@ -157,9 +160,12 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .contact-heading h2 { margin: 14px 0 12px; font-size: clamp(28px, 3.4vw, 42px); font-weight: 400; letter-spacing: -0.05em; }
 .contact-heading p { max-width: 420px; font-size: 14.5px; line-height: 2.1; }
 .contact-form { display: flex; flex-direction: column; gap: 16px; }
-.contact-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.contact-form label { display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
-.contact-submit { min-height: 48px; width: 100%; }
+.contact-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.contact-form label { display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 12px; }
+.contact-form-grid > label { min-width: 0; }
+.contact-form input { height: 48px; }
+.contact-form textarea { min-height: 140px; }
+.contact-submit { min-height: 48px; width: 100%; justify-content: center; }
 .footer-grid { gap: 42px; padding-top: 54px; padding-bottom: 54px; }
 .footer-column { gap: 9px; }
 .footer-bottom { padding-top: 20px; border-top: 1px solid var(--color-border); }
