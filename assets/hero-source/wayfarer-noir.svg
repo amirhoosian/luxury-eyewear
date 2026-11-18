@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" width="1000" height="620" role="img">
+
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6ecd0"/>
+      <stop offset="0.22" stop-color="#dcc491"/>
+      <stop offset="0.52" stop-color="#a8864a"/>
+      <stop offset="0.76" stop-color="#dfc58b"/>
+      <stop offset="1" stop-color="#7a5c2a"/>
+    </linearGradient>
+    <linearGradient id="goldSoft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#efe6d4"/>
+      <stop offset="0.3" stop-color="#d8c7a6"/>
+      <stop offset="0.55" stop-color="#b39c72"/>
+      <stop offset="0.78" stop-color="#e1d3b7"/>
+      <stop offset="1" stop-color="#8e7750"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7f8f6"/>
+      <stop offset="0.24" stop-color="#d9ddda"/>
+      <stop offset="0.52" stop-color="#929895"/>
+      <stop offset="0.76" stop-color="#e6e9e6"/>
+      <stop offset="1" stop-color="#6d7370"/>
+    </linearGradient>
+    <linearGradient id="blackFrame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#414442"/>
+      <stop offset="0.16" stop-color="#222423"/>
+      <stop offset="0.62" stop-color="#0a0b0b"/>
+      <stop offset="0.88" stop-color="#1b1d1c"/>
+      <stop offset="1" stop-color="#2b2e2c"/>
+    </linearGradient>
+    <linearGradient id="tortoise" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c5632"/>
+      <stop offset="0.22" stop-color="#3b2415"/>
+      <stop offset="0.45" stop-color="#8a5d34"/>
+      <stop offset="0.7" stop-color="#24150c"/>
+      <stop offset="0.88" stop-color="#5d3b20"/>
+      <stop offset="1" stop-color="#2a180d"/>
+    </linearGradient>
+    <linearGradient id="lensSmoke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#777d79"/>
+      <stop offset="0.16" stop-color="#464b48"/>
+      <stop offset="0.45" stop-color="#1e2120"/>
+      <stop offset="0.75" stop-color="#0b0c0c"/>
+      <stop offset="1" stop-color="#040505"/>
+    </linearGradient>
+    <linearGradient id="lensBrown" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b7355"/>
+      <stop offset="0.18" stop-color="#554231"/>
+      <stop offset="0.5" stop-color="#241a11"/>
+      <stop offset="0.8" stop-color="#0e0906"/>
+      <stop offset="1" stop-color="#050403"/>
+    </linearGradient>
+    <linearGradient id="lensGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#677466"/>
+      <stop offset="0.24" stop-color="#3d4b40"/>
+      <stop offset="0.58" stop-color="#1b241e"/>
+      <stop offset="0.84" stop-color="#0b100d"/>
+      <stop offset="1" stop-color="#050706"/>
+    </linearGradient>
+    <radialGradient id="lensGlow" cx="0.28" cy="0.18" r="0.82">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.28"/>
+    </radialGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.62"/>
+      <stop offset="0.55" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+    <clipPath id="wayfarer-clip">
+    <path d="M 198 266 L 242 216 Q 286 198 446 210 L 458 326 Q 442 376 318 376 Q 216 370 196 320 Z"/>
+    <path d="M 802 266 L 758 216 Q 714 198 554 210 L 542 326 Q 558 376 682 376 Q 784 370 804 320 Z"/>
+  </clipPath>
+
+  <g fill="none" stroke="url(#blackFrame)" stroke-linecap="round">
+    <path d="M 190 276 C 135 268 104 246 74 214" stroke-width="18"/>
+    <path d="M 810 276 C 865 268 896 246 926 214" stroke-width="18"/>
+  </g>
+  <g>
+    <path d="M 152 252 L 204 190 Q 262 164 472 184 L 488 332 Q 468 406 312 406 Q 188 398 158 330 Z" fill="url(#blackFrame)"/>
+    <path d="M 848 252 L 796 190 Q 738 164 528 184 L 512 332 Q 532 406 688 406 Q 812 398 842 330 Z" fill="url(#blackFrame)"/>
+  </g>
+  <g>
+    <path d="M 198 266 L 242 216 Q 286 198 446 210 L 458 326 Q 442 376 318 376 Q 216 370 196 320 Z" fill="url(#lensSmoke)"/>
+    <path d="M 802 266 L 758 216 Q 714 198 554 210 L 542 326 Q 558 376 682 376 Q 784 370 804 320 Z" fill="url(#lensSmoke)"/>
+  </g>
+  <g clip-path="url(#wayfarer-clip)">
+    <path d="M 198 266 L 242 216 Q 286 198 446 210 L 458 326 Q 442 376 318 376 Q 216 370 196 320 Z" fill="url(#lensGlow)"/>
+    <path d="M 802 266 L 758 216 Q 714 198 554 210 L 542 326 Q 558 376 682 376 Q 784 370 804 320 Z" fill="url(#lensGlow)"/>
+    <path d="M 238 232 C 300 208 370 204 438 216" fill="none" stroke="url(#shine)" stroke-width="20" stroke-linecap="round"/>
+    <path d="M 582 220 C 646 208 708 216 768 240" fill="none" stroke="url(#shine)" stroke-width="13" stroke-linecap="round"/>
+  </g>
+  <g>
+    <path d="M 474 238 Q 500 224 526 238 L 526 272 Q 500 284 474 272 Z" fill="url(#blackFrame)"/>
+    <path d="M 480 244 Q 500 232 520 244" fill="none" stroke="#7d837f" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/>
+  </g>
+  <g fill="none" stroke="#8b918d" stroke-width="2" opacity="0.55">
+    <path d="M 180 236 L 214 192 Q 262 172 466 190"/>
+    <path d="M 820 236 L 786 192 Q 738 172 534 190"/>
+  </g>
+  <g fill="url(#gold)" opacity="0.8">
+    <circle cx="196" cy="272" r="3.5"/>
+    <circle cx="804" cy="272" r="3.5"/>
+  </g>
+
+  </svg>

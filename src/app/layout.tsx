@@ -9,6 +9,7 @@ import { brand } from "@/lib/brand";
 import "./globals.css";
 import "./announcement.css";
 import "./storefront.css";
+import "./hero.css";
 
 const vazirmatn = Vazirmatn({
   variable: "--font-vazirmatn",
