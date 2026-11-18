@@ -33,6 +33,9 @@ export async function PATCH(request: Request, context: RouteContext) {
   if (typeof body.message === "string") patch.message = body.message.trim();
   if (typeof body.image === "string" || body.image === null) patch.image = body.image as string | null;
   if (typeof body.link === "string" || body.link === null) patch.link = body.link as string | null;
+  if (typeof body.link_text === "string" || body.link_text === null) patch.link_text = body.link_text as string | null;
+  if (typeof body.priority === "number" && Number.isFinite(body.priority)) patch.priority = Math.max(0, Math.min(100, Math.round(body.priority)));
+  if (body.style === "default" || body.style === "urgent" || body.style === "promo") patch.style = body.style;
   if (typeof body.published === "boolean") patch.published = body.published;
   if (typeof body.starts_at === "string" || body.starts_at === null) patch.starts_at = body.starts_at as string | null;
   if (typeof body.ends_at === "string" || body.ends_at === null) patch.ends_at = body.ends_at as string | null;

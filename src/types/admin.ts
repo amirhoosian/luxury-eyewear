@@ -285,13 +285,20 @@ export type AdminMessageListPage = {
   unanswered: number;
 };
 
+export type AnnouncementStatus = "draft" | "scheduled" | "published" | "expired";
+export type AnnouncementStyle = "default" | "urgent" | "promo";
+
 export type AdminAnnouncement = {
   id: string;
   title: string;
   message: string;
   image: string | null;
   link: string | null;
+  link_text: string | null;
+  priority: number;
+  style: AnnouncementStyle;
   published: boolean;
+  status: AnnouncementStatus;
   starts_at: string | null;
   ends_at: string | null;
   date_created: string;

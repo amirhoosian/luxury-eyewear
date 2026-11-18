@@ -81,14 +81,38 @@ function onyx_feature_msg($post) {
     ];
 }
 
+function onyx_feature_announcement_status($post) {
+    if (!get_post_meta($post->ID, 'onyx_published', true)) {
+        return 'draft';
+    }
+    $now = current_time('timestamp');
+    $starts = get_post_meta($post->ID, 'onyx_starts_at', true);
+    $ends = get_post_meta($post->ID, 'onyx_ends_at', true);
+    if ($starts && strtotime($starts) > $now) {
+        return 'scheduled';
+    }
+    if ($ends && strtotime($ends) < $now) {
+        return 'expired';
+    }
+    return 'published';
+}
+
 function onyx_feature_announcement($post) {
+    $style = get_post_meta($post->ID, 'onyx_style', true);
+    if (!in_array($style, ['default', 'urgent', 'promo'], true)) {
+        $style = 'default';
+    }
     return [
         'id' => (string) $post->ID,
         'title' => get_post_meta($post->ID, 'onyx_title', true) ?: $post->post_title,
         'message' => get_post_meta($post->ID, 'onyx_message', true),
         'image' => get_post_meta($post->ID, 'onyx_image', true) ?: null,
         'link' => get_post_meta($post->ID, 'onyx_link', true) ?: null,
+        'link_text' => get_post_meta($post->ID, 'onyx_link_text', true) ?: null,
+        'priority' => (int) get_post_meta($post->ID, 'onyx_priority', true),
+        'style' => $style,
         'published' => (bool) get_post_meta($post->ID, 'onyx_published', true),
+        'status' => onyx_feature_announcement_status($post),
         'starts_at' => get_post_meta($post->ID, 'onyx_starts_at', true) ?: null,
         'ends_at' => get_post_meta($post->ID, 'onyx_ends_at', true) ?: null,
         'date_created' => get_the_date('c', $post),
@@ -290,7 +314,7 @@ add_action('rest_api_init', function () {
             $posts = get_posts([
                 'post_type' => 'onyx_announcement',
                 'post_status' => 'publish',
-                'posts_per_page' => 20,
+                'posts_per_page' => 100,
                 'orderby' => 'date',
                 'order' => 'DESC',
             ]);
@@ -309,6 +333,13 @@ add_action('rest_api_init', function () {
                 }
                 $items[] = onyx_feature_announcement($post);
             }
+            // Highest priority first, then newest.
+            usort($items, function ($a, $b) {
+                if ($b['priority'] !== $a['priority']) {
+                    return $b['priority'] - $a['priority'];
+                }
+                return strcmp($b['date_created'], $a['date_created']);
+            });
             return new WP_REST_Response(['announcements' => $items], 200);
         },
     ]);
@@ -349,6 +380,9 @@ add_action('rest_api_init', function () {
                     'onyx_message' => $message,
                     'onyx_image' => esc_url_raw((string) $request->get_param('image')),
                     'onyx_link' => esc_url_raw((string) $request->get_param('link')),
+                    'onyx_link_text' => sanitize_text_field((string) $request->get_param('link_text')),
+                    'onyx_priority' => (string) max(0, min(100, (int) $request->get_param('priority'))),
+                    'onyx_style' => in_array($request->get_param('style'), ['default', 'urgent', 'promo'], true) ? $request->get_param('style') : 'default',
                     'onyx_published' => $request->get_param('published') ? '1' : '0',
                     'onyx_starts_at' => sanitize_text_field((string) $request->get_param('starts_at')),
                     'onyx_ends_at' => sanitize_text_field((string) $request->get_param('ends_at')),
@@ -393,6 +427,18 @@ add_action('rest_api_init', function () {
             }
             if ($request->get_param('published') !== null) {
                 update_post_meta($post->ID, 'onyx_published', $request->get_param('published') ? '1' : '0');
+            }
+            if ($request->get_param('link_text') !== null) {
+                update_post_meta($post->ID, 'onyx_link_text', sanitize_text_field((string) $request->get_param('link_text')));
+            }
+            if ($request->get_param('priority') !== null) {
+                update_post_meta($post->ID, 'onyx_priority', (string) max(0, min(100, (int) $request->get_param('priority'))));
+            }
+            if ($request->get_param('style') !== null) {
+                $style = (string) $request->get_param('style');
+                if (in_array($style, ['default', 'urgent', 'promo'], true)) {
+                    update_post_meta($post->ID, 'onyx_style', $style);
+                }
             }
             return new WP_REST_Response(onyx_feature_announcement(get_post($post->ID)), 200);
         },

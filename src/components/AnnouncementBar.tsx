@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Megaphone, X } from "@phosphor-icons/react";
 import type { AdminAnnouncement } from "@/types/admin";
+import { sortAnnouncements } from "@/lib/announcements";
 
 const DISMISS_KEY = "onyx_announcement_dismissed";
 
@@ -35,7 +36,8 @@ export default function AnnouncementBar() {
     };
   }, []);
 
-  const item = items.find((entry) => !dismissed.includes(entry.id));
+  const sorted = sortAnnouncements(items);
+  const item = sorted.find((entry) => !dismissed.includes(entry.id));
   if (!item) return null;
 
   const dismiss = () => {
@@ -49,7 +51,7 @@ export default function AnnouncementBar() {
   };
 
   return (
-    <div className="onyx-announcement-bar" role="region" aria-label="اعلان فروشگاه">
+    <div className={`onyx-announcement-bar style-${item.style ?? "default"}`} role="region" aria-label="اعلان فروشگاه">
       <span className="onyx-announcement-icon" aria-hidden="true"><Megaphone size={16} weight="regular" /></span>
       {item.image && (
         // eslint-disable-next-line @next/next/no-img-element
@@ -60,7 +62,7 @@ export default function AnnouncementBar() {
         <span>{item.message}</span>
         {item.link && (
           <a href={item.link} target="_blank" rel="noreferrer">
-            مشاهده <ArrowUpRight size={13} weight="bold" aria-hidden="true" />
+            {item.link_text || "مشاهده"} <ArrowUpRight size={13} weight="bold" aria-hidden="true" />
           </a>
         )}
       </div>

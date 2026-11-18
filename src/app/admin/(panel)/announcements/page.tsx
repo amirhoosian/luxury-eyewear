@@ -31,12 +31,30 @@ type FormState = {
   message: string;
   image: string;
   link: string;
+  link_text: string;
+  priority: string;
+  style: "default" | "urgent" | "promo";
   published: boolean;
   starts_at: string;
   ends_at: string;
 };
 
-const emptyForm: FormState = { title: "", message: "", image: "", link: "", published: true, starts_at: "", ends_at: "" };
+const emptyForm: FormState = {
+  title: "", message: "", image: "", link: "", link_text: "",
+  priority: "0", style: "default", published: true, starts_at: "", ends_at: "",
+};
+
+const statusLabels: Record<AdminAnnouncement["status"], string> = {
+  draft: "پیش‌نویس",
+  scheduled: "زمان‌بندی‌شده",
+  published: "منتشرشده",
+  expired: "منقضی",
+};
+
+function statusOf(item: AdminAnnouncement): AdminAnnouncement["status"] {
+  // Server-provided status is authoritative; fall back for older payloads.
+  return item.status ?? (item.published ? "published" : "draft");
+}
 
 function toForm(item: AdminAnnouncement): FormState {
   return {
@@ -44,6 +62,9 @@ function toForm(item: AdminAnnouncement): FormState {
     message: item.message,
     image: item.image ?? "",
     link: item.link ?? "",
+    link_text: item.link_text ?? "",
+    priority: String(item.priority ?? 0),
+    style: item.style ?? "default",
     published: item.published,
     starts_at: item.starts_at ?? "",
     ends_at: item.ends_at ?? "",
@@ -98,6 +119,9 @@ export default function AdminAnnouncementsPage() {
       message: form.message.trim(),
       image: form.image.trim() || null,
       link: form.link.trim() || null,
+      link_text: form.link_text.trim() || null,
+      priority: Math.max(0, Math.min(100, Number(form.priority) || 0)),
+      style: form.style,
       published: form.published,
       starts_at: form.starts_at || null,
       ends_at: form.ends_at || null,
@@ -149,6 +173,9 @@ export default function AdminAnnouncementsPage() {
     message: form.message || "متن اعلان اینجا نمایش داده می‌شود.",
     image: form.image || null,
     link: form.link || null,
+    link_text: form.link_text || null,
+    priority: Math.max(0, Math.min(100, Number(form.priority) || 0)),
+    style: form.style,
     published: form.published,
     starts_at: form.starts_at || null,
     ends_at: form.ends_at || null,
@@ -178,7 +205,7 @@ export default function AdminAnnouncementsPage() {
                   <h3>{item.title}</h3>
                   <p>{item.message.slice(0, 120)}</p>
                 </div>
-                <StatusPill value={item.published ? "published" : "draft"} label={item.published ? "منتشرشده" : "پیش‌نویس"} />
+                <StatusPill value={statusOf(item)} label={statusLabels[statusOf(item)]} />
               </div>
               <div className="admin-announcement-dates">
                 {item.starts_at && <span>از {item.starts_at}</span>}
@@ -236,6 +263,26 @@ export default function AdminAnnouncementsPage() {
                 پیوند (اختیاری)
                 <input dir="ltr" value={form.link} onChange={(event) => setForm((c) => ({ ...c, link: event.target.value }))} placeholder="https://…" />
               </label>
+              <label className="admin-form-wide">
+                متن پیوند (اختیاری)
+                <input value={form.link_text} onChange={(event) => setForm((c) => ({ ...c, link_text: event.target.value }))} placeholder="مثلاً مشاهده کلکسیون" />
+              </label>
+              <label>
+                اولویت نمایش
+                <select value={form.priority} onChange={(event) => setForm((c) => ({ ...c, priority: event.target.value }))}>
+                  <option value="0">عادی</option>
+                  <option value="10">مهم</option>
+                  <option value="20">فوری</option>
+                </select>
+              </label>
+              <label>
+                سبک نمایش
+                <select value={form.style} onChange={(event) => setForm((c) => ({ ...c, style: event.target.value as FormState["style"] }))}>
+                  <option value="default">کلاسیک</option>
+                  <option value="promo">تبلیغاتی</option>
+                  <option value="urgent">فوری</option>
+                </select>
+              </label>
               <label>
                 تاریخ شروع
                 <input type="datetime-local" value={form.starts_at} onChange={(event) => setForm((c) => ({ ...c, starts_at: event.target.value }))} />
@@ -277,7 +324,7 @@ export default function AdminAnnouncementsPage() {
                 <p>{preview.message}</p>
                 {preview.link && (
                   <span className="announcement-preview-link">
-                    مشاهده <ArrowUpRight size={13} aria-hidden="true" />
+                    {preview.link_text || "مشاهده"} <ArrowUpRight size={13} aria-hidden="true" />
                   </span>
                 )}
               </div>
@@ -313,7 +360,7 @@ function AnnouncementPreview({ item }: { item: AdminAnnouncement | null }) {
         <p>{item.message}</p>
         {item.link && (
           <a className="announcement-preview-link" href={item.link} target="_blank" rel="noreferrer">
-            مشاهده <ArrowUpRight size={13} aria-hidden="true" />
+            {item.link_text || "مشاهده"} <ArrowUpRight size={13} aria-hidden="true" />
           </a>
         )}
       </div>

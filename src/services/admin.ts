@@ -239,6 +239,9 @@ export type AnnouncementPayload = {
   message: string;
   image?: string | null;
   link?: string | null;
+  link_text?: string | null;
+  priority?: number;
+  style?: "default" | "urgent" | "promo";
   published?: boolean;
   starts_at?: string | null;
   ends_at?: string | null;
