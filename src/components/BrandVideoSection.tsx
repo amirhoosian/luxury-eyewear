@@ -14,7 +14,7 @@ function VideoPreview({ video }: { video: BrandVideo }) {
 
   return (
     <div className="brand-video-poster">
-      <ProductImage src={video.posterUrl} alt={video.title} fallbackLabel="پوستر ویدئو" productName="استودیو ناوا" fill sizes="(max-width: 850px) 100vw, 68vw" />
+      <ProductImage src={video.posterUrl} alt={video.title} fallbackLabel="پوستر ویدئو" productName="استودیو ONYX SHOP" fill sizes="(max-width: 850px) 100vw, 68vw" />
       <button className="video-play-button" type="button" onClick={() => video.videoUrl ? setIsPlaying(true) : undefined} aria-label={video.videoUrl ? `پخش ${video.title}` : "ویدئویی برای پخش موجود نیست"}>
          <Play size={18} weight="fill" aria-hidden="true" />
       </button>
@@ -29,13 +29,13 @@ export default function BrandVideoSection() {
   return (
     <section className="brand-video-section shell" id="brand-film">
       <div className="section-heading brand-video-heading">
-        <div><span className="eyebrow">تصویر برند / ناوا</span><h2>نگاه ما به <em>فرم</em></h2></div>
+        <div><span className="eyebrow">تصویر برند / ONYX SHOP</span><h2>نگاه ما به <em>فرم</em></h2></div>
         <span className="section-index">۰۲ / ۰۳</span>
       </div>
       {video ? (
         <div className="brand-video-layout">
           <VideoPreview video={video} />
-          <div className="brand-video-copy"><span className="eyebrow">فیلم کوتاه استودیو</span><h3>{video.title}</h3><p>{video.description}</p><span className="video-meta">۰۱ / روایت ناوا</span></div>
+          <div className="brand-video-copy"><span className="eyebrow">فیلم کوتاه استودیو</span><h3>{video.title}</h3><p>{video.description}</p><span className="video-meta">۰۱ / روایت ONYX SHOP</span></div>
         </div>
       ) : (
         <div className="brand-video-empty">محتوای ویدئویی برند هنوز منتشر نشده است.</div>

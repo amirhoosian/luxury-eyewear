@@ -1,0 +1,29 @@
+# syntax=docker/dockerfile:1
+
+# ---------------------------------------------------------------------------
+# ONYX SHOP — WordPress + WooCommerce (headless CMS) image.
+#
+# Keeps the official WordPress entrypoint intact and adds WP-CLI so a separate
+# one-shot init service (see docker-compose.yml `wordpress-init`) can install
+# WordPress, activate WooCommerce, and set locale/RTL. No secrets are baked in.
+# ---------------------------------------------------------------------------
+FROM wordpress:6.8-php8.3-apache
+
+# --- WP-CLI ----------------------------------------------------------------
+RUN set -eux; \
+    curl -fsSL -o /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar; \
+    chmod +x /usr/local/bin/wp; \
+    wp --info --allow-root >/dev/null
+
+# --- ONYX headless auth bridge (mu-plugin) ---------------------------------
+# Baked into the image so it is present on first boot; also mounted over the
+# shared volume by compose for easy iteration.
+RUN mkdir -p /usr/src/wordpress/wp-content/mu-plugins
+COPY docker/wordpress-mu-plugins/onyx-headless-auth.php \
+     /usr/src/wordpress/wp-content/mu-plugins/onyx-headless-auth.php
+
+# WooCommerce is installed/activated by the one-shot init service against the
+# shared wp-content volume, so it survives container recreation.
+#
+# No VOLUME/ENTRYPOINT override: the upstream WordPress entrypoint stays in
+# charge of core setup and `apache2-foreground`.

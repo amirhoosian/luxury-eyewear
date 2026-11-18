@@ -12,9 +12,9 @@ export default function AuthShell({ title, subtitle, children, footer }: AuthShe
   return (
     <main className="auth-page shell">
       <div className="auth-card">
-        <Link className="wordmark auth-wordmark" href="/" aria-label="ناوا، صفحه اصلی">
-          <span className="wordmark-mark">N</span>
-          <span>ناوا</span>
+        <Link className="wordmark auth-wordmark" href="/" aria-label="ONYX SHOP، صفحه اصلی">
+          <span className="wordmark-mark">O</span>
+          <span>ONYX SHOP</span>
         </Link>
         <header className="auth-heading">
           <h1>{title}</h1>
@@ -22,7 +22,6 @@ export default function AuthShell({ title, subtitle, children, footer }: AuthShe
         </header>
         {children}
         {footer && <footer className="auth-footer">{footer}</footer>}
-        <p className="demo-note">نسخه نمایشی: هیچ داده‌ای به سرور ارسال نمی‌شود؛ اتصال به Directus در فاز بعد انجام می‌شود.</p>
       </div>
     </main>
   );

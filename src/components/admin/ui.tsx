@@ -115,7 +115,7 @@ export function EmptyState({ title, hint, action, onAction }: {
 }) {
   return (
     <div className="admin-empty">
-      <span className="admin-empty-mark" aria-hidden="true">N</span>
+      <span className="admin-empty-mark" aria-hidden="true">O</span>
       <strong>{title}</strong>
       {hint && <p>{hint}</p>}
       {action && (

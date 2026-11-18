@@ -42,9 +42,9 @@ export default function Navbar() {
           <span />
         </button>
 
-        <Link className="wordmark" href="/" aria-label="ناوا، صفحه اصلی">
-          <span className="wordmark-mark">N</span>
-          <span>ناوا</span>
+        <Link className="wordmark" href="/" aria-label="ONYX SHOP، صفحه اصلی">
+          <span className="wordmark-mark">O</span>
+          <span>ONYX SHOP</span>
         </Link>
 
         <nav

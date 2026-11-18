@@ -1,4 +1,5 @@
-export type ProductCategory = "sunglasses" | "optical" | "limited";
+/** Categories are sunglasses styles only (no optical/prescription eyewear). */
+export type ProductCategory = "aviator" | "wayfarer" | "round" | "cat-eye" | "oversized" | "square" | "rectangle" | "sport" | "shield";
 
 export type ProductColor = {
   name: string;
@@ -69,6 +70,12 @@ export type CartItem = {
 
 
 
+export type CartFeedback = {
+  id: number;
+  kind: "success" | "error";
+  text: string;
+};
+
 export type CartContextValue = {
   cart: CartItem[];
   totalItems: number;
@@ -77,12 +84,15 @@ export type CartContextValue = {
   isCartOpen: boolean;
   /** true وقتی سبد کاربر واردشده از سرور خوانده می‌شود. */
   serverCartActive: boolean;
+  /** آخرین نتیجهٔ عملیات سبد؛ فقط بعد از تأیید سرور (یا عملیات محلی) تنظیم می‌شود. */
+  feedback: CartFeedback | null;
+  dismissFeedback: () => void;
   openCart: () => void;
   closeCart: () => void;
   addItem: (product: Product, selectedColor: ProductColor | null, quantity?: number) => Promise<void>;
   removeItem: (id: string, variantId?: number | null) => Promise<void>;
   updateQuantity: (id: string, variantId: number | null | undefined, quantity: number) => Promise<void>;
-  clearCart: () => void;
+  clearCart: () => Promise<void>;
 };
 
 export type OrderItem = {

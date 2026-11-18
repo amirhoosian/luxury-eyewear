@@ -41,7 +41,7 @@ function ProductImageState({ src, alt, productName, fallbackLabel, className, ..
       {isLoading && !hasError && <span className="image-skeleton" aria-hidden="true" />}
       {hasError && (
         <span className="image-fallback">
-          <span className="image-fallback-mark" aria-hidden="true">N</span>
+          <span className="image-fallback-mark" aria-hidden="true">O</span>
           <span className="image-fallback-label">{fallbackLabel}</span>
           {productName && <strong>{productName}</strong>}
           <button type="button" onClick={retry} aria-label={`تلاش دوباره برای تصویر ${productName ?? fallbackLabel}`}>تلاش دوباره <ArrowClockwise size={14} weight="regular" aria-hidden="true" /></button>

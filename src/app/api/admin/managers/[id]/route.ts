@@ -1,13 +1,19 @@
 import { NextResponse } from "next/server";
 import { backendErrorResponse, guardAdmin, jsonError } from "@/lib/admin/routes";
+import { isWooCommerce } from "@/lib/woocommerce/env";
+import { setManagerStatus, type AdminActor } from "@/lib/woocommerce/admin/users";
 import { directusRequest } from "@/lib/directus/server";
 import { MANAGER_POLICY_NAME } from "@/lib/admin/session";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
+function actor(ctx: { role: string; userId: string; email: string }): AdminActor {
+  return { id: ctx.userId, email: ctx.email, role: ctx.role === "owner" ? "super_admin" : "manager" };
+}
+
 /**
- * فعال/غیرفعال‌سازی مدیر. تنها فیلد وضعیت تغییر می‌کند و فقط برای کاربری که
- * همین حالا نقش «Eyewear Store Manager» دارد؛ تغییر نقش یا رمز از این مسیر ممکن نیست.
+ * فعال/غیرفعال‌سازی مدیر. فقط مالک (SUPER_ADMIN).
+ * مدیران هرگز نمی‌توانند مالک را تغییر دهند.
  */
 export async function PATCH(request: Request, context: RouteContext) {
   const guard = await guardAdmin(request, { ownerOnly: true });
@@ -17,7 +23,13 @@ export async function PATCH(request: Request, context: RouteContext) {
   if (!body || (body.status !== "active" && body.status !== "suspended")) {
     return jsonError(400, "وضعیت باید فعال یا غیرفعال باشد.");
   }
+
   try {
+    if (isWooCommerce()) {
+      await setManagerStatus(actor(guard.ctx), id, body.status);
+      return NextResponse.json({ updated: true });
+    }
+
     const user = await directusRequest<{ data: { role: { name: string } | null } | null }>(
       `/users/${encodeURIComponent(id)}?fields=role.name`,
       { token: guard.ctx.token },

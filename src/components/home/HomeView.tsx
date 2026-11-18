@@ -37,7 +37,7 @@ export default function HomeView({ categories, products, loadError = false }: Ho
 
       <section className="collection-section shell" id="collection">
         <div className="section-heading collection-heading">
-          <div><span className="eyebrow">اشیای پوشیدنی</span><h2>کلکسیون <em>ناوا</em></h2></div>
+          <div><span className="eyebrow">اشیای پوشیدنی</span><h2>کلکسیون <em>ONYX SHOP</em></h2></div>
           <div className="filter-tabs">
             <Link href="/products" className="active">همه</Link>
             {categories.map((category) => (

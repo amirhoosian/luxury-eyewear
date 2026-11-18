@@ -98,7 +98,7 @@ export default function Hero3D() {
       <img
         className="hero-stage-poster"
         src="/hero-eyewear-fallback.svg"
-        alt={ready ? "" : "طرح گرافیکی عینک آفتابی ناوا با قاب استیل‌مانند و جزئیات طلایی"}
+        alt={ready ? "" : "طرح گرافیکی عینک آفتابی ONYX SHOP با قاب استیل‌مانند و جزئیات طلایی"}
         aria-hidden={ready || undefined}
         decoding="async"
       />

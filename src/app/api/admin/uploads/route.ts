@@ -1,18 +1,20 @@
 import { NextResponse } from "next/server";
 import { backendErrorResponse, guardAdmin, jsonError } from "@/lib/admin/routes";
+import { isWooCommerce } from "@/lib/woocommerce/env";
+import { uploadMedia } from "@/lib/woocommerce/admin/service";
 import { DIRECTUS_URL, directusRequest } from "@/lib/directus/server";
 
 /**
- * آپلود تصویر محصول: فایل به Directus /files در پوشهٔ عمومی store-media
- * منتقل می‌شود. فقط مالک اجازهٔ آپلود دارد (سیاست نقش مدیر فروشگاه روی
- * فایل‌ها فقط خواندن رسید پرداخت است؛ بررسی‌شده روی نمونهٔ واقعی).
+ * آپلود تصویر محصول.
+ * - WooCommerce: کتابخانهٔ رسانهٔ وردپرس (wp/v2/media) با احراز consumer key/secret.
+ * - Directus: /files در پوشهٔ store-media (فقط مالک).
  */
 
 const MAX_FILE_SIZE = 8 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"];
 
 export async function POST(request: Request) {
-  const guard = await guardAdmin(request, { ownerOnly: true });
+  const guard = await guardAdmin(request, { ownerOnly: !isWooCommerce() });
   if (guard.error) return guard.error;
 
   const form = await request.formData().catch(() => null);
@@ -25,6 +27,11 @@ export async function POST(request: Request) {
   }
 
   try {
+    if (isWooCommerce()) {
+      const media = await uploadMedia(file);
+      return NextResponse.json({ fileId: String(media.id), url: media.src });
+    }
+
     const folder = await directusRequest<{ data: { id: string }[] }>("/folders?filter[name][_eq]=store-media&fields=id&limit=1", {
       token: guard.ctx.token,
     });

@@ -5,9 +5,9 @@ import { ArrowUpRight } from "@phosphor-icons/react";
 
 export default function Hero() {
   return (
-    <section className="hero shell" aria-label="معرفی مجموعه ناوا">
+    <section className="hero shell" aria-label="معرفی مجموعه ONYX SHOP">
       <div className="hero-copy">
-        <span className="hero-kicker">ناوا / عینک‌های لوکس</span>
+        <span className="hero-kicker">ONYX SHOP / عینک‌های لوکس</span>
         <h1>
           ساخته‌شده برای <em>نگاه‌های متمایز</em>
         </h1>

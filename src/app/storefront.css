@@ -1,0 +1,248 @@
+/* ==========================================================================
+   ONYX SHOP — Storefront Refinement Layer
+   Loaded after globals.css and announcement.css.
+   Focus: one luxury accent, readable typography, consistent controls,
+   RTL-safe forms, polished mobile layout, 3D stage presentation.
+   ========================================================================== */
+
+/* ----------------------------- one accent only ---------------------------- */
+:root,
+html[data-accent] {
+  --accent: #c2a878;
+  --accent-strong: #dfc894;
+  --accent-soft: rgba(194, 168, 120, 0.14);
+  --accent-fg: #101211;
+}
+html[data-theme="light"],
+html[data-theme="light"][data-accent] {
+  --accent: #9a7741;
+  --accent-strong: #765522;
+  --accent-soft: rgba(154, 119, 65, 0.14);
+  --accent-fg: #101211;
+}
+
+html, body { max-width: 100%; overflow-x: hidden; }
+.hero-stage, .product-grid, .category-grid, .filter-tabs, .cart-drawer, .contact-form, .auth-card { max-width: 100%; }
+
+/* ------------------------------- typography ------------------------------- */
+.hero-kicker, .eyebrow { font-size: 10.5px; letter-spacing: 0.15em; }
+.hero-copy > p { max-width: 390px; font-size: 15.5px; line-height: 2.15; }
+.section-heading h2 { font-size: clamp(30px, 3.6vw, 44px); letter-spacing: -0.05em; }
+.section-heading p { font-size: 14.5px; line-height: 2; }
+.card-title-row h3 { font-size: 15px; font-weight: 500; letter-spacing: -0.01em; }
+.product-card > p { font-size: 12.5px; line-height: 1.9; }
+.card-meta { font-size: 11px; }
+.filter-tabs button { font-size: 13px; padding: 8px 15px; }
+.category-name b { font-size: 27px; }
+.product-description { font-size: 14.5px; line-height: 2.2; }
+.product-price { font-size: 15px; }
+.choice-label { font-size: 13px; }
+.spec-grid span { font-size: 11px; }
+.footer-column { font-size: 13px; line-height: 2.1; }
+.footer-note { font-size: 13px; line-height: 2; }
+.footer-bottom { font-size: 11px; }
+.page-heading p { font-size: 14px; }
+.empty-state p { font-size: 13px; }
+.demo-note { font-size: 10.5px; }
+
+/* -------------------------------- buttons --------------------------------- */
+.button {
+  min-height: 48px;
+  padding: 0 26px;
+  border-radius: 2px;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.button-light {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.button-light:hover {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+  color: var(--accent-fg);
+}
+.button-outline {
+  border-color: var(--color-border-strong);
+  background: transparent;
+  color: var(--color-page-text);
+}
+.button-outline:hover { border-color: var(--accent); color: var(--accent-strong); }
+.button:disabled, .button[disabled] { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* quick add + chips + badges follow the same accent */
+.quick-add:hover { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.filter-chip.is-active { border-color: var(--accent); color: var(--accent-strong); }
+.nav-count { background: var(--accent); color: var(--accent-fg); }
+
+/* --------------------------------- forms ---------------------------------- */
+.field { gap: 7px; margin-bottom: 15px; font-size: 11.5px; }
+.field input,
+.field textarea,
+.account-form input,
+.contact-form input,
+.contact-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  background: var(--color-input-bg);
+  color: var(--color-page-text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.field textarea, .contact-form textarea { resize: vertical; min-height: 96px; }
+.field input:focus,
+.field textarea:focus,
+.account-form input:focus,
+.contact-form input:focus,
+.contact-form textarea:focus {
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+  outline: 0;
+}
+.field input::placeholder,
+.field textarea::placeholder,
+.contact-form input::placeholder,
+.contact-form textarea::placeholder { color: var(--color-input-placeholder); }
+.field input[aria-invalid="true"],
+.field textarea[aria-invalid="true"] { border-color: var(--color-error); }
+.field-grid { gap: 16px; }
+
+/* RTL-safe password field: icon on the right, text inset on the right */
+.password-input { position: relative; display: block; }
+.password-input input { padding-right: 50px; padding-left: 14px; }
+.password-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 48px;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+}
+.password-toggle:hover, .password-toggle:focus-visible { color: var(--color-page-text); }
+
+/* --------------------------------- auth ----------------------------------- */
+.auth-page { padding-top: 64px; padding-bottom: 100px; }
+.auth-card {
+  width: min(490px, 100%);
+  padding: 44px 40px 32px;
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #191b1a 0%, #131514 100%);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.28);
+}
+.auth-heading h1 { font-size: 30px; font-weight: 400; letter-spacing: -0.05em; }
+.auth-heading p { font-size: 13px; line-height: 2; }
+.auth-form { gap: 18px; }
+.auth-submit { min-height: 48px; margin-top: 10px; }
+.auth-footer { gap: 12px; margin-top: 24px; font-size: 12.5px; }
+
+/* ------------------------------ contact/footer ---------------------------- */
+.contact-section {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 48px;
+  align-items: start;
+  padding-top: 92px;
+  padding-bottom: 92px;
+}
+.contact-heading h2 { margin: 14px 0 12px; font-size: clamp(28px, 3.4vw, 42px); font-weight: 400; letter-spacing: -0.05em; }
+.contact-heading p { max-width: 420px; font-size: 14.5px; line-height: 2.1; }
+.contact-form { display: flex; flex-direction: column; gap: 16px; }
+.contact-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.contact-form label { display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
+.contact-submit { min-height: 48px; width: 100%; }
+.footer-grid { gap: 42px; padding-top: 54px; padding-bottom: 54px; }
+.footer-column { gap: 9px; }
+.footer-bottom { padding-top: 20px; border-top: 1px solid var(--color-border); }
+
+/* ------------------------- announcement / notifications ------------------- */
+.onyx-announcement-bar { align-items: flex-start; padding-top: 13px; padding-bottom: 13px; }
+.onyx-announcement-icon {
+  display: inline-grid;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  place-items: center;
+  margin-top: 1px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent-strong);
+}
+.onyx-announcement-content { align-items: center; }
+.onyx-announcement-content strong { font-size: 12.5px; }
+.onyx-announcement-content span { font-size: 12px; }
+.cart-toast svg { flex: 0 0 auto; }
+
+/* ------------------------------- 3D stage --------------------------------- */
+.hero-stage {
+  border: 1px solid var(--color-border);
+  background:
+    radial-gradient(120% 90% at 50% 8%, rgba(194, 168, 120, 0.12), transparent 58%),
+    linear-gradient(180deg, #171918 0%, #0d0f0e 100%);
+}
+.hero-stage::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: auto 8% 6% 8%;
+  height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.5), transparent 70%);
+  filter: blur(10px);
+  pointer-events: none;
+}
+.hero-stage-poster { padding: 6%; }
+
+/* ------------------------------- responsive ------------------------------- */
+@media (max-width: 1000px) {
+  .contact-section { grid-template-columns: 1fr; gap: 34px; }
+}
+@media (max-width: 850px) {
+  .hero-copy > p { font-size: 15px; }
+  .product-grid { grid-template-columns: repeat(2, 1fr); gap: 30px 12px; }
+  .card-image { height: 240px; }
+  .auth-card { padding: 36px 26px 28px; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 34px 18px; }
+  .footer-grid > :first-child { grid-column: 1 / -1; }
+  .contact-form-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .hero h1 { font-size: clamp(36px, 11vw, 54px); }
+  .hero-copy > p { font-size: 14.5px; }
+  .section-heading h2 { font-size: 30px; }
+  .section-heading p { font-size: 13.5px; }
+  .card-title-row h3 { font-size: 14.5px; }
+  .product-card > p { font-size: 12px; }
+  .card-image { height: 205px; }
+  .filter-tabs button { font-size: 12.5px; padding: 7px 12px; }
+  .product-grid { grid-template-columns: repeat(2, 1fr); gap: 26px 8px; }
+  .product-main-image { height: 100vw; max-height: 560px; }
+  .product-info h1 { font-size: 34px; }
+  .footer-grid { grid-template-columns: 1fr; gap: 30px; }
+  .footer-grid > :first-child { grid-column: auto; }
+  .contact-section { padding-top: 68px; padding-bottom: 68px; }
+  .contact-form input, .contact-form textarea,
+  .field input, .field textarea, .account-form input { font-size: 16px; } /* prevent iOS zoom */
+  .auth-card { padding: 28px 18px 22px; }
+  .auth-heading h1 { font-size: 24px; }
+  .auth-heading p { font-size: 12.5px; }
+  .auth-footer { flex-direction: column; align-items: flex-start; font-size: 11.5px; }
+  .cart-page-layout, .checkout-layout { grid-template-columns: 1fr; }
+  .order-summary { order: -1; }
+  .cart-drawer { width: 100vw; padding: 22px 16px; }
+  .cart-line-image { flex-basis: 72px; height: 78px; }
+  .cart-line h3 { font-size: 13.5px; }
+  .field-grid { grid-template-columns: 1fr; gap: 14px; }
+  .nav-actions { gap: 2px; }
+  .hero-stage { height: 300px; }
+  .onyx-announcement-image { display: none; }
+  .onyx-announcement-bar { gap: 9px; }
+}

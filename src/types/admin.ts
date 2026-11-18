@@ -60,7 +60,12 @@ export type AdminProduct = {
   lens_color: string | null;
   frame_color: string | null;
   target_audience: string | null;
+  uv_protection?: string | null;
   main_image: string | null;
+  /** WooCommerce: whether stock is managed at product level. */
+  manage_stock?: boolean;
+  /** WooCommerce: cumulative units sold (for best-selling). */
+  total_sales?: number;
   brand_id: { id: number; slug: string; name_fa: string } | null;
   category_id: { id: number; slug: string; name_fa: string } | null;
   images: AdminProductImage[];
@@ -252,6 +257,57 @@ export type OperationsSummary = {
   active_inventory_reservations: number;
 };
 
+export type AdminMessageReply = { id: string; author: string; body: string; date: string };
+
+export type AdminMessage = {
+  id: string;
+  subject: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  body: string;
+  status: "new" | "open" | "waiting" | "resolved";
+  assignee: string | null;
+  assignee_name: string | null;
+  read: boolean;
+  replies: AdminMessageReply[];
+  date_created: string;
+  updated_at: string;
+};
+
+export type AdminMessageListPage = {
+  messages: AdminMessage[];
+  total: number;
+  page: number;
+  per_page: number;
+  total_pages: number;
+  assignees: { id: string; name: string; email: string }[];
+  unanswered: number;
+};
+
+export type AdminAnnouncement = {
+  id: string;
+  title: string;
+  message: string;
+  image: string | null;
+  link: string | null;
+  published: boolean;
+  starts_at: string | null;
+  ends_at: string | null;
+  date_created: string;
+  updated_at: string;
+};
+
+export type TelegramSettings = { configured: boolean; enabled: boolean };
+
+export type TelegramTestResult = {
+  ok: boolean;
+  message?: string;
+  bot?: { id: number | null; username: string | null; first_name: string | null };
+};
+
+export type DashboardSalesTrendPoint = { date: string; label: string; revenue: number; orders: number };
+
 export type DashboardData = {
   summary: OperationsSummary | null;
   totalRevenue: string;
@@ -261,4 +317,16 @@ export type DashboardData = {
   bestSelling: { id: number; name_fa: string; slug: string }[];
   recentCustomers: { id: number; first_name: string; last_name: string; date_created: string | null }[];
   totals: { products: number; orders: number; customers: number };
+  /* WooCommerce dashboard extensions (optional for the Directus path). */
+  todayRevenue?: string;
+  monthRevenue?: string;
+  pendingOrders?: number;
+  averageOrderValue?: string;
+  newCustomers?: number;
+  outOfStockProducts?: { id: number; name_fa: string; stock_quantity: number; slug: string }[];
+  salesTrend?: DashboardSalesTrendPoint[];
+  statusCounts?: Record<string, number>;
+  paymentsAwaitingReview?: number;
+  messagesUnanswered?: number;
+  announcementsActive?: number;
 };

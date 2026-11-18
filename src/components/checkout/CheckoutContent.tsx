@@ -103,7 +103,7 @@ export default function CheckoutContent() {
     return (
       <main className="checkout-page shell">
         <div className="order-success">
-          <span className="order-success-mark">N</span>
+          <span className="order-success-mark">O</span>
           <h1>سفارش شما ثبت شد.</h1>
           <p>شماره سفارش: <strong>{placedOrder.orderNumber}</strong></p>
           <p>مبلغ کل: {formatPrice(Number(placedOrder.total))} — وضعیت: در انتظار پرداخت</p>

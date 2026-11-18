@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { backendErrorResponse, guardAdmin, jsonError } from "@/lib/admin/routes";
+import { isWooCommerce } from "@/lib/woocommerce/env";
 import { directusRequest } from "@/lib/directus/server";
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -17,6 +18,13 @@ export async function PATCH(request: Request, context: RouteContext) {
   const guard = await guardAdmin(request);
   if (guard.error) return guard.error;
   const { id } = await context.params;
+
+  if (isWooCommerce()) {
+    // WooCommerce variations are nested under their product. Editing by variation
+    // id alone is not supported here; edit via the product's variations screen.
+    return jsonError(400, "ویرایش گزینه در ووکامرسس از صفحهٔ محصول انجام می‌شود.");
+  }
+
   const body = (await request.json().catch(() => null)) as PatchBody | null;
   if (!body) return jsonError(400, "دادهٔ نامعتبر است.");
   const payload: Record<string, unknown> = {};
@@ -42,6 +50,11 @@ export async function DELETE(request: Request, context: RouteContext) {
   const guard = await guardAdmin(request);
   if (guard.error) return guard.error;
   const { id } = await context.params;
+
+  if (isWooCommerce()) {
+    return jsonError(400, "حذف گزینه در ووکامرسس از صفحهٔ محصول انجام می‌شود.");
+  }
+
   try {
     await directusRequest(`/items/product_variants/${encodeURIComponent(id)}`, {
       token: guard.ctx.token,

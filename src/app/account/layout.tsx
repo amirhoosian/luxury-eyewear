@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import AccountShell from "@/components/account/AccountShell";
 
 export const metadata: Metadata = {
-  title: "حساب کاربری | ناوا",
+  title: "حساب کاربری | ONYX SHOP",
 };
 
 export default function AccountLayout({ children }: { children: ReactNode }) {

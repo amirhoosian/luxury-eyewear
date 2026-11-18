@@ -16,6 +16,23 @@ export type ContactSubmitHandler = (values: ContactFormValues) => ContactSubmitR
 
 const initialValues: ContactFormValues = { name: "", email: "", phone: "", subject: "", message: "" };
 
+async function sendToInbox(values: ContactFormValues): Promise<ContactSubmitResult> {
+  try {
+    const response = await fetch("/api/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(values),
+    });
+    const payload = (await response.json().catch(() => null)) as { message?: string } | null;
+    if (response.ok) {
+      return { ok: true, message: "پیام شما با موفقیت ارسال شد. به‌زودی پاسخ می‌دهیم." };
+    }
+    return { ok: false, message: payload?.message ?? "ارسال پیام ناموفق بود." };
+  } catch {
+    return { ok: false, message: "ارسال پیام ناموفق بود. لطفاً دوباره تلاش کنید." };
+  }
+}
+
 export default function ContactForm({ onSubmit }: { onSubmit?: ContactSubmitHandler }) {
   const [values, setValues] = useState<ContactFormValues>(initialValues);
   const [error, setError] = useState("");
@@ -41,7 +58,7 @@ export default function ContactForm({ onSubmit }: { onSubmit?: ContactSubmitHand
 
     setIsSubmitting(true);
     try {
-      const response = onSubmit ? await onSubmit(values) : { ok: true, message: "پیام شما برای اتصال آینده آماده شد؛ ارسال واقعی هنوز فعال نیست." };
+      const response = onSubmit ? await onSubmit(values) : await sendToInbox(values);
       if (response.ok) {
         setResult(response.message);
         setValues(initialValues);

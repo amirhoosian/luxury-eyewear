@@ -1,0 +1,135 @@
+# ---------------------------------------------------------------------------
+# ONYX SHOP — local Docker Compose environment.
+#
+# Services:
+#   db        MariaDB (internal only; no host port)
+#   wordpress WordPress + WooCommerce (headless CMS), http://localhost:8080
+#   wp-init   one-shot: installs WP, activates WooCommerce, sets locale/RTL
+#   next      Next.js storefront, http://localhost:3000
+#
+# Usage:
+#   docker compose up -d --build
+#   docker compose down          # stop (keeps db + uploads volumes)
+#
+# Secrets: copy .env.example -> .env and fill in. Never commit .env.
+# ---------------------------------------------------------------------------
+
+name: onyx-shop
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MARIADB_DATABASE: ${WORDPRESS_DB_NAME:-wordpress}
+      MARIADB_USER: ${WORDPRESS_DB_USER:-wordpress}
+      MARIADB_PASSWORD: ${WORDPRESS_DB_PASSWORD:?set WORDPRESS_DB_PASSWORD in .env}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?set MARIADB_ROOT_PASSWORD in .env}
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - onyx
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  wordpress:
+    build:
+      context: .
+      dockerfile: Dockerfile.wordpress
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME:-wordpress}
+      WORDPRESS_DB_USER: ${WORDPRESS_DB_USER:-wordpress}
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD:?set WORDPRESS_DB_PASSWORD in .env}
+      WORDPRESS_URL: ${WORDPRESS_URL:-http://localhost:8080}
+      WORDPRESS_TABLE_PREFIX: ${WORDPRESS_TABLE_PREFIX:-wp_}
+      # Injected into wp-config.php by the official image entrypoint.
+      WORDPRESS_CONFIG_EXTRA: |
+        define('ONYX_JWT_SECRET', '${ONYX_JWT_SECRET:?set ONYX_JWT_SECRET in .env}');
+        define('ONYX_JWT_TTL', 604800);
+        define('ONYX_OWNER_EMAIL', '${ONYX_OWNER_EMAIL:?set ONYX_OWNER_EMAIL in .env}');
+        define('ONYX_OWNER_USERNAME', '${ONYX_OWNER_USERNAME:?set ONYX_OWNER_USERNAME in .env}');
+        define('ONYX_OWNER_PASSWORD', '${ONYX_OWNER_PASSWORD:?set ONYX_OWNER_PASSWORD in .env}');
+        define('ONYX_OWNER_FIRST_NAME', '${ONYX_OWNER_FIRST_NAME:-Onyx}');
+        define('ONYX_OWNER_LAST_NAME', '${ONYX_OWNER_LAST_NAME:-Owner}');
+    ports:
+      - "${WORDPRESS_PORT:-8080}:80"
+    volumes:
+      - wp_data:/var/www/html
+      # ONYX headless auth bridge (JWT) — always available, even on a fresh volume.
+      - ./docker/wordpress-mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+    networks:
+      - onyx
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/ >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+
+  # One-shot initializer. Installs WP (if needed), activates WooCommerce, sets
+  # Persian/RTL locale and permalinks. Re-runs harmlessly.
+  wp-init:
+    build:
+      context: .
+      dockerfile: Dockerfile.wordpress
+    restart: "no"
+    depends_on:
+      wordpress:
+        condition: service_healthy
+    environment:
+      WORDPRESS_URL: ${WORDPRESS_URL:-http://localhost:8080}
+    volumes:
+      - wp_data:/var/www/html
+      - ./docker/wordpress-init.sh:/usr/local/bin/onyx-wp-init.sh:ro
+    networks:
+      - onyx
+    entrypoint: ["/bin/bash", "/usr/local/bin/onyx-wp-init.sh"]
+
+  next:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    restart: unless-stopped
+    depends_on:
+      wordpress:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      # Backend switch: directus | woocommerce
+      BACKEND: ${BACKEND:-directus}
+      # WordPress/WooCommerce (server-side only; never NEXT_PUBLIC_).
+      WORDPRESS_URL: ${WORDPRESS_URL:-http://localhost:8080}
+      WORDPRESS_URL_INTERNAL: ${WORDPRESS_URL_INTERNAL:-http://wordpress}
+      WC_CONSUMER_KEY: ${WC_CONSUMER_KEY:-}
+      WC_CONSUMER_SECRET: ${WC_CONSUMER_SECRET:-}
+      # Existing Directus backend (kept during migration; read-only).
+      DIRECTUS_URL: ${DIRECTUS_URL:-}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    ports:
+      - "${NEXT_PORT:-3000}:3000"
+    networks:
+      - onyx
+
+volumes:
+  db_data:
+  wp_data:
+
+networks:
+  onyx:
+    driver: bridge

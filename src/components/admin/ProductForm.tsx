@@ -35,6 +35,7 @@ type FormState = {
   lens_color: string;
   frame_color: string;
   target_audience: string;
+  uv_protection: string;
 };
 
 function toFormState(product: AdminProduct | null): FormState {
@@ -58,11 +59,13 @@ function toFormState(product: AdminProduct | null): FormState {
     lens_color: product?.lens_color ?? "",
     frame_color: product?.frame_color ?? "",
     target_audience: product?.target_audience ?? "",
+    uv_protection: product?.uv_protection ?? "",
   };
 }
 
-const frameShapes = ["گرد", "مربع", "کِت‌آی", "هفت‌وهشت", "صورت‌گرد بزرگ", "طیفی"];
+const frameShapes = ["گرد", "مربع", "کِت‌آی", "هفت‌وهشت", "صورت‌گرد بزرگ", "طیفی", "خلبانی", "ویفرر", "مستطیل", "ورزشی", "شیلد"];
 const targetAudiences = ["زنانه", "مردانه", "بی‌جنسیت", "کودکان"];
+const uvOptions = ["UV400", "UV320", "Polarized", "بدون محافظت"];
 
 /**
  * فرم راه‌نمادار ساخت و ویرایش محصول. موجودی فقط با «تنظیم موجودی» و ثبت
@@ -153,6 +156,7 @@ export default function ProductForm({ product }: { product: AdminProduct | null 
       lens_color: state.lens_color.trim() || null,
       frame_color: state.frame_color.trim() || null,
       target_audience: state.target_audience.trim() || null,
+      uv_protection: state.uv_protection.trim() || null,
       main_image: images[0]?.image ?? null,
       images: images.map((image) => ({ image: image.image, alt_text_fa: image.alt_text_fa, alt_text_en: image.alt_text_en })),
     };
@@ -348,6 +352,13 @@ export default function ProductForm({ product }: { product: AdminProduct | null 
             <input list="admin-target-audience" value={state.target_audience} onChange={(event) => set("target_audience", event.target.value)} />
             <datalist id="admin-target-audience">
               {targetAudiences.map((audience) => <option key={audience} value={audience} />)}
+            </datalist>
+          </label>
+          <label>
+            محافظت UV
+            <input list="admin-uv-protection" value={state.uv_protection} onChange={(event) => set("uv_protection", event.target.value)} />
+            <datalist id="admin-uv-protection">
+              {uvOptions.map((option) => <option key={option} value={option} />)}
             </datalist>
           </label>
         </div>

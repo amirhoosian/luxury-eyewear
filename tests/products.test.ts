@@ -28,15 +28,15 @@ describe("product catalog", () => {
   });
 
   it("filters products by each storefront category", () => {
-    expect(filterProductsByCategory("sunglasses").map((product) => product.slug)).toEqual([
+    expect(filterProductsByCategory("aviator").map((product) => product.slug)).toEqual([
       "sahand-black",
       "darya-silver",
     ]);
-    expect(filterProductsByCategory("optical").map((product) => product.slug)).toEqual([
+    expect(filterProductsByCategory("wayfarer").map((product) => product.slug)).toEqual([
       "baran-clear",
       "arvand-grey",
     ]);
-    expect(filterProductsByCategory("limited").map((product) => product.slug)).toEqual([
+    expect(filterProductsByCategory("round").map((product) => product.slug)).toEqual([
       "mah-number-five",
       "nava-earth",
     ]);

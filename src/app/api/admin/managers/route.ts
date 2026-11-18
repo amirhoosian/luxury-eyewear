@@ -1,12 +1,19 @@
 import { NextResponse } from "next/server";
 import { backendErrorResponse, guardAdmin, jsonError } from "@/lib/admin/routes";
+import { isWooCommerce } from "@/lib/woocommerce/env";
+import { listManagers as listWooManagers, createManager as createWooManager, type AdminActor } from "@/lib/woocommerce/admin/users";
 import { directusRequest } from "@/lib/directus/server";
 
 /**
- * مدیریت مدیران فروشگاه — فقط مالک.
- * هر کاربر تازه‌ساخت همیشه با نقش «Eyewear Store Manager» ساخته می‌شود؛
- * ارتقا به نقش مالک از طریق این رابط وجود ندارد (تضمین ضد ترفیع خودسرانه).
+ * مدیریت مدیران فروشگاه — فقط مالک (SUPER_ADMIN).
+ * - WooCommerce: کاربران وردپرس با نقش onyx_manager.
+ * - Directus: کاربران با نقش Eyewear Store Manager.
+ * هیچ رابطی برای ارتقای خودسرانه به مالک وجود ندارد.
  */
+
+function actor(ctx: { role: string; userId: string; email: string }): AdminActor {
+  return { id: ctx.userId, email: ctx.email, role: ctx.role === "owner" ? "super_admin" : "manager" };
+}
 
 const MANAGER_ROLE_NAME = "Eyewear Store Manager";
 
@@ -22,8 +29,11 @@ export async function GET(request: Request) {
   const guard = await guardAdmin(request, { ownerOnly: true });
   if (guard.error) return guard.error;
   try {
+    if (isWooCommerce()) {
+      return NextResponse.json({ managers: await listWooManagers(actor(guard.ctx)) });
+    }
     const roleId = await findManagerRoleId(guard.ctx.token);
-    if (!roleId) return jsonError(502, "نقش مدیر فروشگاه در بک‌اند یافت نشد. ابتدا bootstrap-commerce اجرا شود.");
+    if (!roleId) return jsonError(502, "نقش مدیر فروشگاه در بک‌اند یافت نشد.");
     const users = await directusRequest<{ data: Record<string, unknown>[] }>(
       `/users?filter[role][_eq]=${roleId}&fields=id,email,first_name,last_name,status,date_created&sort=-date_created&limit=-1`,
       { token: guard.ctx.token },
@@ -50,7 +60,17 @@ export async function POST(request: Request) {
   if (password.length < 12 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
     return jsonError(400, "رمز عبور باید دست‌کم ۱۲ نویسه و شامل حرف و عدد باشد.");
   }
+
   try {
+    if (isWooCommerce()) {
+      return NextResponse.json(await createWooManager(actor(guard.ctx), {
+        email,
+        password,
+        first_name: body.first_name?.trim() || "",
+        last_name: body.last_name?.trim() || "",
+      }));
+    }
+
     const roleId = await findManagerRoleId(guard.ctx.token);
     if (!roleId) return jsonError(502, "نقش مدیر فروشگاه در بک‌اند یافت نشد.");
     const response = await directusRequest<{ data: { id: string } }>("/users", {

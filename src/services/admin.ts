@@ -4,9 +4,12 @@
  */
 
 import type {
+  AdminAnnouncement,
   AdminCustomerProfile,
   AdminDiscount,
   AdminManager,
+  AdminMessage,
+  AdminMessageListPage,
   AdminOrder,
   AdminPaymentMethod,
   AdminPaymentQueueItem,
@@ -16,6 +19,8 @@ import type {
   AdminShippingMethod,
   AdminTaxonomy,
   DashboardData,
+  TelegramSettings,
+  TelegramTestResult,
 } from "@/types/admin";
 
 export class AdminApiError extends Error {
@@ -209,3 +214,54 @@ export const getStoreSettings = () => request<{ settings: { key: string; value: 
 export const saveStoreSettings = (settings: Record<string, string>) =>
   request<{ updated: boolean }>("/api/admin/store-settings", jsonInit("PATCH", { settings }));
 export const listPaymentMethods = () => request<{ methods: AdminPaymentMethod[] }>("/api/admin/payment-methods");
+
+/* ------------------------------ پیام‌های مشتریان ------------------------------ */
+
+export const listMessages = (params: QueryParams) =>
+  request<AdminMessageListPage>(`/api/admin/messages${buildQuery(params)}`);
+
+export const getMessage = (id: string) => request<AdminMessage>(`/api/admin/messages/${id}`);
+
+export const updateMessage = (
+  id: string,
+  patch: { status?: string; assignee?: number | string | null; read?: boolean },
+) => request<AdminMessage>(`/api/admin/messages/${id}`, jsonInit("PATCH", patch));
+
+export const replyMessage = (id: string, body: string) =>
+  request<AdminMessage>(`/api/admin/messages/${id}`, jsonInit("POST", { body }));
+
+/* -------------------------------- اعلان‌ها -------------------------------- */
+
+export const listAnnouncements = () => request<{ announcements: AdminAnnouncement[] }>("/api/admin/announcements");
+
+export type AnnouncementPayload = {
+  title: string;
+  message: string;
+  image?: string | null;
+  link?: string | null;
+  published?: boolean;
+  starts_at?: string | null;
+  ends_at?: string | null;
+};
+
+export const createAnnouncement = (payload: AnnouncementPayload) =>
+  request<AdminAnnouncement>("/api/admin/announcements", jsonInit("POST", payload));
+
+export const updateAnnouncement = (id: string, payload: Partial<AnnouncementPayload>) =>
+  request<AdminAnnouncement>(`/api/admin/announcements/${id}`, jsonInit("PATCH", payload));
+
+export const deleteAnnouncement = (id: string) =>
+  request<{ deleted: boolean }>(`/api/admin/announcements/${id}`, { method: "DELETE" });
+
+/* --------------------------------- تلگرام --------------------------------- */
+
+export const getTelegramSettings = () => request<TelegramSettings>("/api/admin/telegram");
+
+export const saveTelegramToken = (token: string) =>
+  request<TelegramSettings>("/api/admin/telegram", jsonInit("POST", { action: "save", token }));
+
+export const toggleTelegram = (enabled: boolean) =>
+  request<TelegramSettings>("/api/admin/telegram", jsonInit("POST", { action: "toggle", enabled }));
+
+export const testTelegram = () =>
+  request<TelegramTestResult>("/api/admin/telegram", jsonInit("POST", { action: "test" }));

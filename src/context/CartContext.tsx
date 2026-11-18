@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSession } from "@/context/SessionContext";
 import type { CommerceCart, CommerceCartItem } from "@/lib/directus/types";
-import type { CartContextValue, CartItem, Product, ProductColor } from "@/types";
+import type { CartContextValue, CartFeedback, CartItem, Product, ProductColor } from "@/types";
 import {
   addQuantity,
   calculateSubtotal,
@@ -24,8 +24,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [serverCartActive, setServerCartActive] = useState(false);
   const [hasHydrated, setHasHydrated] = useState(false);
+  const [feedback, setFeedback] = useState<CartFeedback | null>(null);
   const mergedLocalRef = useRef(false);
   const [lastStatus, setLastStatus] = useState(status);
+
+  const notify = useCallback((kind: CartFeedback["kind"], text: string) => {
+    setFeedback({ id: Date.now() + Math.random(), kind, text });
+  }, []);
+
+  const dismissFeedback = useCallback(() => setFeedback(null), []);
 
   // بازگشت به سبد محلی هنگام خروج کاربر (تنظیم وضعیت در زمان رندر، الگوی توصیه‌شده React)
   if (lastStatus !== status) {
@@ -79,6 +86,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!hasHydrated || status === "loading") return;
     if (status === "guest" || serverCartActive) return;
+    // پنل مدیریت از context سبد استفاده نمی‌کند و حساب مالک/مدیر پروفایل مشتری
+    // ندارد؛ درخواست سبد سرور روی /admin از اکستنشن تجاری با خطای
+    // «A customer profile is required.» رد می‌شد. سبد فقط در فروشگاه همگام می‌شود.
+    const pathname = typeof window === "undefined" ? "" : window.location.pathname;
+    if (pathname === "/admin" || pathname.startsWith("/admin/")) return;
     const sync = async () => {
       const localItems = JSON.parse(window.localStorage.getItem(CART_STORAGE_KEY) ?? "[]").filter(isValidCartItem) as CartItem[];
       if (!mergedLocalRef.current && localItems.length > 0) {
@@ -110,10 +122,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ product_id: Number(product.id), variant_id: variantId, quantity: amount }),
-      });
-      const payload = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(payload?.message ?? "افزودن به سبد ممکن نشد.");
+      }).catch(() => null);
+      const payload = response ? await response.json().catch(() => null) : null;
+      if (!response?.ok || !payload?.data?.items) {
+        notify("error", "افزودن به سبد خرید ممکن نشد. دوباره تلاش کنید.");
+        throw new Error(payload?.message ?? "افزودن به سبد ممکن نشد.");
+      }
       applyServerCart(payload.data);
+      notify("success", "به سبد خرید اضافه شد.");
       setIsCartOpen(true);
       return;
     }
@@ -124,21 +140,28 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
       return currentCart.map((item, index) => (index === existingIndex ? { ...item, quantity: safeQuantity(item.quantity) + amount } : item));
     });
+    notify("success", "به سبد خرید اضافه شد.");
     setIsCartOpen(true);
-  }, [applyServerCart, serverCartActive]);
+  }, [applyServerCart, notify, serverCartActive]);
 
   const removeItem = useCallback(async (id: string, variantId?: number | null) => {
     if (serverCartActive) {
       const item = cart.find((current) => current.product.id === id && (current.variantId ?? null) === (variantId ?? null));
       if (item?.serverItemId) {
-        const response = await fetch(`/api/commerce/cart/items/${item.serverItemId}`, { method: "DELETE" });
-        const payload = await response.json().catch(() => null);
-        if (response.ok && payload?.data?.items) applyServerCart(payload.data);
+        const response = await fetch(`/api/commerce/cart/items/${item.serverItemId}`, { method: "DELETE" }).catch(() => null);
+        const payload = response ? await response.json().catch(() => null) : null;
+        if (response?.ok && payload?.data?.items) {
+          applyServerCart(payload.data);
+          notify("success", "از سبد خرید حذف شد.");
+        } else {
+          notify("error", "حذف از سبد خرید ممکن نشد. دوباره تلاش کنید.");
+        }
       }
       return;
     }
     setCart((currentCart) => currentCart.filter((item) => !(item.product.id === id && (item.variantId ?? null) === (variantId ?? null))));
-  }, [applyServerCart, cart, serverCartActive]);
+    notify("success", "از سبد خرید حذف شد.");
+  }, [applyServerCart, cart, notify, serverCartActive]);
 
   const updateQuantity = useCallback(async (id: string, variantId: number | null | undefined, quantity: number) => {
     const amount = safeQuantity(quantity);
@@ -149,24 +172,40 @@ export function CartProvider({ children }: { children: ReactNode }) {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ quantity: amount }),
-        });
-        const payload = await response.json().catch(() => null);
-        if (response.ok && payload?.data?.items) applyServerCart(payload.data);
+        }).catch(() => null);
+        const payload = response ? await response.json().catch(() => null) : null;
+        if (response?.ok && payload?.data?.items) {
+          applyServerCart(payload.data);
+          notify("success", "تعداد در سبد خرید به‌روزرسانی شد.");
+        } else {
+          notify("error", "به‌روزرسانی سبد خرید ممکن نشد. دوباره تلاش کنید.");
+        }
       }
       return;
     }
     setCart((currentCart) => currentCart.map((item) => (item.product.id === id && (item.variantId ?? null) === (variantId ?? null) ? { ...item, quantity: amount } : item)));
-  }, [applyServerCart, cart, serverCartActive]);
+    notify("success", "تعداد در سبد خرید به‌روزرسانی شد.");
+  }, [applyServerCart, cart, notify, serverCartActive]);
 
-  const clearCart = useCallback(() => {
+  const clearCart = useCallback(async () => {
     if (serverCartActive) {
-      for (const item of cart.filter((current) => current.serverItemId)) {
-        void fetch(`/api/commerce/cart/items/${item.serverItemId}`, { method: "DELETE" }).catch(() => undefined);
+      const results = await Promise.all(
+        cart
+          .filter((item) => item.serverItemId)
+          .map(async (item) => {
+            const response = await fetch(`/api/commerce/cart/items/${item.serverItemId}`, { method: "DELETE" }).catch(() => null);
+            return Boolean(response?.ok);
+          }),
+      );
+      if (results.some((ok) => !ok)) {
+        notify("error", "پاک کردن سبد خرید ممکن نشد. دوباره تلاش کنید.");
+        return;
       }
     }
     setCart([]);
     window.localStorage.removeItem(CART_STORAGE_KEY);
-  }, [cart, serverCartActive]);
+    notify("success", "سبد خرید خالی شد.");
+  }, [cart, notify, serverCartActive]);
 
   const subtotal = useMemo(() => calculateSubtotal(cart), [cart]);
   const totalItems = useMemo(
@@ -182,13 +221,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
     totalPrice: subtotal,
     isCartOpen,
     serverCartActive,
+    feedback,
+    dismissFeedback,
     openCart: () => setIsCartOpen(true),
     closeCart: () => setIsCartOpen(false),
     addItem,
     removeItem,
     updateQuantity,
     clearCart,
-  }), [addItem, cart, clearCart, isCartOpen, removeItem, serverCartActive, subtotal, totalItems, updateQuantity]);
+  }), [addItem, cart, clearCart, dismissFeedback, feedback, isCartOpen, removeItem, serverCartActive, subtotal, totalItems, updateQuantity]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

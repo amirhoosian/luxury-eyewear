@@ -11,17 +11,18 @@ afterEach(() => {
 });
 
 describe("appearance controls", () => {
-  it("persists the selected theme and accent palette", async () => {
+  it("persists the theme and locks the storefront to the champagne accent", async () => {
     render(<AppearanceProvider><AppearanceControls /></AppearanceProvider>);
 
     fireEvent.click(screen.getByRole("button", { name: "فعال کردن پوسته روشن" }));
-    fireEvent.click(screen.getByRole("button", { name: "پالت زمردی" }));
 
     await waitFor(() => {
       expect(document.documentElement.dataset.theme).toBe("light");
-      expect(document.documentElement.dataset.accent).toBe("emerald");
+      expect(document.documentElement.dataset.accent).toBe("champagne");
       expect(localStorage.getItem("nava-theme")).toBe("light");
-      expect(localStorage.getItem("nava-accent")).toBe("emerald");
     });
+
+    // The multi-colour palette picker has been removed intentionally.
+    expect(screen.queryByRole("button", { name: /پالت/ })).toBeNull();
   });
 });

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import TryOnStudio from "@/components/tryon/TryOnStudio";
 
 export const metadata: Metadata = {
-  title: "تست مجازی | ناوا",
+  title: "تست مجازی | ONYX SHOP",
   description: "پیش‌نمایش نمایشی فریم‌ها روی تصویر شما؛ نسخه هوشمند در حال توسعه است.",
 };
 

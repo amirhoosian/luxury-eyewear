@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { backendErrorResponse, guardAdmin, jsonError } from "@/lib/admin/routes";
+import { isWooCommerce } from "@/lib/woocommerce/env";
 import { directusRequest } from "@/lib/directus/server";
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -8,6 +9,12 @@ export async function PATCH(request: Request, context: RouteContext) {
   const guard = await guardAdmin(request);
   if (guard.error) return guard.error;
   const { id } = await context.params;
+
+  if (isWooCommerce()) {
+    // Shipping methods belong to zones; edit via wp-admin or the zone methods API.
+    return jsonError(400, "ویرایش روش ارسال در ووکامرسس از طریق «مناطق ارسال» انجام می‌شود.");
+  }
+
   const body = (await request.json().catch(() => null)) as {
     name_fa?: string;
     name_en?: string;
@@ -43,8 +50,12 @@ export async function DELETE(request: Request, context: RouteContext) {
   const guard = await guardAdmin(request);
   if (guard.error) return guard.error;
   const { id } = await context.params;
+
+  if (isWooCommerce()) {
+    return jsonError(400, "حذف روش ارسال در ووکامرسس از طریق «مناطق ارسال» انجام می‌شود.");
+  }
+
   try {
-    // حذف فیزیکی روش ارسال ممکن نیست وقتی سفارش‌هایی به آن وصل‌اند؛ غیرفعال‌سازی توصیه می‌شود.
     await directusRequest(`/items/shipping_methods/${encodeURIComponent(id)}`, {
       token: guard.ctx.token,
       method: "DELETE",

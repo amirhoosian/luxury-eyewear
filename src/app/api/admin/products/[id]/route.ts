@@ -1,16 +1,53 @@
 import { NextResponse } from "next/server";
 import { backendErrorResponse, guardAdmin, jsonError } from "@/lib/admin/routes";
+import { isWooCommerce } from "@/lib/woocommerce/env";
+import {
+  archiveAdminProduct,
+  getAdminProduct,
+  updateAdminProduct,
+  type AdminActor,
+  type WooProductInput,
+} from "@/lib/woocommerce/admin/service";
+import { getAdminProduct as getDirectusProduct, replaceProductImages, sanitizeProductPayload } from "@/lib/admin/queries";
 import { directusRequest } from "@/lib/directus/server";
-import { getAdminProduct, replaceProductImages, sanitizeProductPayload } from "@/lib/admin/queries";
 
 type RouteContext = { params: Promise<{ id: string }> };
+
+function actor(ctx: { role: string; userId: string; email: string }): AdminActor {
+  return { id: ctx.userId, email: ctx.email, role: ctx.role === "owner" ? "super_admin" : "manager" };
+}
+
+function buildSunglassesAttributes(body: Record<string, unknown>): WooProductInput["attributes"] {
+  const map: [string, string][] = [
+    ["frame_shape", "frame_shape"],
+    ["frame_material", "frame_material"],
+    ["frame_color", "frame_color"],
+    ["lens_type", "lens_type"],
+    ["lens_color", "lens_color"],
+    ["uv_protection", "uv_protection"],
+    ["target_audience", "gender"],
+  ];
+  const attributes: NonNullable<WooProductInput["attributes"]> = [];
+  for (const [field, attrName] of map) {
+    const value = body[field];
+    if (typeof value === "string" && value.trim()) {
+      attributes.push({ name: attrName, visible: true, variation: false, options: [value.trim()] });
+    }
+  }
+  return attributes.length > 0 ? attributes : undefined;
+}
 
 export async function GET(request: Request, context: RouteContext) {
   const guard = await guardAdmin(request);
   if (guard.error) return guard.error;
   const { id } = await context.params;
   try {
-    const product = await getAdminProduct(guard.ctx.token, id);
+    if (isWooCommerce()) {
+      const product = await getAdminProduct(actor(guard.ctx), id);
+      if (!product) return jsonError(404, "محصول پیدا نشد.");
+      return NextResponse.json(product);
+    }
+    const product = await getDirectusProduct(guard.ctx.token, id);
     if (!product) return jsonError(404, "محصول پیدا نشد.");
     return NextResponse.json(product);
   } catch (error) {
@@ -24,21 +61,39 @@ export async function PATCH(request: Request, context: RouteContext) {
   const { id } = await context.params;
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body) return jsonError(400, "دادهٔ نامعتبر است.");
-  const { images, ...fields } = body as Record<string, unknown> & { images?: { image: string; alt_text_fa?: string | null; alt_text_en?: string | null }[] };
-  const payload = sanitizeProductPayload(guard.ctx.role, fields);
+
   try {
+    if (isWooCommerce()) {
+      const input: Partial<WooProductInput> = {};
+      if (typeof body.name_fa === "string") input.name = body.name_fa;
+      if (typeof body.sku === "string") input.sku = body.sku;
+      if (typeof body.slug === "string" && body.slug.trim()) input.slug = body.slug.trim();
+      if (body.price !== undefined) input.regular_price = String(Number(body.price).toFixed(2));
+      if (body.sale_price !== undefined) input.sale_price = body.sale_price ? String(Number(body.sale_price).toFixed(2)) : null;
+      if (body.description_fa !== undefined) input.description = typeof body.description_fa === "string" ? body.description_fa : null;
+      if (body.category_id !== undefined) input.categories = body.category_id ? [{ id: Number(body.category_id) }] : [];
+      if (body.brand_id !== undefined) input.brands = body.brand_id ? [{ id: Number(body.brand_id) }] : [];
+      if (body.status !== undefined) input.status = body.status === "published" ? "publish" : "draft";
+      if (body.availability !== undefined) input.stock_status = body.availability === "out_of_stock" ? "outofstock" : body.availability === "preorder" ? "onbackorder" : "instock";
+      if (body.is_featured !== undefined) input.featured = Boolean(body.is_featured);
+      if (body.stock_quantity !== undefined) {
+        input.manage_stock = true;
+        input.stock_quantity = Number(body.stock_quantity);
+      }
+      const attrs = buildSunglassesAttributes(body);
+      if (attrs) input.attributes = attrs;
+      return NextResponse.json(await updateAdminProduct(actor(guard.ctx), id, input));
+    }
+
+    const { images, ...fields } = body as Record<string, unknown> & { images?: { image: string; alt_text_fa?: string | null; alt_text_en?: string | null }[] };
+    const payload = sanitizeProductPayload(guard.ctx.role, fields);
     if (Object.keys(payload).length > 0) {
-      await directusRequest(`/items/products/${encodeURIComponent(id)}`, {
-        token: guard.ctx.token,
-        method: "PATCH",
-        body: payload,
-      });
+      await directusRequest(`/items/products/${encodeURIComponent(id)}`, { token: guard.ctx.token, method: "PATCH", body: payload });
     }
     if (Array.isArray(images)) {
       await replaceProductImages(guard.ctx.token, Number(id), images);
     }
-    const product = await getAdminProduct(guard.ctx.token, id);
-    return NextResponse.json(product);
+    return NextResponse.json(await getDirectusProduct(guard.ctx.token, id));
   } catch (error) {
     return backendErrorResponse(error);
   }
@@ -49,7 +104,11 @@ export async function DELETE(request: Request, context: RouteContext) {
   if (guard.error) return guard.error;
   const { id } = await context.params;
   try {
-    // حذف نرم: محصول بایگانی می‌شود تا سفارش‌های گذشته سالم بمانند.
+    if (isWooCommerce()) {
+      // Soft-delete: send to trash (Woo default without force).
+      await archiveAdminProduct(actor(guard.ctx), id);
+      return NextResponse.json({ archived: true });
+    }
     await directusRequest(`/items/products/${encodeURIComponent(id)}`, {
       token: guard.ctx.token,
       method: "PATCH",

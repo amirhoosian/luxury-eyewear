@@ -3,6 +3,8 @@
 import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import CartDrawer from "@/components/CartDrawer";
+import CartActionToast from "@/components/cart/CartActionToast";
+import AnnouncementBar from "@/components/AnnouncementBar";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 
@@ -12,9 +14,11 @@ function ShellChrome({ children }: { children: ReactNode }) {
   return (
     <>
       <Navbar />
+      <AnnouncementBar />
       <div className="page-content">{children}</div>
       <Footer />
       <CartDrawer />
+      <CartActionToast />
     </>
   );
 }

@@ -27,41 +27,95 @@ export default function AdminDashboardPage() {
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
   if (!data) return <LoadingState label="در حال آماده‌سازی داشبورد…" />;
 
+  const trend = data.salesTrend ?? [];
+  const trendMax = Math.max(...trend.map((point) => point.revenue), 1);
+  const outOfStock = data.outOfStockProducts ?? [];
+
   const pendingPayments = data.summary?.payments_awaiting_review ?? 0;
   const pendingReviewOrders = data.summary?.orders_by_status?.payment_review ?? 0;
-  const processingOrders = data.summary?.orders_by_status?.processing ?? 0;
   const pendingPaymentOrders = data.summary?.orders_by_status?.pending_payment ?? 0;
 
   return (
     <>
-      <SectionHeader eyebrow="مرکز کنترل / ناوا" title="داشبورد فروشگاه" />
+      <SectionHeader eyebrow="مرکز کنترل / ONYX SHOP" title="داشبورد فروشگاه" />
       <div className="admin-stats">
+        <article className="admin-stat">
+          <span>فروش امروز</span>
+          <strong>{formatToman(data.todayRevenue ?? "0")}</strong>
+          <small>{toFaDigits(data.todayOrders)} سفارش امروز</small>
+        </article>
+        <article className="admin-stat">
+          <span>فروش این ماه</span>
+          <strong>{formatToman(data.monthRevenue ?? data.totalRevenue)}</strong>
+          <small>از ابتدای ماه جاری</small>
+        </article>
         <article className="admin-stat">
           <span>فروش کل</span>
           <strong>{formatToman(data.totalRevenue)}</strong>
           <small>سفارش‌های پرداخت‌شده و بعد از آن</small>
         </article>
         <article className="admin-stat">
-          <span>سفارش‌های امروز</span>
-          <strong>{toFaDigits(data.todayOrders)}</strong>
-          <small>از ثبت امروز</small>
+          <span>میانگین ارزش سفارش</span>
+          <strong>{formatToman(data.averageOrderValue ?? "0")}</strong>
+          <small>به ازای هر سفارش پرداخت‌شده</small>
         </article>
         <article className="admin-stat">
-          <span>در انتظار بررسی پرداخت</span>
-          <strong>{toFaDigits(pendingPayments)}</strong>
-          <small>کارت‌به‌کارت نیازمند تأیید</small>
+          <span>سفارش‌های در انتظار</span>
+          <strong>{toFaDigits(data.pendingOrders ?? 0)}</strong>
+          <small>نیازمند پیگیری</small>
         </article>
         <article className="admin-stat">
-          <span>در حال آماده‌سازی</span>
-          <strong>{toFaDigits(processingOrders)}</strong>
-          <small>سفارش‌های پرداخت‌شده</small>
-        </article>
-        <article className="admin-stat">
-          <span>مشتریان ثبت‌شده</span>
-          <strong>{toFaDigits(data.totals.customers)}</strong>
-          <small>{toFaDigits(data.totals.products)} محصول فعال</small>
+          <span>مشتریان جدید</span>
+          <strong>{toFaDigits(data.newCustomers ?? 0)}</strong>
+          <small>در ۳۰ روز گذشته</small>
         </article>
       </div>
+
+      {trend.length > 0 && (
+        <section className="admin-panel admin-chart-panel">
+          <div className="admin-panel-heading">
+            <div>
+              <span className="admin-eyebrow">روند فروش</span>
+              <h3>فروش ۱۴ روز اخیر</h3>
+            </div>
+          </div>
+          <div className="admin-chart" role="img" aria-label="نمودار فروش ۱۴ روز اخیر">
+            {trend.map((point) => (
+              <div
+                key={point.date}
+                className="admin-chart-col"
+                title={`${point.label}: ${formatToman(String(point.revenue))}`}
+              >
+                <span className="admin-chart-bar" style={{ height: `${Math.max(4, Math.round((point.revenue / trendMax) * 100))}%` }} />
+                <span className="admin-chart-label">{point.label}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {(outOfStock.length > 0 || (data.messagesUnanswered ?? 0) > 0 || (data.announcementsActive ?? 0) > 0) && (
+        <div className="admin-alerts">
+          {outOfStock.length > 0 && (
+            <div className="admin-alert is-danger">
+              <strong>{toFaDigits(outOfStock.length)} محصول ناموجود</strong>
+              <span>{outOfStock.slice(0, 3).map((product) => product.name_fa).join("، ")}</span>
+            </div>
+          )}
+          {(data.messagesUnanswered ?? 0) > 0 && (
+            <div className="admin-alert is-warning">
+              <strong>{toFaDigits(data.messagesUnanswered ?? 0)} پیام بی‌پاسخ</strong>
+              <Link href="/admin/messages">مشاهده در صندوق پشتیبانی</Link>
+            </div>
+          )}
+          {(data.announcementsActive ?? 0) > 0 && (
+            <div className="admin-alert is-info">
+              <strong>{toFaDigits(data.announcementsActive ?? 0)} اعلان فعال</strong>
+              <span>در فروشگاه نمایش داده می‌شود.</span>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="admin-overview-grid">
         <section className="admin-panel">
