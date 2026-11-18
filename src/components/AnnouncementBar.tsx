@@ -36,6 +36,23 @@ export default function AnnouncementBar() {
     };
   }, []);
 
+  useEffect(() => {
+    const sync = () => {
+      try {
+        const stored = JSON.parse(localStorage.getItem(DISMISS_KEY) ?? "[]");
+        setDismissed(Array.isArray(stored) ? stored : []);
+      } catch {
+        setDismissed([]);
+      }
+    };
+    window.addEventListener("onyx-announcement-change", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("onyx-announcement-change", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
   const sorted = sortAnnouncements(items);
   const item = sorted.find((entry) => !dismissed.includes(entry.id));
   if (!item) return null;
