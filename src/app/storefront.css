@@ -252,3 +252,117 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .onyx-announcement-image { display: none; }
   .onyx-announcement-bar { gap: 9px; }
 }
+
+/* ==========================================================================
+   Navbar / mobile navigation
+   ========================================================================== */
+.nav-icon-group { align-items: center; gap: 4px; }
+.nav-icon-group .icon-button { border: 0; background: transparent; color: var(--color-page-text); }
+.nav-icon-group .theme-toggle {
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-page-text);
+}
+.nav-icon-group .theme-toggle svg { display: block; }
+.notification-bell { position: relative; }
+.notification-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: 8px;
+  line-height: 1;
+}
+.nav-link-icon { display: none; }
+.main-nav-mobile-link, .main-nav-mobile-button { display: none; }
+.nav-backdrop { display: none; }
+.menu-button { display: none; border: 0; background: transparent; color: var(--color-page-text); }
+
+@media (max-width: 850px) {
+  .nav-inner { height: 64px; gap: 6px; z-index: 61; }
+  .menu-button { display: inline-grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; padding: 0; }
+  .menu-button svg { display: block; }
+  .wordmark { gap: 8px; font-size: 16px; }
+  .wordmark-mark { width: 25px; height: 25px; font-size: 16px; }
+  .nav-actions { gap: 0; }
+  .nav-icon-group { gap: 0; }
+  .nav-icon-group .nav-icon-trigger { width: 40px; height: 40px; }
+  .nav-icon-group .nav-icon-trigger svg { width: 19px; height: 19px; }
+  .nav-search-trigger, .nav-favorites-trigger, .nav-account-trigger { display: none; }
+  .nav-icon-group .theme-toggle { width: 40px; height: 40px; }
+  .cart-trigger { position: relative; width: 40px; height: 40px; min-height: 40px; justify-content: center; gap: 0; padding: 0; }
+  .cart-label { display: none; }
+  .cart-icon { display: block; width: 20px; height: 20px; }
+  .cart-count { position: absolute; top: 1px; right: 1px; width: 17px; height: 17px; border: 0; background: var(--accent); color: var(--accent-fg); font-size: 9px; }
+  .notification-badge { top: 2px; right: 2px; }
+
+  .main-nav {
+    position: absolute;
+    top: 64px;
+    right: 0;
+    left: 0;
+    z-index: 60;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 10px 16px 18px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-raised);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+  .main-nav.is-open { display: flex; }
+  .main-nav a,
+  .main-nav-mobile-link,
+  .main-nav-mobile-button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 14px 4px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    color: var(--paper);
+    text-align: right;
+    font-size: 13px;
+  }
+  .main-nav a:last-child,
+  .main-nav-mobile-link:last-child,
+  .main-nav-mobile-button:last-child { border-bottom: 0; }
+  .nav-link-icon { display: inline-grid; width: 20px; height: 20px; flex: 0 0 20px; place-items: center; color: var(--accent-strong); }
+  .nav-link-icon svg { display: block; width: 18px; height: 18px; }
+  .nav-link-label { flex: 1; }
+  .main-nav-mobile-link .nav-count { margin-right: auto; }
+  .nav-backdrop {
+    display: block;
+    position: fixed;
+    z-index: 55;
+    inset: 0;
+    border: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(2px);
+  }
+}
+
+@media (max-width: 380px) {
+  .wordmark { font-size: 15px; }
+  .wordmark-mark { width: 23px; height: 23px; font-size: 15px; }
+  .nav-icon-group .nav-icon-trigger,
+  .nav-icon-group .theme-toggle,
+  .menu-button,
+  .cart-trigger { width: 38px; height: 38px; }
+  .menu-button { flex-basis: 38px; }
+}

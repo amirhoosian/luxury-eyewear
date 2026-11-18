@@ -48,6 +48,7 @@ export default function AnnouncementBar() {
     } catch {
       /* ignore storage errors */
     }
+    window.dispatchEvent(new Event("onyx-announcement-change"));
   };
 
   return (
