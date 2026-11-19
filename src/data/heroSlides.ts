@@ -78,7 +78,7 @@ export const heroSlides: HeroSlideData[] = [
       "کلکسیون آفتابی ONYX؛ فرم‌های معماری، عدسی‌های دودی و جزئیاتی که در نور، معنا پیدا می‌کنند.",
     primaryCta: { label: "مشاهده کالکشن", href: "#collection" },
     secondaryCta: { label: "تست مجازی هوشمند", href: "#try-on" },
-    visualLabel: "ONYX WINDOW / ۰۱",
+    visualLabel: "ONYX CAMPAIGN / ۰۱",
     indexLabel: "۰۱",
     visuals: [
       visual("aviator", "aviator-gold", "عینک آفتابی خلبانی با فریم طلایی و عدسی دودی", {

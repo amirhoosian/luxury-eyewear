@@ -195,8 +195,6 @@ export default function HeroSlider() {
                 </div>
 
                 <div className="campaign-visual">
-                  <div className="campaign-visual-arch" aria-hidden="true" />
-                  <div className="campaign-visual-floor" aria-hidden="true" />
                   {slide.visuals.map((visual) => (
                     <CampaignVisual key={`${slide.id}-${visual.id}`} visual={visual} slideIndex={slideIndex} />
                   ))}
