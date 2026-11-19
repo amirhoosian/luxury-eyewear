@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -84,7 +85,7 @@ export default function AdminShell({ session, children }: { session: AdminSessio
     <div className={`admin-app ${isCollapsed ? "is-collapsed" : ""}`}>
       <aside className={`admin-sidebar ${isSidebarOpen ? "is-open" : ""} ${isCollapsed ? "is-collapsed" : ""}`}>
         <div className="admin-brand">
-          <span className="admin-brand-mark" aria-hidden="true">O</span>
+          <Image className="admin-brand-mark" src="/onyx-mark.svg" alt="" width={36} height={18} priority />
           <div className="admin-brand-text">
             <strong>ONYX SHOP</strong>
             <small>پنل مدیریت فروشگاه</small>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import ContactForm from "@/components/ContactForm";
 import { storeInformation } from "@/data/store";
 import { brand } from "@/lib/brand";
@@ -20,9 +21,9 @@ export default function Footer() {
           <span>شنبه تا پنجشنبه، ۱۰ تا ۱۹</span>
         </div>
         <div>
-          <Link className="wordmark footer-wordmark" href="/">
-            <span className="wordmark-mark">O</span>
-            <span>ONYX SHOP</span>
+          <Link className="wordmark footer-wordmark" href="/" aria-label="ONYX SHOP، صفحه اصلی">
+            <Image className="footer-logo footer-logo-dark" src="/onyx-logo.svg" alt="" aria-hidden="true" width={180} height={45} />
+            <Image className="footer-logo footer-logo-light" src="/onyx-logo-light.svg" alt="" aria-hidden="true" width={180} height={45} />
           </Link>
           <p className="footer-note">فرم‌هایی برای نگاه کردن، ماندن و به یاد آوردن.</p>
         </div>

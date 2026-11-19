@@ -152,6 +152,33 @@ export async function deleteAnnouncement(token: string, id: string): Promise<voi
   });
 }
 
+/* ------------------------------ brand video ------------------------------- */
+
+export type BrandVideoSettings = {
+  enabled: boolean;
+  title: string;
+  description: string;
+  video_url: string;
+  poster_url: string;
+  updated_at: string | null;
+  is_default: boolean;
+};
+
+export async function getBrandVideoSettings(token: string): Promise<BrandVideoSettings> {
+  return onyxRequest<BrandVideoSettings>("/settings/brand-video", { token });
+}
+
+export async function saveBrandVideoSettings(
+  token: string,
+  input: Record<string, unknown>,
+): Promise<BrandVideoSettings> {
+  return onyxRequest<BrandVideoSettings>("/settings/brand-video", {
+    method: "POST",
+    token,
+    body: input,
+  });
+}
+
 /* -------------------------------- telegram -------------------------------- */
 
 export async function getTelegramSettings(token: string): Promise<TelegramSettings> {

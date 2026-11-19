@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ErrorState, LoadingState, SectionHeader, StatusPill, useAdminSession, useAdminToast } from "@/components/admin/ui";
+import BrandVideoSettings from "@/components/admin/BrandVideoSettings";
 import { listPaymentMethods, saveStoreSettings, getStoreSettings } from "@/services/admin";
 import type { AdminPaymentMethod } from "@/types/admin";
 
@@ -94,27 +95,30 @@ export default function AdminSettingsPage() {
       </section>
 
       {isOwner ? (
-        <form className="admin-form" onSubmit={submit}>
-          <h3>اطلاعات عمومی فروشگاه</h3>
-          <div className="admin-form-grid">
-            {settingFields.map((field) => (
-              <label key={field.key} className={field.key === "store_address" ? "admin-form-wide" : undefined}>
-                {field.label}
-                <input
-                  value={settings[field.key] ?? ""}
-                  placeholder={field.placeholder}
-                  onChange={(event) => setSettings((current) => ({ ...current, [field.key]: event.target.value }))}
-                />
-              </label>
-            ))}
-          </div>
-          <button className="admin-primary-button" type="submit" disabled={isSaving}>
-            {isSaving ? "در حال ذخیره…" : "ذخیرهٔ تنظیمات"}
-          </button>
-          <p className="admin-muted-note">
-            این اطلاعات در بک‌اند ذخیره می‌شود و پایهٔ نمایش اطلاعات تماس فروشگاه در صفحات آینده است.
-          </p>
-        </form>
+        <>
+          <form className="admin-form" onSubmit={submit}>
+            <h3>اطلاعات عمومی فروشگاه</h3>
+            <div className="admin-form-grid">
+              {settingFields.map((field) => (
+                <label key={field.key} className={field.key === "store_address" ? "admin-form-wide" : undefined}>
+                  {field.label}
+                  <input
+                    value={settings[field.key] ?? ""}
+                    placeholder={field.placeholder}
+                    onChange={(event) => setSettings((current) => ({ ...current, [field.key]: event.target.value }))}
+                  />
+                </label>
+              ))}
+            </div>
+            <button className="admin-primary-button" type="submit" disabled={isSaving}>
+              {isSaving ? "در حال ذخیره…" : "ذخیرهٔ تنظیمات"}
+            </button>
+            <p className="admin-muted-note">
+              این اطلاعات در بک‌اند ذخیره می‌شود و پایهٔ نمایش اطلاعات تماس فروشگاه در صفحات آینده است.
+            </p>
+          </form>
+          <BrandVideoSettings />
+        </>
       ) : (
         <p className="admin-muted-note">تنظیمات عمومی فروشگاه فقط برای مالک قابل ویرایش است.</p>
       )}

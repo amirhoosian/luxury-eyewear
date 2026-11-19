@@ -1,5 +1,3 @@
-import { products } from "@/data/products";
-
 /** Backend-ready contract for a homepage brand video record. */
 export type BrandVideo = {
   id: string;
@@ -15,9 +13,9 @@ export const brandVideos: BrandVideo[] = [
   {
     id: "studio-film-01",
     title: "فرم، پیش از هر چیز",
-    description: "روایتی کوتاه از نگاه ناوا به فرم، نور و جزئیات.",
-    posterUrl: products[2].images[0],
-    videoUrl: null,
+    description: "روایتی کوتاه از نگاه ONYX به فرم، نور و جزئیات.",
+    posterUrl: "/videos/brand-film-poster.jpg",
+    videoUrl: "/videos/brand-film.mp4",
     isVisible: true,
     sortOrder: 1,
   },

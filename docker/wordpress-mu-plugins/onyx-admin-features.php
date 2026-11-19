@@ -61,6 +61,52 @@ function onyx_feature_require_admin() {
     return true;
 }
 
+/* --------------------------- Brand video settings -------------------------- */
+
+function onyx_feature_brand_video_defaults() {
+    return [
+        'enabled' => true,
+        'title' => 'فرم، پیش از هر چیز',
+        'description' => 'روایتی کوتاه از نگاه ONYX به فرم، نور و جزئیات.',
+        'video_url' => '',
+        'poster_url' => '',
+        'updated_at' => null,
+    ];
+}
+
+function onyx_feature_brand_video_config() {
+    $saved = get_option('onyx_brand_video', []);
+    if (!is_array($saved)) {
+        $saved = [];
+    }
+    $config = array_merge(onyx_feature_brand_video_defaults(), $saved);
+    return [
+        'enabled' => (bool) $config['enabled'],
+        'title' => (string) $config['title'],
+        'description' => (string) $config['description'],
+        'video_url' => (string) $config['video_url'],
+        'poster_url' => (string) $config['poster_url'],
+        'updated_at' => $config['updated_at'] ? (string) $config['updated_at'] : null,
+        'is_default' => empty($saved['video_url']) && empty($saved['poster_url']),
+    ];
+}
+
+function onyx_feature_safe_url($value) {
+    $value = trim((string) $value);
+    if ($value === '') {
+        return '';
+    }
+    $url = esc_url_raw($value);
+    if (!filter_var($url, FILTER_VALIDATE_URL)) {
+        return null;
+    }
+    $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+    if (!in_array($scheme, ['http', 'https'], true)) {
+        return null;
+    }
+    return $url;
+}
+
 function onyx_feature_msg($post) {
     $assignee = (int) get_post_meta($post->ID, 'onyx_assignee', true);
     $replies = get_post_meta($post->ID, 'onyx_replies', true);
@@ -454,6 +500,56 @@ add_action('rest_api_init', function () {
             }
             wp_delete_post($post->ID, true);
             return new WP_REST_Response(['deleted' => true], 200);
+        },
+    ]);
+
+    // ---- Brand video settings ---------------------------------------------
+    register_rest_route($ns, '/brand-video', [
+        'methods' => 'GET',
+        'permission_callback' => '__return_true',
+        'callback' => function () {
+            return new WP_REST_Response(onyx_feature_brand_video_config(), 200);
+        },
+    ]);
+
+    register_rest_route($ns, '/settings/brand-video', [
+        'methods' => 'GET',
+        'permission_callback' => 'onyx_feature_require_admin',
+        'callback' => function () {
+            return new WP_REST_Response(onyx_feature_brand_video_config(), 200);
+        },
+    ]);
+
+    register_rest_route($ns, '/settings/brand-video', [
+        'methods' => 'POST',
+        'permission_callback' => 'onyx_feature_require_admin',
+        'callback' => function (WP_REST_Request $request) {
+            $action = sanitize_text_field((string) $request->get_param('action'));
+
+            if ($action === 'reset') {
+                delete_option('onyx_brand_video');
+                return new WP_REST_Response(onyx_feature_brand_video_config(), 200);
+            }
+
+            $videoUrl = onyx_feature_safe_url($request->get_param('video_url'));
+            $posterUrl = onyx_feature_safe_url($request->get_param('poster_url'));
+            if ($videoUrl === null) {
+                return new WP_REST_Response(['message' => 'آدرس ویدیو نامعتبر است.'], 400);
+            }
+            if ($posterUrl === null) {
+                return new WP_REST_Response(['message' => 'آدرس تصویر کاور نامعتبر است.'], 400);
+            }
+
+            $config = [
+                'enabled' => (bool) $request->get_param('enabled'),
+                'title' => sanitize_text_field((string) $request->get_param('title')),
+                'description' => sanitize_textarea_field((string) $request->get_param('description')),
+                'video_url' => $videoUrl,
+                'poster_url' => $posterUrl,
+                'updated_at' => gmdate('c'),
+            ];
+            update_option('onyx_brand_video', $config, false);
+            return new WP_REST_Response(onyx_feature_brand_video_config(), 200);
         },
     ]);
 

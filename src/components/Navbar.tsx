@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import {
   BookOpen,
@@ -8,7 +9,7 @@ import {
   List,
   MagnifyingGlass,
   Moon,
-  ShoppingCart,
+  ShoppingBag,
   SquaresFour,
   Storefront,
   Sun,
@@ -99,8 +100,27 @@ export default function Navbar() {
         </button>
 
         <Link className="wordmark" href="/" aria-label="ONYX SHOP، صفحه اصلی">
-          <span className="wordmark-mark">O</span>
-          <span>ONYX SHOP</span>
+          <Image
+            className="wordmark-logo wordmark-logo-full wordmark-logo-dark"
+            src="/onyx-logo.svg"
+            alt=""
+            aria-hidden="true"
+            width={160}
+            height={40}
+            priority
+          />
+          <Image
+            className="wordmark-logo wordmark-logo-full wordmark-logo-light"
+            src="/onyx-logo-light.svg"
+            alt=""
+            aria-hidden="true"
+            width={160}
+            height={40}
+          />
+          <span className="wordmark-compact">
+            <Image src="/onyx-mark.svg" alt="" width={32} height={16} />
+            <span>ONYX SHOP</span>
+          </span>
         </Link>
 
         <nav
@@ -168,9 +188,9 @@ export default function Navbar() {
               onClick={openCart}
               aria-label="باز کردن سبد خرید"
             >
-              <ShoppingCart className="cart-icon" size={20} weight="regular" aria-hidden="true" />
+              <ShoppingBag className="cart-icon" size={20} weight="regular" aria-hidden="true" />
               <span className="cart-label">سبد</span>
-              <span className="cart-count" aria-label={`${totalItems} کالا در سبد`}>{totalItems}</span>
+              {totalItems > 0 && <span className="cart-count" aria-hidden="true">{totalItems}</span>}
             </button>
             <span className="sr-only" aria-live="polite">{totalItems} کالا در سبد خرید</span>
           </div>

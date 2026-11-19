@@ -5,13 +5,24 @@ import { uploadMedia } from "@/lib/woocommerce/admin/service";
 import { DIRECTUS_URL, directusRequest } from "@/lib/directus/server";
 
 /**
- * آپلود تصویر محصول.
+ * آپلود تصویر محصول یا ویدیوی برند.
  * - WooCommerce: کتابخانهٔ رسانهٔ وردپرس (wp/v2/media) با احراز consumer key/secret.
  * - Directus: /files در پوشهٔ store-media (فقط مالک).
+ *
+ * تصاویر و ویدیوها هر دو به‌صورت فایل در مخزن رسانه ذخیره می‌شوند؛ فقط URL
+ * در تنظیمات/دیتابیس ذخیره می‌شود.
  */
 
-const MAX_FILE_SIZE = 8 * 1024 * 1024;
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"];
+const MAX_IMAGE_SIZE = 8 * 1024 * 1024;
+const MAX_VIDEO_SIZE = 64 * 1024 * 1024;
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"];
+const VIDEO_TYPES = ["video/mp4", "video/webm", "video/ogg"];
+const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "gif", "svg"];
+const VIDEO_EXTENSIONS = ["mp4", "webm", "ogv", "ogg"];
+
+function extensionOf(name: string): string {
+  return name.split(".").pop()?.toLowerCase() ?? "";
+}
 
 export async function POST(request: Request) {
   const guard = await guardAdmin(request, { ownerOnly: !isWooCommerce() });
@@ -20,10 +31,28 @@ export async function POST(request: Request) {
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");
   if (!(file instanceof File)) return jsonError(400, "فایلی برای آپلود ارسال نشده است.");
-  if (file.size > MAX_FILE_SIZE) return jsonError(400, "حجم فایل باید کمتر از ۸ مگابایت باشد.");
+
   const contentType = file.type || "application/octet-stream";
-  if (!ALLOWED_TYPES.includes(contentType)) {
-    return jsonError(400, "قالب تصویر پشتیبانی نمی‌شود (JPG، PNG، WebP، GIF یا SVG).");
+  const extension = extensionOf(file.name);
+  const looksVideo = contentType.startsWith("video/") || VIDEO_EXTENSIONS.includes(extension);
+  const looksImage = contentType.startsWith("image/") || IMAGE_EXTENSIONS.includes(extension);
+
+  if (looksVideo) {
+    if (!VIDEO_TYPES.includes(contentType) && !VIDEO_EXTENSIONS.includes(extension)) {
+      return jsonError(400, "قالب ویدیو پشتیبانی نمی‌شود (MP4، WebM یا Ogg).");
+    }
+    if (file.size > MAX_VIDEO_SIZE) {
+      return jsonError(400, "حجم ویدیو باید کمتر از ۶۴ مگابایت باشد.");
+    }
+  } else if (looksImage) {
+    if (!IMAGE_TYPES.includes(contentType) && !IMAGE_EXTENSIONS.includes(extension)) {
+      return jsonError(400, "قالب تصویر پشتیبانی نمی‌شود (JPG، PNG، WebP، GIF یا SVG).");
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      return jsonError(400, "حجم تصویر باید کمتر از ۸ مگابایت باشد.");
+    }
+  } else {
+    return jsonError(400, "فقط تصویر یا ویدیو قابل آپلود است.");
   }
 
   try {
@@ -45,12 +74,12 @@ export async function POST(request: Request) {
       method: "POST",
       headers: { Authorization: `Bearer ${guard.ctx.token}` },
       body: uploadForm,
-      signal: AbortSignal.timeout(60000),
+      signal: AbortSignal.timeout(120000),
     });
     if (!response.ok) return forwardFilesError(response);
     const payload = (await response.json()) as { data?: { id: string } };
     if (!payload.data?.id) return jsonError(502, "پاسخ آپلود نامعتبر بود.");
-    return NextResponse.json({ fileId: payload.data.id });
+    return NextResponse.json({ fileId: payload.data.id, url: `/api/assets/${payload.data.id}` });
   } catch (error) {
     return backendErrorResponse(error);
   }

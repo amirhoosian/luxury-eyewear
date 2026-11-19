@@ -440,10 +440,11 @@ export async function uploadMedia(file: File): Promise<{ id: number; src: string
     method: "POST",
     headers: { Authorization: auth },
     body: form,
-    signal: AbortSignal.timeout(60000),
+    signal: AbortSignal.timeout(120000),
   }).catch(() => null);
   if (!response || !response.ok) {
-    throw new Error("آپلود تصویر ناموفق بود.");
+    const payload = (await response?.json().catch(() => null)) as { message?: string } | null;
+    throw new Error(payload?.message ?? "آپلود فایل ناموفق بود.");
   }
   const payload = (await response.json().catch(() => null)) as { id?: number; source_url?: string } | null;
   if (!payload?.id || !payload.source_url) throw new Error("پاسخ آپلود نامعتبر بود.");

@@ -507,3 +507,61 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .notification-panel { left: 8px; right: 8px; }
   .notification-item { padding: 12px; }
 }
+/* ==========================================================================
+   ONYX brand logo, responsive wordmark, and cart icon
+   ========================================================================== */
+.wordmark { gap: 0; }
+.wordmark-logo { display: block; width: 160px; height: auto; }
+.wordmark-compact {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.wordmark-compact img { display: block; width: 32px; height: auto; }
+.footer-logo { display: block; width: 180px; height: auto; }
+.admin-brand-mark { width: 36px; height: auto; border: 0; background: none; }
+
+.cart-trigger {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+}
+.cart-icon { display: block; width: 20px; height: 20px; }
+.cart-label { display: none; }
+.cart-count {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 17px;
+  height: 17px;
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: 9px;
+}
+
+@media (max-width: 850px) {
+  .wordmark-logo-full { display: none; }
+  .wordmark-compact { display: inline-flex; }
+}
+
+@media (max-width: 380px) {
+  .wordmark-compact { font-size: 15px; }
+  .wordmark-compact img { width: 28px; }
+  .cart-trigger { width: 38px; height: 38px; min-height: 38px; }
+}
+
+/* Light-theme full logo variant (transparent, darker champagne/gray) */
+.wordmark-logo-light,
+.footer-logo-light { display: none; }
+html[data-theme="light"] .wordmark-logo-dark,
+html[data-theme="light"] .footer-logo-dark { display: none; }
+html[data-theme="light"] .wordmark-logo-light { display: block; }
+html[data-theme="light"] .footer-logo-light { display: block; }

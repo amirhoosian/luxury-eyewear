@@ -13,7 +13,9 @@ export default function Home() {
       <Suspense fallback={<div className="collection-section shell"><p className="form-message" role="status">در حال خواندن کلکسیون…</p></div>}>
         <HomeCatalog />
       </Suspense>
-      <BrandVideoSection />
+      <Suspense fallback={<div className="brand-video-section shell"><p className="form-message" role="status">در حال بارگذاری ویدیوی برند…</p></div>}>
+        <BrandVideoSection />
+      </Suspense>
       <TryOnTeaser />
     </>
   );

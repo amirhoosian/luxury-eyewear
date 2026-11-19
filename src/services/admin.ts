@@ -18,6 +18,7 @@ import type {
   AdminReview,
   AdminShippingMethod,
   AdminTaxonomy,
+  BrandVideoConfig,
   DashboardData,
   TelegramSettings,
   TelegramTestResult,
@@ -214,6 +215,35 @@ export const getStoreSettings = () => request<{ settings: { key: string; value: 
 export const saveStoreSettings = (settings: Record<string, string>) =>
   request<{ updated: boolean }>("/api/admin/store-settings", jsonInit("PATCH", { settings }));
 export const listPaymentMethods = () => request<{ methods: AdminPaymentMethod[] }>("/api/admin/payment-methods");
+
+/* ------------------------------- ویدیوی برند ------------------------------ */
+
+export type BrandVideoInput = {
+  action: "save" | "reset";
+  enabled?: boolean;
+  title?: string;
+  description?: string;
+  video_url?: string;
+  poster_url?: string;
+};
+
+export const getBrandVideoSettings = () => request<{ config: BrandVideoConfig }>("/api/admin/brand-video");
+export const saveBrandVideoSettings = (input: BrandVideoInput) =>
+  request<{ config: BrandVideoConfig }>("/api/admin/brand-video", jsonInit("POST", input));
+
+export const uploadMedia = async (file: File): Promise<{ fileId: string; url: string }> => {
+  const form = new FormData();
+  form.set("file", file);
+  const response = await fetch("/api/admin/uploads", { method: "POST", body: form });
+  const payload: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    const message = payload && typeof payload === "object" && "message" in payload
+      ? String((payload as { message?: string }).message)
+      : "آپلود فایل ناموفق بود.";
+    throw new AdminApiError(response.status, message);
+  }
+  return payload as { fileId: string; url: string };
+};
 
 /* ------------------------------ پیام‌های مشتریان ------------------------------ */
 

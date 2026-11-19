@@ -82,6 +82,9 @@ export async function GET(request: Request, context: RouteContext) {
       "image/webp",
       "image/svg+xml",
       "image/gif",
+      "video/mp4",
+      "video/webm",
+      "video/ogg",
     ];
     if (!allowedTypes.includes(contentType)) {
       return NextResponse.json(

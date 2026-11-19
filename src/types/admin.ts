@@ -313,6 +313,16 @@ export type TelegramTestResult = {
   bot?: { id: number | null; username: string | null; first_name: string | null };
 };
 
+export type BrandVideoConfig = {
+  enabled: boolean;
+  title: string;
+  description: string;
+  videoUrl: string;
+  posterUrl: string;
+  updatedAt: string | null;
+  isDefault: boolean;
+};
+
 export type DashboardSalesTrendPoint = { date: string; label: string; revenue: number; orders: number };
 
 export type DashboardData = {
