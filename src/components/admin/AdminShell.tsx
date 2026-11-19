@@ -14,6 +14,7 @@ import {
   Cursor,
   EnvelopeSimple,
   Gear,
+  Headset,
   List,
   Megaphone,
   Package,
@@ -44,6 +45,7 @@ const navSections: NavSection[] = [
   {
     title: "پشتیبانی و بازاریابی",
     items: [
+      { href: "/admin/support", label: "پشتیبانی مشتریان", icon: <Headset size={18} />, ownerOnly: true },
       { href: "/admin/messages", label: "پیام‌ها", icon: <EnvelopeSimple size={18} />, ownerOnly: true },
       { href: "/admin/announcements", label: "اعلان‌ها", icon: <Megaphone size={18} />, ownerOnly: true },
       { href: "/admin/discounts", label: "تخفیف‌ها", icon: <Percent size={18} /> },

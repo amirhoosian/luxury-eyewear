@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import Hero from "@/components/Hero";
-import HeroIntro from "@/components/home/HeroIntro";
 import HomeCatalog from "@/components/home/HomeCatalog";
 import CatalogOverlayProvider from "@/components/home/CatalogOverlayProvider";
 import HeroVideo from "@/components/hero/HeroVideo";
@@ -17,7 +16,6 @@ export default function Home() {
           <HomeCatalog />
         </Suspense>
         <Hero />
-        <HeroIntro />
         <TryOnTeaser />
       </div>
     </CatalogOverlayProvider>

@@ -1,0 +1,41 @@
+/* Support-chat admin section — small additions on top of the shared
+   .admin-messages / .admin-message-* design system. */
+
+.admin-support-filter {
+  display: inline-flex;
+  align-items: center;
+}
+
+.admin-support-filter select {
+  height: 40px;
+  min-width: 170px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border, #2a2c2a);
+  border-radius: 10px;
+  outline: 0;
+  background: var(--color-input-bg, #0c0d0d);
+  color: var(--color-page-text, #eeeee9);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.admin-support .admin-message-thread {
+  max-height: 430px;
+  overflow-y: auto;
+}
+
+.admin-support .admin-message-bubble p {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (max-width: 760px) {
+  .admin-support-filter {
+    width: 100%;
+  }
+
+  .admin-support-filter select {
+    width: 100%;
+    min-width: 0;
+  }
+}

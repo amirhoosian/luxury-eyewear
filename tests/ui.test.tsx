@@ -2,7 +2,6 @@ import type React from "react";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import HomeView from "@/components/home/HomeView";
-import HeroIntro from "@/components/home/HeroIntro";
 import Hero from "@/components/Hero";
 import TryOnTeaser from "@/components/TryOnTeaser";
 import CartDrawer from "@/components/CartDrawer";
@@ -150,18 +149,12 @@ describe("homepage interactions", () => {
         <FavoritesProvider>
           <CartProvider>
             <Hero />
-            <HeroIntro />
             <HomeView categories={homeCategories} products={products} />
             <TryOnTeaser />
           </CartProvider>
         </FavoritesProvider>
       </SessionProvider>,
     );
-
-    const collectionLinks = screen.getAllByRole("link", { name: /مشاهده کالکشن/ });
-    expect(collectionLinks[0]).toHaveAttribute("href", "#collection");
-    expect(screen.getByRole("link", { name: /تماس با ما/ })).toHaveAttribute("href", "#contact");
-    expect(screen.getAllByRole("link", { name: /تست مجازی هوشمند/ }).length).toBeGreaterThan(0);
 
     const sunglassesLinks = screen.getAllByRole("link", { name: /عینک آفتابی/ });
     expect(sunglassesLinks[0]).toHaveAttribute("href", "/products?category=sunglasses");

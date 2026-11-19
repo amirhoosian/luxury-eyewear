@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./admin-extras.css";
 import "./admin-theme.css";
+import "./support.css";
 
 export const metadata: Metadata = {
   title: "پنل مدیریت | ONYX SHOP",

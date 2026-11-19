@@ -1,0 +1,683 @@
+/* ==========================================================================
+   ONYX SHOP — floating live support chat + contact CTA
+   Premium black / champagne styling, RTL-aware, storefront-wide.
+   ========================================================================== */
+
+/* ------------------------------- launcher -------------------------------- */
+.onyx-support-launcher {
+  position: fixed;
+  left: 22px;
+  bottom: 22px;
+  z-index: 90;
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border: 1px solid rgba(214, 183, 123, 0.55);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, #1c1e1c 0%, #0c0d0d 72%);
+  color: #e4c98f;
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(247, 231, 191, 0.18);
+  cursor: pointer;
+  animation: onyx-support-in 0.45s ease both;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.onyx-support-launcher:hover {
+  transform: translateY(-2px);
+  border-color: #f7e7bf;
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.6),
+    0 0 0 4px rgba(214, 183, 123, 0.08),
+    inset 0 1px 0 rgba(247, 231, 191, 0.25);
+}
+
+.onyx-support-launcher:focus-visible {
+  outline: 2px solid #f7e7bf;
+  outline-offset: 3px;
+}
+
+.onyx-support-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  place-items: center;
+  border-radius: 999px;
+  background: #d6b77b;
+  color: #0c0d0d;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* -------------------------------- panel ---------------------------------- */
+.onyx-support-panel {
+  position: fixed;
+  left: 22px;
+  bottom: 20px;
+  z-index: 91;
+  display: flex;
+  width: 372px;
+  max-height: min(600px, calc(100dvh - 120px));
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(214, 183, 123, 0.22);
+  border-radius: 18px;
+  background: #101211;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.68);
+  animation: onyx-support-panel-in 0.22s ease both;
+}
+
+.onyx-support-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(214, 183, 123, 0.14);
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(214, 183, 123, 0.12), transparent 60%),
+    #0d0f0e;
+}
+
+.onyx-support-head-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  border: 1px solid rgba(214, 183, 123, 0.4);
+  border-radius: 12px;
+  color: #e4c98f;
+  background: rgba(214, 183, 123, 0.08);
+}
+
+.onyx-support-head-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.onyx-support-head-text strong {
+  color: #f2f0ea;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.onyx-support-head-text span {
+  color: #929795;
+  font-size: 10.5px;
+}
+
+.onyx-support-close {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #b9bcb8;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.onyx-support-close:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f2f0ea;
+}
+
+.onyx-support-body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.onyx-support-state {
+  margin: 8px 0;
+  color: #929795;
+  font-size: 12px;
+  text-align: center;
+}
+
+.onyx-support-error {
+  margin: 10px 0 0;
+  padding: 9px 11px;
+  border: 1px solid rgba(190, 90, 90, 0.35);
+  border-radius: 10px;
+  background: rgba(140, 50, 50, 0.12);
+  color: #f0b7b7;
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+/* ------------------------------ departments ------------------------------ */
+.onyx-support-greeting {
+  margin: 2px 0 6px;
+  color: #f2f0ea;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.8;
+}
+
+.onyx-support-hint {
+  margin: 0 0 14px;
+  color: #929795;
+  font-size: 11.5px;
+  line-height: 1.9;
+}
+
+.onyx-support-departments {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.onyx-support-dept {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  background: #151716;
+  color: #d9dbd7;
+  font-size: 12.5px;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease,
+    transform 0.18s ease;
+}
+
+.onyx-support-dept:hover {
+  border-color: rgba(214, 183, 123, 0.45);
+  background: #191b1a;
+  transform: translateX(-2px);
+}
+
+.onyx-support-dept-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid rgba(214, 183, 123, 0.28);
+  border-radius: 10px;
+  color: #e4c98f;
+  background: rgba(214, 183, 123, 0.07);
+}
+
+/* --------------------------------- form ---------------------------------- */
+.onyx-support-form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.onyx-support-back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: #b9bcb8;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.onyx-support-back:hover {
+  color: #e4c98f;
+}
+
+.onyx-support-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #b9bcb8;
+  font-size: 11px;
+}
+
+.onyx-support-field em {
+  color: #6f736f;
+  font-style: normal;
+}
+
+.onyx-support-field input,
+.onyx-support-field textarea {
+  width: 100%;
+  padding: 10px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  outline: 0;
+  background: #0c0d0d;
+  color: #eeeee9;
+  font: inherit;
+  font-size: 13px;
+  transition: border-color 0.18s ease;
+}
+
+.onyx-support-field textarea {
+  min-height: 74px;
+  resize: vertical;
+}
+
+.onyx-support-field input:focus,
+.onyx-support-field textarea:focus {
+  border-color: rgba(214, 183, 123, 0.6);
+}
+
+.onyx-support-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  margin-top: 3px;
+  border: 1px solid rgba(214, 183, 123, 0.5);
+  border-radius: 11px;
+  background: #d6b77b;
+  color: #14100a;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.onyx-support-send:hover {
+  background: #e4c98f;
+}
+
+.onyx-support-send:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* --------------------------------- list ---------------------------------- */
+.onyx-support-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.onyx-support-new {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  border: 1px dashed rgba(214, 183, 123, 0.4);
+  border-radius: 11px;
+  background: rgba(214, 183, 123, 0.05);
+  color: #e4c98f;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.onyx-support-new:hover {
+  background: rgba(214, 183, 123, 0.1);
+}
+
+.onyx-support-conv {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  background: #151716;
+  color: #d9dbd7;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.18s ease;
+}
+
+.onyx-support-conv:hover {
+  border-color: rgba(214, 183, 123, 0.4);
+}
+
+.onyx-support-conv-top,
+.onyx-support-conv-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.onyx-support-conv-top strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.onyx-support-conv-top span {
+  color: #7f837f;
+  font-size: 10px;
+}
+
+.onyx-support-conv-preview {
+  overflow: hidden;
+  color: #9a9e9a;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.onyx-support-status {
+  display: inline-flex;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 9.5px;
+}
+
+.onyx-support-status.is-waiting {
+  background: rgba(214, 183, 123, 0.14);
+  color: #e4c98f;
+}
+
+.onyx-support-status.is-answered {
+  background: rgba(90, 160, 120, 0.14);
+  color: #8fd0a8;
+}
+
+.onyx-support-status.is-open {
+  background: rgba(110, 150, 210, 0.14);
+  color: #a9c4ea;
+}
+
+.onyx-support-status.is-closed {
+  background: rgba(255, 255, 255, 0.06);
+  color: #8a8e8a;
+}
+
+.onyx-support-unread {
+  display: grid;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  place-items: center;
+  border-radius: 999px;
+  background: #d6b77b;
+  color: #0c0d0d;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+/* --------------------------------- chat ---------------------------------- */
+.onyx-support-chat {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.onyx-support-chat-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.onyx-support-chat-head > div {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.onyx-support-chat-head strong {
+  overflow: hidden;
+  color: #f2f0ea;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.onyx-support-close-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  color: #9a9e9a;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.onyx-support-close-link:hover {
+  color: #e4c98f;
+}
+
+.onyx-support-thread {
+  display: flex;
+  min-height: 180px;
+  flex: 1;
+  flex-direction: column;
+  gap: 9px;
+  overflow-y: auto;
+  padding: 13px 2px;
+}
+
+.onyx-support-bubble {
+  max-width: 84%;
+  padding: 9px 11px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+
+.onyx-support-bubble p {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.onyx-support-bubble.is-customer {
+  align-self: flex-start;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #191b1a;
+  color: #e6e8e4;
+  border-start-start-radius: 4px;
+}
+
+.onyx-support-bubble.is-support {
+  align-self: flex-end;
+  border: 1px solid rgba(214, 183, 123, 0.3);
+  background: rgba(214, 183, 123, 0.12);
+  color: #f1e6cc;
+  border-start-end-radius: 4px;
+}
+
+.onyx-support-meta {
+  display: block;
+  margin-top: 4px;
+  color: #7f837f;
+  font-size: 9.5px;
+}
+
+.onyx-support-bubble.is-support .onyx-support-meta {
+  color: #a8905f;
+}
+
+.onyx-support-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.onyx-support-composer textarea {
+  min-height: 40px;
+  max-height: 110px;
+  flex: 1;
+  padding: 10px 11px;
+  resize: none;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 11px;
+  outline: 0;
+  background: #0c0d0d;
+  color: #eeeee9;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.onyx-support-composer textarea:focus {
+  border-color: rgba(214, 183, 123, 0.6);
+}
+
+.onyx-support-send-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border: 1px solid rgba(214, 183, 123, 0.5);
+  border-radius: 11px;
+  background: #d6b77b;
+  color: #14100a;
+  cursor: pointer;
+}
+
+.onyx-support-send-icon:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.onyx-support-closed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  color: #9a9e9a;
+  font-size: 11.5px;
+}
+
+/* ----------------------------- contact CTA ------------------------------- */
+.contact-support-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 30px;
+  border: 1px solid var(--color-border, #2a2c2a);
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(214, 183, 123, 0.08), transparent 60%),
+    #101211;
+}
+
+.contact-support-card-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 1px solid rgba(214, 183, 123, 0.4);
+  border-radius: 14px;
+  background: rgba(214, 183, 123, 0.08);
+  color: #e4c98f;
+}
+
+.contact-support-card-copy h3 {
+  margin: 0 0 8px;
+  color: var(--color-page-text, #eeeee9);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.contact-support-card-copy p {
+  margin: 0;
+  color: var(--color-text-muted, #929795);
+  font-size: 13px;
+  line-height: 2;
+}
+
+.contact-support-card-button {
+  align-self: flex-start;
+  min-height: 46px;
+  padding-inline: 22px;
+  justify-content: center;
+}
+
+.contact-support-card-note {
+  color: var(--color-text-muted, #7f837f);
+  font-size: 10.5px;
+}
+
+/* ------------------------------ responsive ------------------------------- */
+@media (max-width: 480px) {
+  .onyx-support-launcher {
+    left: 14px;
+    bottom: 14px;
+    width: 52px;
+    height: 52px;
+  }
+
+  .onyx-support-panel {
+    right: 10px;
+    bottom: 14px;
+    left: 10px;
+    width: auto;
+    max-height: calc(100dvh - 100px);
+    border-radius: 16px;
+  }
+
+  .contact-support-card {
+    padding: 22px;
+  }
+}
+
+@keyframes onyx-support-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes onyx-support-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onyx-support-launcher,
+  .onyx-support-panel {
+    animation: none;
+  }
+}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import ContactForm from "@/components/ContactForm";
+import ContactSupportCard from "@/components/support/ContactSupportCard";
 import { storeInformation } from "@/data/store";
 import { brand } from "@/lib/brand";
 
@@ -9,7 +9,7 @@ export default function Footer() {
     <footer className="site-footer" id="story">
       <section className="contact-section shell" id="contact">
         <div className="contact-heading"><span className="eyebrow">در تماس بمانید</span><h2>با ONYX SHOP <em>صحبت کنید</em></h2><p>برای انتخاب فریم، همکاری یا پرسش درباره سفارش، پیام خود را برای ما بنویسید.</p></div>
-        <ContactForm />
+        <ContactSupportCard />
       </section>
       <section className="shell footer-grid" aria-label="اطلاعات فروشگاه">
         <div className="footer-column">

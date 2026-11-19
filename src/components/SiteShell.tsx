@@ -7,6 +7,7 @@ import CartActionToast from "@/components/cart/CartActionToast";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import SupportChat from "@/components/support/SupportChat";
 
 function ShellChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -20,6 +21,7 @@ function ShellChrome({ children }: { children: ReactNode }) {
       <Footer />
       <CartDrawer />
       <CartActionToast />
+      <SupportChat />
     </>
   );
 }

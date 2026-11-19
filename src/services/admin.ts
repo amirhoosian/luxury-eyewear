@@ -23,6 +23,7 @@ import type {
   TelegramSettings,
   TelegramTestResult,
 } from "@/types/admin";
+import type { SupportConversation, SupportConversationListPage } from "@/types/support";
 
 export class AdminApiError extends Error {
   readonly status: number;
@@ -298,3 +299,26 @@ export const toggleTelegram = (enabled: boolean) =>
 
 export const testTelegram = () =>
   request<TelegramTestResult>("/api/admin/telegram", jsonInit("POST", { action: "test" }));
+
+/* ------------------------------ پشتیبانی زنده ------------------------------ */
+
+export const listSupportConversations = (params: QueryParams) =>
+  request<SupportConversationListPage>(`/api/admin/support/conversations${buildQuery(params)}`);
+
+export const getSupportConversation = (id: string) =>
+  request<SupportConversation>(`/api/admin/support/conversations/${id}`);
+
+export const replySupportConversation = (id: string, body: string) =>
+  request<SupportConversation>(
+    `/api/admin/support/conversations/${id}/reply`,
+    jsonInit("POST", { body }),
+  );
+
+export const updateSupportConversation = (
+  id: string,
+  patch: { status?: string; assignee?: number | null },
+) =>
+  request<SupportConversation>(
+    `/api/admin/support/conversations/${id}`,
+    jsonInit("PATCH", patch),
+  );
