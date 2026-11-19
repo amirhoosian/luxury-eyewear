@@ -1,16 +1,33 @@
 # ONYX SHOP — hero campaign cutouts
 
-These are temporary, original cutouts used by the homepage hero slider. They are
+These are the final premium hero cutouts used by the homepage slider. They are
 transparent WebP images (1200 × 744, approx. 1.61:1) with descriptive names.
 
-| File | Collection use |
+| File | Frame |
 | --- | --- |
-| `aviator-gold.webp` | Gold aviator |
-| `wayfarer-noir.webp` | Black wayfarer |
-| `cat-eye-tortoise.webp` | Tortoise cat-eye |
-| `round-silver.webp` | Silver round |
-| `oversized-champagne.webp` | Champagne oversized |
-| `shield-noir.webp` | Black shield |
+| `aviator-gold.webp` | Gold aviator, brown gradient lens |
+| `wayfarer-noir.webp` | Black wayfarer, dark lens |
+| `round-blue.webp` | Round metal frame, blue gradient lens |
+| `cat-eye-rose.webp` | Black cat-eye, rose gradient lens |
+| `black-iso.webp` | Black angular frame, smoke-green lens |
+| `tortoise-amber.webp` | Tortoise frame, amber lens |
+
+## Source and licence
+
+The source photography is from [Pexels](https://www.pexels.com/license/) and is
+used under the free Pexels licence (commercial use allowed, attribution not
+required). The images were downloaded, background-removed, and normalised to a
+transparent 1200 × 744 canvas locally. Nothing is hotlinked at runtime; the
+optimised assets are served from `public/images/hero/`.
+
+Source photo IDs:
+
+- `aviator-gold` — Pexels 38321615
+- `wayfarer-noir` — Pexels 8360292
+- `round-blue` — Pexels 38321611
+- `cat-eye-rose` — Pexels 40474279
+- `black-iso` — Pexels 40474284
+- `tortoise-amber` — Pexels 13430498
 
 ## Replacing an image
 
@@ -22,13 +39,8 @@ transparent WebP images (1200 × 744, approx. 1.61:1) with descriptive names.
 
 The slider layout, placement and animation do not need to change.
 
-## Regenerating the placeholders
+## Note on `scripts/generate-hero-assets.mjs`
 
-The source SVGs live in `assets/hero-source/`. Run:
-
-```bash
-node scripts/generate-hero-assets.mjs
-```
-
-This rewrites the WebP files from the SVG sources. It is only for the temporary
-placeholders; the owner's final campaign images should replace them directly.
+That script is a **legacy** placeholder generator. It predates the final campaign
+photography and will overwrite these assets with old vector placeholders if run.
+It is kept only for history; do not run it against the current tree.

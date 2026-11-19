@@ -1,12 +1,13 @@
 /**
- * ONYX SHOP — temporary hero campaign cutouts.
+ * ONYX SHOP — LEGACY hero placeholder generator.
  *
- * This script generates the placeholder, transparent-background sunglasses used by
- * the homepage hero slider. The resulting WebP files are intentionally kept in
- * `public/images/hero/` with descriptive names so the owner can replace them
- * one-by-one without touching the slider component.
+ * The final hero assets in `public/images/hero/` are now real, licensed campaign
+ * cutouts (see that folder's README). This script only reproduces the old
+ * generated placeholders and WILL OVERWRITE the final assets if run. Do not run
+ * it against the current tree; it is kept for reference/history only.
  *
- * Run: node scripts/generate-hero-assets.mjs
+ * Run (only if you intentionally want the placeholders back):
+ *   node scripts/generate-hero-assets.mjs
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -350,10 +351,10 @@ const shield = svg(
 const assets = [
   ["aviator-gold", aviator],
   ["wayfarer-noir", wayfarer],
-  ["cat-eye-tortoise", catEye],
-  ["round-silver", round],
-  ["oversized-champagne", square],
-  ["shield-noir", shield],
+  ["cat-eye-rose", catEye],
+  ["round-blue", round],
+  ["tortoise-amber", square],
+  ["black-iso", shield],
 ];
 
 await Promise.all([mkdir(sourceDir, { recursive: true }), mkdir(publicDir, { recursive: true })]);

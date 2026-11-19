@@ -130,7 +130,7 @@ export default function Navbar() {
             height={40}
           />
           <span className="wordmark-compact">
-            <Image src="/onyx-mark.svg" alt="" width={32} height={16} />
+            <Image src="/onyx-mark.svg" alt="" width={32} height={32} />
             <span>ONYX SHOP</span>
           </span>
         </Link>

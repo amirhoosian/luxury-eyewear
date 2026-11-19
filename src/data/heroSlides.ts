@@ -1,10 +1,10 @@
 /**
  * ONYX SHOP — homepage hero campaign content.
  *
- * Replace the `src` values in `visuals` with the owner's final campaign cutouts.
- * The slider only reads this file; no layout changes are required when the
- * images are swapped. Keep the same 1200×744 (approx. 1.61:1) transparent WebP
- * ratio so the showroom composition keeps its balance.
+ * The `src` values in `visuals` point at the final premium campaign cutouts in
+ * `public/images/hero/`. The slider only reads this file; no layout changes are
+ * required when the images are swapped. Keep the same 1200×744 (approx. 1.61:1)
+ * transparent WebP ratio so the showroom composition keeps its balance.
  */
 
 export type HeroCta = {
@@ -89,28 +89,28 @@ export const heroSlides: HeroSlideData[] = [
         z: 5,
         priority: true,
       }),
-      visual("round", "round-silver", "عینک آفتابی گرد با فریم نقره‌ای", {
+      visual("round", "round-blue", "عینک آفتابی گرد با فریم آبی و عدسی گرادیان آبی", {
         left: "3%",
         top: "48%",
         size: "32%",
         rotate: -11,
         z: 2,
       }),
-      visual("wayfarer", "wayfarer-noir", "عینک آفتابی ویفرر با فریم مشکی", {
+      visual("wayfarer", "wayfarer-noir", "عینک آفتابی ویفرر با فریم مشکی و عدسی دودی", {
         left: "58%",
         top: "35%",
         size: "37%",
         rotate: 7,
         z: 4,
       }),
-      visual("cat-eye", "cat-eye-tortoise", "عینک آفتابی گربه‌ای با فریم لاک‌پشتی", {
+      visual("cat-eye", "cat-eye-rose", "عینک آفتابی گربه‌ای با فریم مشکی و عدسی صورتی", {
         left: "64%",
         top: "8%",
         size: "30%",
         rotate: 11,
         z: 1,
       }),
-      visual("oversized", "oversized-champagne", "عینک آفتابی اورسایز با فریم شامپاینی", {
+      visual("oversized", "tortoise-amber", "عینک آفتابی با فریم لاک‌پشتی و عدسی کهربایی", {
         left: "36%",
         top: "63%",
         size: "34%",
@@ -139,28 +139,28 @@ export const heroSlides: HeroSlideData[] = [
         z: 4,
         priority: true,
       }),
-      visual("round", "round-silver", "عینک طبی گرد با فریم نقره‌ای ظریف", {
+      visual("round", "round-blue", "عینک طبی گرد با فریم آبی", {
         left: "55%",
         top: "8%",
         size: "36%",
         rotate: 6,
         z: 3,
       }),
-      visual("oversized", "oversized-champagne", "عینک طبی اورسایز با فریم شامپاینی", {
+      visual("oversized", "tortoise-amber", "عینک طبی با فریم لاک‌پشتی", {
         left: "4%",
         top: "57%",
         size: "38%",
         rotate: 5,
         z: 3,
       }),
-      visual("cat-eye", "cat-eye-tortoise", "عینک طبی گربه‌ای با فریم لاک‌پشتی", {
+      visual("cat-eye", "cat-eye-rose", "عینک طبی گربه‌ای با عدسی صورتی", {
         left: "53%",
         top: "53%",
         size: "33%",
         rotate: -9,
         z: 2,
       }),
-      visual("shield", "shield-noir", "عینک طبی شیلد با عدسی یکپارچه دودی", {
+      visual("shield", "black-iso", "عینک طبی با فریم مشکی و عدسی دودی", {
         left: "65%",
         top: "34%",
         size: "30%",
@@ -181,7 +181,7 @@ export const heroSlides: HeroSlideData[] = [
     visualLabel: "ONYX LIMITED / ۰۳",
     indexLabel: "۰۳",
     visuals: [
-      visual("shield", "shield-noir", "عینک آفتابی شیلد مشکی با عدسی یکپارچه", {
+      visual("shield", "black-iso", "عینک آفتابی با فریم مشکی و عدسی دودی", {
         left: "17%",
         top: "14%",
         size: "58%",
@@ -196,21 +196,21 @@ export const heroSlides: HeroSlideData[] = [
         rotate: 8,
         z: 3,
       }),
-      visual("cat-eye", "cat-eye-tortoise", "عینک آفتابی گربه‌ای با فریم لاک‌پشتی", {
+      visual("cat-eye", "cat-eye-rose", "عینک آفتابی گربه‌ای با عدسی صورتی", {
         left: "64%",
         top: "43%",
         size: "31%",
         rotate: -8,
         z: 3,
       }),
-      visual("oversized", "oversized-champagne", "عینک آفتابی اورسایز با فریم شامپاینی", {
+      visual("oversized", "tortoise-amber", "عینک آفتابی با فریم لاک‌پشتی", {
         left: "36%",
         top: "63%",
         size: "31%",
         rotate: 4,
         z: 2,
       }),
-      visual("round", "round-silver", "عینک آفتابی گرد با فریم نقره‌ای", {
+      visual("round", "round-blue", "عینک آفتابی گرد با فریم آبی", {
         left: "67%",
         top: "7%",
         size: "27%",

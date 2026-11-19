@@ -85,7 +85,7 @@ export default function AdminShell({ session, children }: { session: AdminSessio
     <div className={`admin-app ${isCollapsed ? "is-collapsed" : ""}`}>
       <aside className={`admin-sidebar ${isSidebarOpen ? "is-open" : ""} ${isCollapsed ? "is-collapsed" : ""}`}>
         <div className="admin-brand">
-          <Image className="admin-brand-mark" src="/onyx-mark.svg" alt="" width={36} height={18} priority />
+          <Image className="admin-brand-mark" src="/onyx-mark.svg" alt="" width={36} height={36} priority />
           <div className="admin-brand-text">
             <strong>ONYX SHOP</strong>
             <small>پنل مدیریت فروشگاه</small>
