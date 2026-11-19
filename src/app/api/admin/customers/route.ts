@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { backendErrorResponse, guardAdmin } from "@/lib/admin/routes";
+import { isWooCommerce } from "@/lib/woocommerce/env";
+import { listCustomers as listWooCustomers, type AdminActor } from "@/lib/woocommerce/admin/service";
 import { directusRequest } from "@/lib/directus/server";
 
 type ProfileRow = {
@@ -12,13 +14,22 @@ type ProfileRow = {
   date_created: string | null;
 };
 
-/** فهرست مشتریان از customer_profiles؛ ایمیل فقط برای مالک (خواندن کاربران). */
+function actor(ctx: { role: string; userId: string; email: string }): AdminActor {
+  return { id: ctx.userId, email: ctx.email, role: ctx.role === "owner" ? "super_admin" : "manager" };
+}
+
+/** فهرست مشتریان. WooCommerce: /customers wc/v3. Directus: customer_profiles. */
 export async function GET(request: Request) {
   const guard = await guardAdmin(request);
   if (guard.error) return guard.error;
-  const url = new URL(request.url);
-  const query = url.searchParams.get("q")?.trim();
+  const query = new URL(request.url).searchParams.get("q")?.trim();
+
   try {
+    if (isWooCommerce()) {
+      const customers = await listWooCustomers(actor(guard.ctx), query);
+      return NextResponse.json({ customers });
+    }
+
     const search = new URLSearchParams({
       fields: "id,user_id,first_name,last_name,phone,status,date_created",
       sort: "-date_created",
@@ -38,10 +49,7 @@ export async function GET(request: Request) {
       if (users?.data) for (const user of users.data) emails.set(user.id, user.email);
     }
 
-    const customers = profiles.data.map((row) => ({
-      ...row,
-      email: emails.get(row.user_id) ?? null,
-    }));
+    const customers = profiles.data.map((row) => ({ ...row, email: emails.get(row.user_id) ?? null }));
     return NextResponse.json({ customers });
   } catch (error) {
     return backendErrorResponse(error);

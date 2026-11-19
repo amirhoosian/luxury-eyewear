@@ -1,8 +1,14 @@
 import { NextResponse } from "next/server";
 import { backendErrorResponse, guardAdmin, jsonError } from "@/lib/admin/routes";
+import { isWooCommerce } from "@/lib/woocommerce/env";
+import { createVariation, type AdminActor, type WooVariationInput } from "@/lib/woocommerce/admin/service";
 import { directusRequest } from "@/lib/directus/server";
 
 type RouteContext = { params: Promise<{ id: string }> };
+
+function actor(ctx: { role: string; userId: string; email: string }): AdminActor {
+  return { id: ctx.userId, email: ctx.email, role: ctx.role === "owner" ? "super_admin" : "manager" };
+}
 
 /** افزودن گزینهٔ محصول (رنگ/سایز) با SKU و قیمت اختیاری. */
 export async function POST(request: Request, context: RouteContext) {
@@ -19,7 +25,16 @@ export async function POST(request: Request, context: RouteContext) {
   if (!body) return jsonError(400, "دادهٔ نامعتبر است.");
   const sku = body.sku?.trim();
   if (!sku) return jsonError(400, "کد SKU گزینه الزامی است.");
+
   try {
+    if (isWooCommerce()) {
+      const input: WooVariationInput = { sku };
+      if (body.price !== undefined && body.price !== null && body.price !== "") {
+        input.regular_price = String(Number(body.price).toFixed(2));
+      }
+      return NextResponse.json(await createVariation(actor(guard.ctx), id, input));
+    }
+
     const response = await directusRequest<{ data: { id: number } }>("/items/product_variants", {
       token: guard.ctx.token,
       method: "POST",

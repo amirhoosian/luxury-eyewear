@@ -28,7 +28,7 @@ export default function ProductCatalogView({ catalog, facets, filters, error }: 
   return (
     <div className="catalog shell">
       <header className="page-heading">
-        <span className="eyebrow">فروشگاه ناوا</span>
+        <span className="eyebrow">فروشگاه ONYX SHOP</span>
         <h1>کلکسیون <em>کامل</em></h1>
         <p>همه فریم‌های آفتابی، طبی و نسخه‌های محدود در یک نگاه.</p>
       </header>

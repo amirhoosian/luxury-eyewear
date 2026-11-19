@@ -18,7 +18,7 @@ export default function VerifyEmailPanel() {
       <div className="verify-panel">
         <div className="verify-done">
           <CheckCircle size={30} weight="regular" aria-hidden="true" />
-          <p>در فروشگاه ناوا، حساب کاربری پس از ثبت‌نام بلافاصله فعال می‌شود و نیازی به تأیید ایمیل نیست.</p>
+          <p>در فروشگاه ONYX SHOP، حساب کاربری پس از ثبت‌نام بلافاصله فعال می‌شود و نیازی به تأیید ایمیل نیست.</p>
           <Link className="text-link" href="/login">ورود به حساب</Link>
         </div>
         <p className="demo-note">در صورت فعال‌شدن تأیید ایمیلی در بک‌اند، این صفحه به جریان تأیید متصل می‌شود.</p>

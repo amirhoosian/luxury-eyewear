@@ -56,9 +56,9 @@ function AdminLoginFormInner() {
     <main className="admin-login-page">
       <div className="admin-login-card">
         <div className="admin-login-brand">
-          <span className="wordmark-mark">N</span>
+          <span className="wordmark-mark">O</span>
           <div>
-            <strong>ناوا</strong>
+            <strong>ONYX SHOP</strong>
             <small>پنل مدیریت فروشگاه</small>
           </div>
         </div>

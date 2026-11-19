@@ -18,7 +18,7 @@ export default function ProductCard({ product }: { product: Product }) {
     <article className="product-card">
       <Link className="card-image" href={`/product/${product.slug}`}>
         {product.images[0] && <ProductImage src={product.images[0]} alt={product.name} productName={product.name} fill sizes="(max-width: 650px) 50vw, 25vw" />}
-        {!product.images[0] && <span className="card-image-empty" aria-hidden="true">N</span>}
+        {!product.images[0] && <span className="card-image-empty" aria-hidden="true">O</span>}
         <span className="card-arrow"><ArrowUpRight size={17} weight="regular" aria-hidden="true" /></span>
       </Link>
       <button
@@ -36,7 +36,7 @@ export default function ProductCard({ product }: { product: Product }) {
         <button
           className="quick-add"
           type="button"
-          onClick={() => void addItem(product, firstVariant ?? null)}
+          onClick={() => void addItem(product, firstVariant ?? null).catch(() => undefined)}
           disabled={!product.inStock}
           aria-label={product.inStock ? `افزودن ${product.name} به سبد` : `${product.name} موجود نیست`}
         >

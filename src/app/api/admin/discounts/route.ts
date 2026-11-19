@@ -1,13 +1,22 @@
 import { NextResponse } from "next/server";
 import { backendErrorResponse, guardAdmin, jsonError } from "@/lib/admin/routes";
+import { isWooCommerce } from "@/lib/woocommerce/env";
+import { createCoupon, listCoupons, type AdminActor, type WooCouponInput } from "@/lib/woocommerce/admin/service";
+import { listDiscounts as listDirectusDiscounts } from "@/lib/admin/queries";
 import { directusRequest } from "@/lib/directus/server";
-import { listDiscounts } from "@/lib/admin/queries";
+
+function actor(ctx: { role: string; userId: string; email: string }): AdminActor {
+  return { id: ctx.userId, email: ctx.email, role: ctx.role === "owner" ? "super_admin" : "manager" };
+}
 
 export async function GET(request: Request) {
   const guard = await guardAdmin(request);
   if (guard.error) return guard.error;
   try {
-    return NextResponse.json({ discounts: await listDiscounts(guard.ctx.token) });
+    if (isWooCommerce()) {
+      return NextResponse.json({ discounts: await listCoupons(actor(guard.ctx)) });
+    }
+    return NextResponse.json({ discounts: await listDirectusDiscounts(guard.ctx.token) });
   } catch (error) {
     return backendErrorResponse(error);
   }
@@ -32,10 +41,7 @@ function normalize(body: CreateBody, forCreate: boolean): Record<string, unknown
   if (!Number.isFinite(value) || value <= 0) return "مقدار تخفیف باید عددی بزرگ‌تر از صفر باشد.";
   if (type === "percentage" && value > 100) return "درصد تخفیف نمی‌تواند بیش از ۱۰۰ باشد.";
 
-  const payload: Record<string, unknown> = {
-    discount_type: type,
-    value: value.toFixed(2),
-  };
+  const payload: Record<string, unknown> = { discount_type: type, value: value.toFixed(2) };
   if (forCreate && typeof body.code === "string" && body.code.trim()) payload.code = body.code.trim().toUpperCase();
   if (body.minimum_order_value !== undefined && body.minimum_order_value !== null && Number(body.minimum_order_value) >= 0) {
     payload.minimum_order_value = Number(body.minimum_order_value).toFixed(2);
@@ -56,7 +62,21 @@ export async function POST(request: Request) {
   if (typeof body.code !== "string" || !body.code.trim()) return jsonError(400, "کد تخفیف الزامی است.");
   const normalized = normalize(body, true);
   if (typeof normalized === "string") return jsonError(400, normalized);
+
   try {
+    if (isWooCommerce()) {
+      const input: WooCouponInput = {
+        code: String(body.code).trim().toUpperCase(),
+        discount_type: body.discount_type === "percentage" ? "percent" : "fixed_cart",
+        amount: String(Number(body.value).toFixed(2)),
+        date_expires: body.expires_at ?? null,
+        usage_limit: body.usage_limit === undefined ? null : Number(body.usage_limit),
+        usage_limit_per_user: body.per_customer_limit === undefined ? null : Number(body.per_customer_limit),
+        minimum_amount: body.minimum_order_value !== undefined ? String(Number(body.minimum_order_value).toFixed(2)) : undefined,
+      };
+      return NextResponse.json(await createCoupon(actor(guard.ctx), input));
+    }
+
     const response = await directusRequest<{ data: { id: number } }>("/items/discounts", {
       token: guard.ctx.token,
       method: "POST",

@@ -24,11 +24,11 @@ export default function EyewearModel({ pointer, reducedMotion, compact }: Eyewea
   const lens = useMemo(() => createLensGeometry(), []);
   const temple = useMemo(() => createTempleGeometry(), []);
   const acetate = useMemo(
-    () => new THREE.MeshPhysicalMaterial({ color: "#1b1d20", roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.07, envMapIntensity: 1.5 }),
+    () => new THREE.MeshPhysicalMaterial({ color: "#1b1d20", roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.6 }),
     [],
   );
   const gold = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: "#d0ab72", metalness: 1, roughness: 0.24, envMapIntensity: 1.7 }),
+    () => new THREE.MeshStandardMaterial({ color: "#d0ab72", metalness: 1, roughness: 0.2, envMapIntensity: 1.8 }),
     [],
   );
   const lensMaterial = useMemo(
@@ -36,10 +36,10 @@ export default function EyewearModel({ pointer, reducedMotion, compact }: Eyewea
       new THREE.MeshPhysicalMaterial({
         color: "#3a3126",
         transparent: true,
-        opacity: 0.52,
-        roughness: 0.04,
+        opacity: 0.46,
+        roughness: 0.03,
         metalness: 0,
-        envMapIntensity: 2.4,
+        envMapIntensity: 2.6,
         side: THREE.DoubleSide,
         depthWrite: false,
       }),
@@ -59,7 +59,7 @@ export default function EyewearModel({ pointer, reducedMotion, compact }: Eyewea
 
   useEffect(() => {
     if (!reducedMotion || !group.current) return;
-    group.current.rotation.set(0.14, -0.6, 0.02);
+    group.current.rotation.set(0.12, -0.52, 0.02);
   }, [reducedMotion]);
 
   useFrame((state, delta) => {
@@ -73,8 +73,8 @@ export default function EyewearModel({ pointer, reducedMotion, compact }: Eyewea
     const smooth = Math.min(1, delta * 2.5);
     smoothed.current.x += (pointer.current.x - smoothed.current.x) * smooth;
     smoothed.current.y += (pointer.current.y - smoothed.current.y) * smooth;
-    group.current.rotation.y = -0.6 + Math.sin(time * 0.21) * drift + smoothed.current.x * 0.16;
-    group.current.rotation.x = 0.14 + Math.sin(time * 0.16) * 0.035 + smoothed.current.y * 0.09;
+    group.current.rotation.y = -0.52 + Math.sin(time * 0.21) * drift + smoothed.current.x * 0.16;
+    group.current.rotation.x = 0.12 + Math.sin(time * 0.16) * 0.035 + smoothed.current.y * 0.09;
     group.current.rotation.z = 0.02 + Math.sin(time * 0.24) * 0.015;
     group.current.position.y = Math.sin(time * 0.55) * float - (1 - intro) * 0.14;
     group.current.scale.setScalar((0.94 + 0.06 * intro) * (compact ? 0.92 : 1));
@@ -82,7 +82,7 @@ export default function EyewearModel({ pointer, reducedMotion, compact }: Eyewea
 
   const templeX = frameSpec.hingeX - 0.015;
   return (
-    <group ref={group} rotation={[0.14, -0.6, 0.02]} scale={compact ? 0.92 : 1}>
+    <group ref={group} rotation={[0.12, -0.52, 0.02]} scale={compact ? 0.94 : 1}>
       <mesh geometry={front} material={acetate} />
       {[-1, 1].map((side) => (
         <mesh key={`lens-${side}`} geometry={lens} material={lensMaterial} position={[side * frameSpec.lensOffsetX, 0, 0.014]} />

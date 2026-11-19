@@ -76,16 +76,23 @@ export default function EyewearStage({ active, compact, lightTheme, reducedMotio
     <Canvas
       className="hero-canvas"
       frameloop={frameloop}
-      dpr={compact ? [1, 1.5] : [1, 2]}
-      camera={{ position: [0, 0.12, compact ? 3.6 : 3.2], fov: 30 }}
+      dpr={compact ? [1, 1.25] : [1, 1.75]}
+      performance={{ min: 0.6 }}
+      camera={{ position: [0, 0.1, compact ? 3.45 : 3.05], fov: 30 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-      onCreated={onReady}
+      onCreated={({ gl }) => {
+        gl.toneMapping = THREE.ACESFilmicToneMapping;
+        gl.toneMappingExposure = 1.08;
+        onReady();
+      }}
     >
       <ResumeRender active={active} />
       <StudioEnvironment />
-      <directionalLight position={[2.6, 3.2, 2.4]} intensity={lightTheme ? 2.3 : 1.9} color="#ffe9d0" />
-      <directionalLight position={[0.6, 3.4, 1.4]} intensity={lightTheme ? 0.85 : 0.7} color="#fff3e2" />
-      <directionalLight position={[-3, 1.6, -2.6]} intensity={lightTheme ? 1.1 : 1.3} color="#dfe9f5" />
+      <ambientLight intensity={0.35} />
+      <directionalLight position={[2.8, 3.4, 2.6]} intensity={lightTheme ? 2.5 : 2.1} color="#ffe9d0" />
+      <directionalLight position={[0.4, 2.8, 1.8]} intensity={lightTheme ? 0.9 : 0.75} color="#fff3e2" />
+      <directionalLight position={[-3, 1.8, -2.6]} intensity={lightTheme ? 1.2 : 1.5} color="#dfe9f5" />
+      <pointLight position={[0, 1.4, 2.6]} intensity={0.55} color="#fff6e8" />
       <EyewearModel pointer={pointer} reducedMotion={reducedMotion} compact={compact} />
       <StudioShadow lightTheme={lightTheme} />
     </Canvas>

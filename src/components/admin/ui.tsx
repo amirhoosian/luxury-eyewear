@@ -115,7 +115,7 @@ export function EmptyState({ title, hint, action, onAction }: {
 }) {
   return (
     <div className="admin-empty">
-      <span className="admin-empty-mark" aria-hidden="true">N</span>
+      <span className="admin-empty-mark" aria-hidden="true">O</span>
       <strong>{title}</strong>
       {hint && <p>{hint}</p>}
       {action && (
@@ -152,9 +152,11 @@ const pillKind: Record<string, string> = {
   payment_review: "status-warning",
   awaiting_review: "status-warning",
   processing: "status-warning",
+  scheduled: "status-warning",
   draft: "status-muted",
   archived: "status-muted",
   cancelled: "status-muted",
+  expired: "status-muted",
   out_of_stock: "status-muted",
   rejected: "status-danger",
   refunded: "status-danger",

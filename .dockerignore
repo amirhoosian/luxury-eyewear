@@ -1,0 +1,29 @@
+# Build-context excludes for the storefront Docker image.
+# Keep the image small and avoid leaking local secrets/state.
+
+node_modules
+.next
+.git
+.gitignore
+.vercel
+coverage
+
+# Local env / secrets must never enter the image.
+.env
+.env.*
+!.env.example
+
+# Docs and reports are not needed at runtime.
+docs
+*.md
+!README.md
+
+# Tooling / editor
+.vscode
+.idea
+.DS_Store
+*.tsbuildinfo
+
+# Tests
+tests
+vitest.config.ts

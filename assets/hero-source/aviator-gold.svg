@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" width="1000" height="620" role="img">
+
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6ecd0"/>
+      <stop offset="0.22" stop-color="#dcc491"/>
+      <stop offset="0.52" stop-color="#a8864a"/>
+      <stop offset="0.76" stop-color="#dfc58b"/>
+      <stop offset="1" stop-color="#7a5c2a"/>
+    </linearGradient>
+    <linearGradient id="goldSoft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#efe6d4"/>
+      <stop offset="0.3" stop-color="#d8c7a6"/>
+      <stop offset="0.55" stop-color="#b39c72"/>
+      <stop offset="0.78" stop-color="#e1d3b7"/>
+      <stop offset="1" stop-color="#8e7750"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7f8f6"/>
+      <stop offset="0.24" stop-color="#d9ddda"/>
+      <stop offset="0.52" stop-color="#929895"/>
+      <stop offset="0.76" stop-color="#e6e9e6"/>
+      <stop offset="1" stop-color="#6d7370"/>
+    </linearGradient>
+    <linearGradient id="blackFrame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#414442"/>
+      <stop offset="0.16" stop-color="#222423"/>
+      <stop offset="0.62" stop-color="#0a0b0b"/>
+      <stop offset="0.88" stop-color="#1b1d1c"/>
+      <stop offset="1" stop-color="#2b2e2c"/>
+    </linearGradient>
+    <linearGradient id="tortoise" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c5632"/>
+      <stop offset="0.22" stop-color="#3b2415"/>
+      <stop offset="0.45" stop-color="#8a5d34"/>
+      <stop offset="0.7" stop-color="#24150c"/>
+      <stop offset="0.88" stop-color="#5d3b20"/>
+      <stop offset="1" stop-color="#2a180d"/>
+    </linearGradient>
+    <linearGradient id="lensSmoke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#777d79"/>
+      <stop offset="0.16" stop-color="#464b48"/>
+      <stop offset="0.45" stop-color="#1e2120"/>
+      <stop offset="0.75" stop-color="#0b0c0c"/>
+      <stop offset="1" stop-color="#040505"/>
+    </linearGradient>
+    <linearGradient id="lensBrown" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b7355"/>
+      <stop offset="0.18" stop-color="#554231"/>
+      <stop offset="0.5" stop-color="#241a11"/>
+      <stop offset="0.8" stop-color="#0e0906"/>
+      <stop offset="1" stop-color="#050403"/>
+    </linearGradient>
+    <linearGradient id="lensGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#677466"/>
+      <stop offset="0.24" stop-color="#3d4b40"/>
+      <stop offset="0.58" stop-color="#1b241e"/>
+      <stop offset="0.84" stop-color="#0b100d"/>
+      <stop offset="1" stop-color="#050706"/>
+    </linearGradient>
+    <radialGradient id="lensGlow" cx="0.28" cy="0.18" r="0.82">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.28"/>
+    </radialGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.62"/>
+      <stop offset="0.55" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+    <clipPath id="aviator-clip">
+  <path id="aviator-l" d="M 185 240 C 195 325 245 395 345 395 C 445 395 500 335 500 260 C 500 200 430 175 330 185 C 250 193 190 215 185 240 Z"/>
+  <path id="aviator-r" d="M 815 240 C 805 325 755 395 655 395 C 555 395 500 335 500 260 C 500 200 570 175 670 185 C 750 193 810 215 815 240 Z"/>
+</clipPath>
+
+  <g fill="none" stroke="url(#gold)" stroke-linecap="round">
+    <path d="M 190 255 C 140 250 108 234 76 214" stroke-width="9"/>
+    <path d="M 810 255 C 860 250 892 234 924 214" stroke-width="9"/>
+  </g>
+  <g>
+    <use href="#aviator-l" fill="url(#lensSmoke)" stroke="url(#gold)" stroke-width="10" stroke-linejoin="round"/>
+    <use href="#aviator-r" fill="url(#lensSmoke)" stroke="url(#gold)" stroke-width="10" stroke-linejoin="round"/>
+  </g>
+  <g clip-path="url(#aviator-clip)" opacity="0.92">
+    <use href="#aviator-l" fill="url(#lensGlow)"/>
+    <use href="#aviator-r" fill="url(#lensGlow)"/>
+    <path d="M 240 245 C 300 212 378 200 452 214" fill="none" stroke="url(#shine)" stroke-width="18" stroke-linecap="round"/>
+    <path d="M 570 222 C 640 210 706 220 760 248" fill="none" stroke="url(#shine)" stroke-width="12" stroke-linecap="round"/>
+  </g>
+  <g fill="none" stroke="url(#gold)" stroke-linecap="round">
+    <path d="M 232 204 C 390 168 610 168 768 204" stroke-width="8"/>
+    <path d="M 414 228 Q 500 184 586 228" stroke-width="5"/>
+    <path d="M 470 250 Q 500 236 530 250" stroke-width="4"/>
+  </g>
+  <g fill="url(#gold)" stroke="#6d4d1e" stroke-width="1.5">
+    <circle cx="232" cy="204" r="4"/>
+    <circle cx="768" cy="204" r="4"/>
+  </g>
+
+  </svg>

@@ -4,6 +4,7 @@
  */
 
 export const orderStatusLabels: Record<string, string> = {
+  // Directus / custom commerce statuses
   pending_payment: "در انتظار پرداخت",
   payment_review: "در بررسی پرداخت",
   paid: "پرداخت شده",
@@ -12,6 +13,11 @@ export const orderStatusLabels: Record<string, string> = {
   delivered: "تحویل شده",
   cancelled: "لغو شده",
   refunded: "بازپرداخت شده",
+  // WooCommerce core statuses
+  pending: "در انتظار پرداخت",
+  "on-hold": "در انتظار بررسی",
+  completed: "تکمیل شده",
+  failed: "ناموفق",
 };
 
 export const paymentStatusLabels: Record<string, string> = {
@@ -46,6 +52,10 @@ export const productStatusLabels: Record<string, string> = {
   published: "منتشر شده",
   draft: "پیش‌نویس",
   archived: "بایگانی",
+  // WooCommerce
+  publish: "منتشر شده",
+  private: "خصوصی",
+  pending: "در انتظار",
 };
 
 export const availabilityLabels: Record<string, string> = {

@@ -97,7 +97,7 @@ export default function TryOnStudio() {
         {(mode === "camera" || mode === "photo") && <FrameOverlay scale={scale} offsetY={offsetY} />}
         {mode === "idle" && (
           <div className="tryon-placeholder">
-            <span className="tryon-placeholder-mark">N</span>
+            <span className="tryon-placeholder-mark">O</span>
             <p>برای شروع، دوربین را روشن کنید یا یک عکس از چهره‌تان آپلود کنید.</p>
           </div>
         )}

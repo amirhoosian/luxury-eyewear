@@ -1,12 +1,13 @@
 import Link from "next/link";
 import ContactForm from "@/components/ContactForm";
 import { storeInformation } from "@/data/store";
+import { brand } from "@/lib/brand";
 
 export default function Footer() {
   return (
     <footer className="site-footer" id="story">
       <section className="contact-section shell" id="contact">
-        <div className="contact-heading"><span className="eyebrow">در تماس بمانید</span><h2>با ناوا <em>صحبت کنید</em></h2><p>برای انتخاب فریم، همکاری یا پرسش درباره سفارش، پیام خود را برای ما بنویسید.</p></div>
+        <div className="contact-heading"><span className="eyebrow">در تماس بمانید</span><h2>با ONYX SHOP <em>صحبت کنید</em></h2><p>برای انتخاب فریم، همکاری یا پرسش درباره سفارش، پیام خود را برای ما بنویسید.</p></div>
         <ContactForm />
       </section>
       <section className="shell footer-grid" aria-label="اطلاعات فروشگاه">
@@ -15,13 +16,13 @@ export default function Footer() {
           <span>آدرس فروشگاه: {storeInformation.address}</span>
           <span>صاحب فروشگاه: {storeInformation.owner}</span>
           <a href={`tel:${storeInformation.phone}`}>شماره تماس: {storeInformation.phone}</a>
-          <a href="mailto:hello@nava-eyewear.ir">hello@nava-eyewear.ir</a>
+          <a href={`mailto:${brand.email}`}>{brand.email}</a>
           <span>شنبه تا پنجشنبه، ۱۰ تا ۱۹</span>
         </div>
         <div>
           <Link className="wordmark footer-wordmark" href="/">
-            <span className="wordmark-mark">N</span>
-            <span>ناوا</span>
+            <span className="wordmark-mark">O</span>
+            <span>ONYX SHOP</span>
           </Link>
           <p className="footer-note">فرم‌هایی برای نگاه کردن، ماندن و به یاد آوردن.</p>
         </div>

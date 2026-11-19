@@ -10,7 +10,7 @@ export default function ProductGallery({ images, name }: { images: string[]; nam
     return (
       <div className="product-gallery">
         <div className="product-main-image">
-          <span className="card-image-empty" aria-hidden="true">N</span>
+          <span className="card-image-empty" aria-hidden="true">O</span>
         </div>
         <p className="muted-note">تصویر این فریم هنوز بارگذاری نشده است.</p>
       </div>

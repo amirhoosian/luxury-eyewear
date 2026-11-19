@@ -3,17 +3,18 @@
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 
 export type ThemeMode = "dark" | "light";
-export type AccentPalette = "champagne" | "emerald" | "burgundy" | "ice" | "violet";
+/** ONYX SHOP uses a single luxury accent (champagne). */
+export type AccentPalette = "champagne";
 
 export type AppearanceContextValue = {
   theme: ThemeMode;
   accent: AccentPalette;
   setTheme: (theme: ThemeMode) => void;
+  /** Kept for API compatibility; the accent is intentionally locked. */
   setAccent: (accent: AccentPalette) => void;
 };
 
 const THEME_KEY = "nava-theme";
-const ACCENT_KEY = "nava-accent";
 
 const defaultAppearance: AppearanceContextValue = {
   theme: "dark",
@@ -28,10 +29,6 @@ function isTheme(value: string | null): value is ThemeMode {
   return value === "dark" || value === "light";
 }
 
-function isAccent(value: string | null): value is AccentPalette {
-  return value === "champagne" || value === "emerald" || value === "burgundy" || value === "ice" || value === "violet";
-}
-
 function subscribeToAppearance(onChange: () => void): () => void {
   window.addEventListener("storage", onChange);
   window.addEventListener("nava-appearance-change", onChange);
@@ -44,23 +41,21 @@ function subscribeToAppearance(onChange: () => void): () => void {
 export function AppearanceProvider({ children }: { children: ReactNode }) {
   const theme = useSyncExternalStore<ThemeMode>(
     subscribeToAppearance,
-    () => { const value = window.localStorage.getItem(THEME_KEY); return isTheme(value) ? value : "dark"; },
+    () => {
+      const value = window.localStorage.getItem(THEME_KEY);
+      return isTheme(value) ? value : "dark";
+    },
     () => "dark" as ThemeMode,
   );
-  const accent = useSyncExternalStore<AccentPalette>(
-    subscribeToAppearance,
-    () => { const value = window.localStorage.getItem(ACCENT_KEY); return isAccent(value) ? value : "champagne"; },
-    () => "champagne" as AccentPalette,
-  );
+
+  // One consistent luxury accent across the storefront.
+  const accent = "champagne" as const;
 
   const setTheme = (nextTheme: ThemeMode) => {
     window.localStorage.setItem(THEME_KEY, nextTheme);
     window.dispatchEvent(new Event("nava-appearance-change"));
   };
-  const setAccent = (nextAccent: AccentPalette) => {
-    window.localStorage.setItem(ACCENT_KEY, nextAccent);
-    window.dispatchEvent(new Event("nava-appearance-change"));
-  };
+  const setAccent = (_nextAccent: AccentPalette) => undefined;
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -68,11 +63,10 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
   }, [theme]);
 
   useEffect(() => {
-    document.documentElement.dataset.accent = accent;
-    window.localStorage.setItem(ACCENT_KEY, accent);
-  }, [accent]);
+    document.documentElement.dataset.accent = "champagne";
+  }, []);
 
-  const value = useMemo(() => ({ theme, accent, setTheme, setAccent }), [accent, theme]);
+  const value = useMemo(() => ({ theme, accent, setTheme, setAccent }), [theme]);
   return <AppearanceContext.Provider value={value}>{children}</AppearanceContext.Provider>;
 }
 

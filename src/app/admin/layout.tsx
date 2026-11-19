@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import "./admin-extras.css";
+import "./admin-theme.css";
 
 export const metadata: Metadata = {
-  title: "پنل مدیریت | ناوا",
+  title: "پنل مدیریت | ONYX SHOP",
   robots: { index: false, follow: false },
 };
 

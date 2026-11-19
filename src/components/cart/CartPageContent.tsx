@@ -18,7 +18,7 @@ export default function CartPageContent() {
         </header>
         <div className="empty-state">
           <strong>سبد خرید شما خالی است.</strong>
-          <p>از فروشگاه ناوا فریم مورد علاقه‌تان را انتخاب کنید.</p>
+          <p>از فروشگاه ONYX SHOP فریم مورد علاقه‌تان را انتخاب کنید.</p>
           <Link className="button button-light" href="/products">مشاهده فروشگاه</Link>
         </div>
       </main>
@@ -40,7 +40,7 @@ export default function CartPageContent() {
               <div className="cart-line-image">
                 {item.product.images[0]
                   ? <ProductImage src={item.product.images[0]} alt={item.product.name} productName={item.product.name} fill sizes="120px" />
-                  : <span className="cart-line-empty" aria-hidden="true">N</span>}
+                  : <span className="cart-line-empty" aria-hidden="true">O</span>}
               </div>
               <div className="cart-line-details">
                 <div className="cart-line-topline">

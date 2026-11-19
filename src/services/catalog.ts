@@ -1,6 +1,14 @@
 import "server-only";
 import { mapProduct } from "@/lib/directus/mappers";
 import { DIRECTUS_URL, DirectusError, directusRequest } from "@/lib/directus/server";
+import { isWooCommerce } from "@/lib/woocommerce/env";
+import {
+  getWooCatalogFacets,
+  getWooFeaturedProducts,
+  getWooProductBySlug,
+  getWooRelatedProducts,
+  listWooProducts,
+} from "@/lib/woocommerce/products";
 import type { DirectusListResponse, DirectusProduct, DirectusTaxonomy } from "@/lib/directus/types";
 import type { CatalogFacets, CatalogFilters, CatalogPage, Product, ProductSortKey } from "@/types";
 
@@ -44,6 +52,7 @@ function buildFilter(filters: CatalogFilters): URLSearchParams {
 }
 
 export async function listProducts(filters: CatalogFilters = {}): Promise<CatalogPage> {
+  if (isWooCommerce()) return listWooProducts(filters);
   const perPage = Math.min(Math.max(filters.perPage ?? 12, 1), 48);
   const page = Math.max(filters.page ?? 1, 1);
   const params = buildFilter(filters);
@@ -65,6 +74,7 @@ export async function listProducts(filters: CatalogFilters = {}): Promise<Catalo
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | undefined> {
+  if (isWooCommerce()) return getWooProductBySlug(slug);
   const params = new URLSearchParams({
     "filter[slug][_eq]": slug,
     "filter[status][_eq]": "published",
@@ -77,6 +87,7 @@ export async function getProductBySlug(slug: string): Promise<Product | undefine
 }
 
 export async function getRelatedProducts(product: Product, limit = 4): Promise<Product[]> {
+  if (isWooCommerce()) return getWooRelatedProducts(product, limit);
   if (!product.category) return [];
   const params = new URLSearchParams({
     "filter[status][_eq]": "published",
@@ -91,6 +102,7 @@ export async function getRelatedProducts(product: Product, limit = 4): Promise<P
 }
 
 export async function getFeaturedProducts(limit = 4): Promise<Product[]> {
+  if (isWooCommerce()) return getWooFeaturedProducts(limit);
   const params = new URLSearchParams({
     "filter[status][_eq]": "published",
     "filter[is_featured][_eq]": "true",
@@ -117,7 +129,9 @@ export async function getBestsellingProducts(limit = 4): Promise<Product[]> {
   return response.data.map((row) => mapProduct(row, DIRECTUS_URL));
 }
 
-export async function getCatalogFacets(): Promise<CatalogFacets> {  const [categories, brands, counts] = await Promise.all([
+export async function getCatalogFacets(): Promise<CatalogFacets> {
+  if (isWooCommerce()) return getWooCatalogFacets();
+  const [categories, brands, counts] = await Promise.all([
     directusRequest<DirectusListResponse<DirectusTaxonomy>>(
       `/items/categories?filter[status][_eq]=published&fields=id,slug,name_fa&sort=sort&limit=50`,
     ),

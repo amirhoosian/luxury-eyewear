@@ -1,9 +1,15 @@
 import type { Product, ProductCategory } from "@/types";
 
 export const categoryLabels: Record<string, string> = {
-  sunglasses: "آفتابی",
-  optical: "طبی",
-  limited: "محدود",
+  aviator: "خلبانی",
+  wayfarer: "ویفرر",
+  round: "گرد",
+  "cat-eye": "گربه‌ای",
+  oversized: "اورسایز",
+  square: "مربع",
+  rectangle: "مستطیل",
+  sport: "ورزشی",
+  shield: "شیلد",
 };
 
 export const products: Product[] = [
@@ -16,7 +22,7 @@ export const products: Product[] = [
       "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1200&q=85",
       "https://images.unsplash.com/photo-1577803645773-f96470509666?auto=format&fit=crop&w=1200&q=85",
     ],
-    category: "sunglasses",
+    category: "aviator",
     categoryLabel: categoryLabels["sunglasses"],
     description:
       "فریمی معماری‌شده با خطوطی آرام و شیشه‌های دودی؛ برای روزهایی که جزئیات، حرف اول را می‌زنند.",
@@ -42,7 +48,7 @@ export const products: Product[] = [
       "https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=1200&q=85",
       "https://images.unsplash.com/photo-1508296695146-257a814070b4?auto=format&fit=crop&w=1200&q=85",
     ],
-    category: "optical",
+    category: "wayfarer",
     categoryLabel: categoryLabels["optical"],
     description:
       "سیلوئت شفاف و سبک باران، تعادلی میان نگاه روزمره و زبان طراحی معاصر است.",
@@ -68,7 +74,7 @@ export const products: Product[] = [
       "https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?auto=format&fit=crop&w=1200&q=85",
       "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1200&q=85",
     ],
-    category: "sunglasses",
+    category: "aviator",
     categoryLabel: categoryLabels["sunglasses"],
     description:
       "دریا با پل فلزی ظریف و فرم کشیده، ترجمانی مینیمال از نور و حرکت است.",
@@ -94,7 +100,7 @@ export const products: Product[] = [
       "https://images.unsplash.com/photo-1508296695146-257a814070b4?auto=format&fit=crop&w=1200&q=85",
       "https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=1200&q=85",
     ],
-    category: "optical",
+    category: "wayfarer",
     categoryLabel: categoryLabels["optical"],
     description:
       "اروند، فریمی با حجم کنترل‌شده و پل نرم برای استفاده طولانی و بی‌وقفه.",
@@ -120,7 +126,7 @@ export const products: Product[] = [
       "https://images.unsplash.com/photo-1577803645773-f96470509666?auto=format&fit=crop&w=1200&q=85",
       "https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?auto=format&fit=crop&w=1200&q=85",
     ],
-    category: "limited",
+    category: "round",
     categoryLabel: categoryLabels["limited"],
     description:
       "نسخه‌ای محدود با عدسی‌های مه‌آلود و فرمی که از سکوت شب الهام گرفته است.",
@@ -146,7 +152,7 @@ export const products: Product[] = [
       "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1200&q=85",
       "https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=1200&q=85",
     ],
-    category: "limited",
+    category: "round",
     categoryLabel: categoryLabels["limited"],
     description:
       "نوا با رنگ خاکی گرم و گوشه‌های نرم، امضایی آرام برای مجموعه‌ای بی‌زمان است.",

@@ -1,16 +1,34 @@
 import { NextResponse } from "next/server";
 import { backendErrorResponse, guardAdmin, jsonError } from "@/lib/admin/routes";
+import { isWooCommerce } from "@/lib/woocommerce/env";
+import {
+  createTerm,
+  listBrands as listWooBrands,
+  listCategories as listWooCategories,
+  type AdminActor,
+} from "@/lib/woocommerce/admin/service";
+import { listBrands as listDirectusBrands, listCategories as listDirectusCategories } from "@/lib/admin/queries";
 import { directusRequest } from "@/lib/directus/server";
-import { listBrands, listCategories } from "@/lib/admin/queries";
+
+function actor(ctx: { role: string; userId: string; email: string }): AdminActor {
+  return { id: ctx.userId, email: ctx.email, role: ctx.role === "owner" ? "super_admin" : "manager" };
+}
 
 /** فهرست دسته‌بندی‌ها و برندها همراه با شمارش محصولات منتشرشده. */
 export async function GET(request: Request) {
   const guard = await guardAdmin(request);
   if (guard.error) return guard.error;
   try {
+    if (isWooCommerce()) {
+      const [categories, brands] = await Promise.all([
+        listWooCategories(actor(guard.ctx)),
+        listWooBrands(actor(guard.ctx)),
+      ]);
+      return NextResponse.json({ categories, brands });
+    }
     const [categories, brands] = await Promise.all([
-      listCategories(guard.ctx.token),
-      listBrands(guard.ctx.token),
+      listDirectusCategories(guard.ctx.token),
+      listDirectusBrands(guard.ctx.token),
     ]);
     return NextResponse.json({ categories, brands });
   } catch (error) {
@@ -36,14 +54,20 @@ export async function POST(request: Request) {
   if (typeof body.name_fa !== "string" || !body.name_fa.trim()) {
     return jsonError(400, "نام فارسی الزامی است.");
   }
-  const collection = body.kind === "category" ? "categories" : "brands";
-  const payload = {
-    name_fa: body.name_fa.trim(),
-    name_en: typeof body.name_en === "string" && body.name_en.trim() ? body.name_en.trim() : null,
-    slug: typeof body.slug === "string" && body.slug.trim() ? body.slug.trim() : slugify(body.name_en ?? body.name_fa),
-    status: body.status === "draft" ? "draft" : "published",
-  };
+
   try {
+    if (isWooCommerce()) {
+      const name = body.name_fa.trim();
+      return NextResponse.json(await createTerm(actor(guard.ctx), body.kind, name, body.slug));
+    }
+
+    const collection = body.kind === "category" ? "categories" : "brands";
+    const payload = {
+      name_fa: body.name_fa.trim(),
+      name_en: typeof body.name_en === "string" && body.name_en.trim() ? body.name_en.trim() : null,
+      slug: typeof body.slug === "string" && body.slug.trim() ? body.slug.trim() : slugify(body.name_en ?? body.name_fa),
+      status: body.status === "draft" ? "draft" : "published",
+    };
     const response = await directusRequest<{ data: { id: number } }>(`/items/${collection}`, {
       token: guard.ctx.token,
       method: "POST",

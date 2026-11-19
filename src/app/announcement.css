@@ -1,0 +1,64 @@
+/* ONYX SHOP — public storefront announcement bar. */
+
+.onyx-announcement-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 11px clamp(16px, 4vw, 48px);
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(90deg, var(--surface-raised), var(--surface));
+  color: var(--paper);
+}
+
+.onyx-announcement-image {
+  width: 54px;
+  height: 40px;
+  flex: 0 0 54px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  filter: grayscale(25%);
+}
+
+.onyx-announcement-content {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  min-width: 0;
+}
+
+.onyx-announcement-content strong { color: var(--accent-strong); font-size: 12px; font-weight: 500; }
+.onyx-announcement-content span { color: var(--muted); font-size: 11px; line-height: 1.8; }
+.onyx-announcement-content a { display: inline-flex; align-items: center; gap: 4px; color: var(--paper); font-size: 10px; white-space: nowrap; }
+.onyx-announcement-content a:hover { color: var(--accent-strong); }
+
+.onyx-announcement-close {
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+}
+.onyx-announcement-close:hover { color: var(--paper); }
+
+/* Visual styles (priority/urgency) */
+.onyx-announcement-bar.style-promo {
+  border-bottom-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 14%, var(--surface-raised)), var(--surface));
+}
+.onyx-announcement-bar.style-urgent {
+  border-bottom-color: color-mix(in srgb, var(--danger) 55%, transparent);
+}
+.onyx-announcement-bar.style-urgent .onyx-announcement-icon {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+}
+.onyx-announcement-bar.style-urgent .onyx-announcement-content strong { color: var(--danger); }
+
+@media (max-width: 640px) {
+  .onyx-announcement-image { display: none; }
+  .onyx-announcement-content span { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+}

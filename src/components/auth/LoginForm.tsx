@@ -39,7 +39,7 @@ export default function LoginForm() {
 
   return (
     <AuthShell
-      title="ورود به ناوا"
+      title="ورود به ONYX SHOP"
       subtitle="برای پیگیری سفارش‌ها و علاقه‌مندی‌ها وارد حساب خود شوید."
       footer={
         <>

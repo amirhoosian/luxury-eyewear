@@ -1,21 +1,53 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import AppearanceControls from "@/components/AppearanceControls";
+import { useEffect, useState } from "react";
+import {
+  BookOpen,
+  Heart,
+  List,
+  MagnifyingGlass,
+  Moon,
+  ShoppingCart,
+  SquaresFour,
+  Storefront,
+  Sun,
+  Tag,
+  User,
+  X,
+} from "@phosphor-icons/react";
+import NotificationBell from "@/components/NotificationBell";
 import SearchOverlay from "@/components/SearchOverlay";
+import { useAppearance } from "@/context/AppearanceContext";
 import { useCart } from "@/context/CartContext";
 import { useFavorites } from "@/context/FavoritesContext";
 import { useSession } from "@/context/SessionContext";
-import { Heart, MagnifyingGlass, User } from "@phosphor-icons/react";
-import { ShoppingBagOpen } from "@phosphor-icons/react";
 
 const links = [
-  { href: "/products", label: "فروشگاه" },
-  { href: "/#collection", label: "کلکسیون" },
-  { href: "/#categories", label: "دستهبندیها" },
-  { href: "/#story", label: "داستان ما" },
+  { href: "/products", label: "فروشگاه", icon: <Storefront size={18} weight="regular" aria-hidden="true" /> },
+  { href: "/#collection", label: "کلکسیون", icon: <SquaresFour size={18} weight="regular" aria-hidden="true" /> },
+  { href: "/#categories", label: "دسته‌بندی‌ها", icon: <Tag size={18} weight="regular" aria-hidden="true" /> },
+  { href: "/#story", label: "داستان ما", icon: <BookOpen size={18} weight="regular" aria-hidden="true" /> },
 ];
+
+function ThemeToggle() {
+  const { theme, setTheme } = useAppearance();
+  const isDark = theme === "dark";
+  return (
+    <button
+      className="icon-button nav-icon-trigger theme-toggle"
+      type="button"
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      aria-label={isDark ? "فعال کردن پوسته روشن" : "فعال کردن پوسته تیره"}
+    >
+      {isDark ? (
+        <Sun size={19} weight="regular" aria-hidden="true" />
+      ) : (
+        <Moon size={19} weight="regular" aria-hidden="true" />
+      )}
+    </button>
+  );
+}
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -23,10 +55,30 @@ export default function Navbar() {
   const { totalItems, openCart } = useCart();
   const { favorites } = useFavorites();
   const { user } = useSession();
+
   const accountHref = user ? "/account" : "/login";
   const accountLabel = user ? "حساب کاربری" : "ورود";
 
-  const closeAll = () => setIsMenuOpen(false);
+  const closeMenu = () => setIsMenuOpen(false);
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isMenuOpen]);
+
+  const openSearch = () => {
+    setIsSearchOpen(true);
+    setIsMenuOpen(false);
+  };
 
   return (
     <header className="site-header">
@@ -36,68 +88,103 @@ export default function Navbar() {
           type="button"
           aria-label={isMenuOpen ? "بستن منو" : "باز کردن منو"}
           aria-expanded={isMenuOpen}
+          aria-controls="primary-navigation"
           onClick={() => setIsMenuOpen((open) => !open)}
         >
-          <span />
-          <span />
+          {isMenuOpen ? (
+            <X size={20} weight="bold" aria-hidden="true" />
+          ) : (
+            <List size={20} weight="bold" aria-hidden="true" />
+          )}
         </button>
 
-        <Link className="wordmark" href="/" aria-label="ناوا، صفحه اصلی">
-          <span className="wordmark-mark">N</span>
-          <span>ناوا</span>
+        <Link className="wordmark" href="/" aria-label="ONYX SHOP، صفحه اصلی">
+          <span className="wordmark-mark">O</span>
+          <span>ONYX SHOP</span>
         </Link>
 
         <nav
+          id="primary-navigation"
           className={`main-nav ${isMenuOpen ? "is-open" : ""}`}
           aria-label="منوی اصلی"
         >
           {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={closeAll}
-            >
-              {link.label}
+            <Link key={link.href} href={link.href} onClick={closeMenu}>
+              <span className="nav-link-icon" aria-hidden="true">{link.icon}</span>
+              <span className="nav-link-label">{link.label}</span>
             </Link>
           ))}
-          <Link className="main-nav-mobile-link" href={accountHref} onClick={closeAll}>
-            {accountLabel}
+          <Link className="main-nav-mobile-link" href="/favorites" onClick={closeMenu}>
+            <span className="nav-link-icon" aria-hidden="true">
+              <Heart size={18} weight={favorites.length > 0 ? "fill" : "regular"} />
+            </span>
+            <span>علاقه‌مندی‌ها</span>
+            {favorites.length > 0 && <span className="nav-count" aria-hidden="true">{favorites.length}</span>}
+          </Link>
+          <button className="main-nav-mobile-link main-nav-mobile-button" type="button" onClick={openSearch}>
+            <span className="nav-link-icon" aria-hidden="true"><MagnifyingGlass size={18} weight="regular" /></span>
+            <span>جستجو</span>
+          </button>
+          <Link className="main-nav-mobile-link" href={accountHref} onClick={closeMenu}>
+            <span className="nav-link-icon" aria-hidden="true"><User size={18} weight="regular" /></span>
+            <span>{accountLabel}</span>
           </Link>
         </nav>
 
         <div className="nav-actions">
           <div className="nav-icon-group">
-            <button className="icon-button nav-icon-trigger" type="button" onClick={() => setIsSearchOpen(true)} aria-label="باز کردن جستجو">
+            <button
+              className="icon-button nav-icon-trigger nav-search-trigger"
+              type="button"
+              onClick={openSearch}
+              aria-label="باز کردن جستجو"
+            >
               <MagnifyingGlass size={19} weight="regular" aria-hidden="true" />
             </button>
-            <Link className="icon-button nav-icon-trigger" href="/favorites" onClick={closeAll} aria-label={`علاقه‌مندی‌ها، ${favorites.length} کالا`}>
+            <Link
+              className="icon-button nav-icon-trigger nav-favorites-trigger"
+              href="/favorites"
+              onClick={closeMenu}
+              aria-label={`علاقه‌مندی‌ها، ${favorites.length} کالا`}
+            >
               <Heart size={19} weight={favorites.length > 0 ? "fill" : "regular"} aria-hidden="true" />
               {favorites.length > 0 && <span className="nav-count" aria-hidden="true">{favorites.length}</span>}
             </Link>
-            <Link className="icon-button nav-icon-trigger" href={accountHref} onClick={closeAll} aria-label={accountLabel}>
+            <Link
+              className="icon-button nav-icon-trigger nav-account-trigger"
+              href={accountHref}
+              onClick={closeMenu}
+              aria-label={accountLabel}
+            >
               <User size={19} weight="regular" aria-hidden="true" />
             </Link>
+            <ThemeToggle />
+            <NotificationBell />
           </div>
-          <div className="nav-actions-primary flex flex-col gap-1">
+          <div className="nav-actions-primary">
             <button
               className="cart-trigger"
               type="button"
               onClick={openCart}
               aria-label="باز کردن سبد خرید"
             >
+              <ShoppingCart className="cart-icon" size={20} weight="regular" aria-hidden="true" />
               <span className="cart-label">سبد</span>
-              <ShoppingBagOpen className="cart-icon" size={19} weight="regular" aria-hidden="true" />
-              <span
-                className="cart-count"
-                aria-label={`${totalItems} کالا در سبد`}
-              >
-                {totalItems}
-              </span>
+              <span className="cart-count" aria-label={`${totalItems} کالا در سبد`}>{totalItems}</span>
             </button>
-            <AppearanceControls compact />
+            <span className="sr-only" aria-live="polite">{totalItems} کالا در سبد خرید</span>
           </div>
         </div>
       </div>
+
+      {isMenuOpen && (
+        <button
+          className="nav-backdrop"
+          type="button"
+          aria-label="بستن منو"
+          onClick={closeMenu}
+        />
+      )}
       {isSearchOpen && <SearchOverlay onClose={() => setIsSearchOpen(false)} />}
     </header>
   );

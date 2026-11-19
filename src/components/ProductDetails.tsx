@@ -11,7 +11,7 @@ export default function ProductDetails({ product }: { product: Product }) {
       <div className="product-layout">
         <ProductGallery images={product.images} name={product.name} />
         <div className="product-info">
-          <span className="eyebrow">{product.categoryLabel ?? product.category} / {product.brand || "ناوا"}</span>
+          <span className="eyebrow">{product.categoryLabel ?? product.category} / {product.brand || "ONYX SHOP"}</span>
           <h1>{product.name}</h1>
           <p className="product-price">
             {formatPrice(product.price)}

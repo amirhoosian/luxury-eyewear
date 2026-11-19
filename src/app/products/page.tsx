@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import CatalogData from "@/components/catalog/CatalogData";
 
 export const metadata: Metadata = {
-  title: "فروشگاه | ناوا",
-  description: "کلکسیون کامل فریم‌های آفتابی، طبی و محدود ناوا با جستجو و فیلتر دسته‌بندی و برند.",
+  title: "فروشگاه | ONYX SHOP",
+  description: "کلکسیون کامل عینک‌های آفتابی ONYX SHOP با جستجو و فیلتر دسته‌بندی و برند.",
 };
 
 type ProductsPageProps = {
