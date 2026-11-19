@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "eyewear.ro6ot.ir" },
       { protocol: "https", hostname: "luxury-eyewear.vercel.app" },
+      // Production WooCommerce media (WordPress) is served from the storefront origin.
+      { protocol: "https", hostname: "shop.onyxdev.ir" },
       // Local headless WordPress/WooCommerce (Docker Compose).
       { protocol: "http", hostname: "wordpress" },
       { protocol: "http", hostname: "localhost" },
