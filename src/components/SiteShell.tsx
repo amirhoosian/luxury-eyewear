@@ -11,11 +11,12 @@ import Navbar from "@/components/Navbar";
 function ShellChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   if (pathname.startsWith("/admin")) return <>{children}</>;
+  const isHome = pathname === "/";
   return (
     <>
       <Navbar />
       <AnnouncementBar />
-      <div className="page-content">{children}</div>
+      <div className={`page-content${isHome ? " page-content--home" : ""}`}>{children}</div>
       <Footer />
       <CartDrawer />
       <CartActionToast />

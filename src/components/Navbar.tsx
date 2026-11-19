@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   BookOpen,
@@ -51,8 +52,11 @@ function ThemeToggle() {
 }
 
 export default function Navbar() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const { totalItems, openCart } = useCart();
   const { favorites } = useFavorites();
   const { user } = useSession();
@@ -61,6 +65,14 @@ export default function Navbar() {
   const accountLabel = user ? "حساب کاربری" : "ورود";
 
   const closeMenu = () => setIsMenuOpen(false);
+
+  useEffect(() => {
+    if (!isHome) return;
+    const onScroll = () => setIsScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isHome]);
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -82,7 +94,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="site-header">
+    <header className={`site-header${isHome ? " site-header--overlay" : ""}${isHome && isScrolled ? " is-scrolled" : ""}`}>
       <div className="shell nav-inner">
         <button
           className="icon-button menu-button"

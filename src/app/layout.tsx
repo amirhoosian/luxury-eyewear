@@ -10,6 +10,7 @@ import "./globals.css";
 import "./announcement.css";
 import "./storefront.css";
 import "./hero.css";
+import "./cinematic.css";
 
 const vazirmatn = Vazirmatn({
   variable: "--font-vazirmatn",
