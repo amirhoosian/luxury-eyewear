@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Hero from "@/components/Hero";
+import EditorialBanner from "@/components/home/EditorialBanner";
 import HomeCatalog from "@/components/home/HomeCatalog";
 import BrandStrip from "@/components/home/BrandStrip";
 import CatalogOverlayProvider from "@/components/home/CatalogOverlayProvider";
@@ -20,7 +20,7 @@ export default function Home() {
         <Suspense fallback={null}>
           <BrandStrip />
         </Suspense>
-        <Hero />
+        <EditorialBanner />
       </div>
     </CatalogOverlayProvider>
   );
