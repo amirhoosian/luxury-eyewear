@@ -32,15 +32,17 @@ Persistent progress log. Resume from the latest completed phase below.
 ### Phase 4 — Product gallery + hover zoom + lightbox — COMPLETE
 - Commit: `c5334d400cd1fe3421970946b26e4504f12a2459`
 - Prev/next controls, cursor-following 2.2× magnifier on desktop, full-screen lightbox (Esc/arrow keys, backdrop close), touch swipe, thumbnail selection, graceful empty state.
-- Files: `src/components/ProductGallery.tsx`, `src/app/product-gallery.css`, `src/app/layout.tsx`, `tests/product-gallery.test.tsx`.
 - Verification: build passed; 17 focused tests passed.
 
-### Phase 5 — Cart / shopping flow polish
-- Not started.
+### Phase 5 — Cart / shopping flow polish — COMPLETE
+- Commit: `cd779ef63b30a84eb0d83ea5e529499e32e602f6`
+- Continue-shopping links (empty cart + summary) and per-line out-of-stock feedback. Existing add/remove/quantity/subtotal/checkout behavior preserved.
+- Files: `src/components/CartDrawer.tsx`, `src/app/cart-extras.css`, `src/app/layout.tsx`.
+- Verification: build passed; 17 focused tests passed.
 
 ### Phase 6 — Responsive polish + production build
-- Not started.
+- In progress.
 
 ## Next step
 
-Start Phase 5: review the existing cart and add any missing stock/variation feedback and empty-state polish; then build, test and commit.
+Run the dev server against the public WooCommerce Store API (read-only) and capture 1440/768/390 screenshots of the homepage, Explore page and product detail page; inspect, fix any layout issues, then run the final production build and commit.
