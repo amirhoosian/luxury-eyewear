@@ -1,0 +1,85 @@
+/* ==========================================================================
+   ONYX SHOP — reference visual corrections
+   Dark luxury hierarchy, champagne accents, editorial spacing.
+   ========================================================================== */
+
+/* Gold pill CTA used in the hero */
+.button-gold {
+  border-color: #d6b77b;
+  background: #d6b77b;
+  color: #14100a;
+}
+
+.button-gold:hover,
+.button-gold:focus-visible {
+  border-color: #e4c98f;
+  background: #e4c98f;
+  color: #14100a;
+}
+
+/* Hero 01 / 03 pagination */
+.hero-campaign-pagination {
+  position: absolute;
+  bottom: 26px;
+  left: max(24px, calc((100% - 1280px) / 2));
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.88);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+
+.hero-page-rule {
+  width: 34px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.hero-page-total {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* Gold divider under section headings */
+.section-heading {
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(214, 183, 123, 0.28);
+}
+
+/* Featured-brands wordmark strip */
+.brand-wordmarks {
+  display: flex;
+  align-items: center;
+  gap: clamp(28px, 4vw, 64px);
+  overflow-x: auto;
+  padding: 18px 0 10px;
+  scrollbar-width: none;
+}
+
+.brand-wordmarks::-webkit-scrollbar {
+  display: none;
+}
+
+.brand-wordmark {
+  flex: 0 0 auto;
+  color: rgba(238, 238, 233, 0.82);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(18px, 2vw, 26px);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.brand-wordmark:hover,
+.brand-wordmark:focus-visible {
+  color: #e4c98f;
+}
+
+@media (max-width: 560px) {
+  .hero-campaign-pagination {
+    bottom: 18px;
+    left: 20px;
+  }
+}

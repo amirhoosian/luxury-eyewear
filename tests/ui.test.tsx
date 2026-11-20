@@ -143,21 +143,21 @@ describe("navigation and cart UI", () => {
 });
 
 describe("homepage interactions", () => {
-  it("filters products through category cards and provides real destinations", () => {
+  it("renders latest products with real product destinations", () => {
     render(
       <SessionProvider>
         <FavoritesProvider>
           <CartProvider>
             <Hero />
-            <HomeView categories={homeCategories} products={products} />
+            <HomeView products={products} />
             <TryOnTeaser />
           </CartProvider>
         </FavoritesProvider>
       </SessionProvider>,
     );
 
-    const sunglassesLinks = screen.getAllByRole("link", { name: /عینک آفتابی/ });
-    expect(sunglassesLinks[0]).toHaveAttribute("href", "/products?category=sunglasses");
+    const productLinks = screen.getAllByRole("link", { name: "سهند مشکی" });
+    expect(productLinks[0]).toHaveAttribute("href", "/product/sahand-black");
   });
 
   it("validates the teaser email without claiming to store it or run AI", () => {
@@ -166,7 +166,7 @@ describe("homepage interactions", () => {
         <FavoritesProvider>
           <CartProvider>
             <Hero />
-            <HomeView categories={homeCategories} products={products} />
+            <HomeView products={products} />
             <TryOnTeaser />
           </CartProvider>
         </FavoritesProvider>

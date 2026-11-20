@@ -88,8 +88,8 @@ export default function HeroVideoPlayer({ video }: { video: BrandVideoConfig }) 
         <h1>{video.title}</h1>
         <p>{video.description}</p>
         <div className="hero-campaign-actions">
-          <a className="button button-light" href="#collection">
-            خرید عینک‌ها
+          <a className="button button-gold" href="#collection">
+            مشاهده محصولات
             <ArrowDown size={18} weight="regular" aria-hidden="true" />
           </a>
           <button className="campaign-catalog-button" type="button" onClick={openCatalog}>
@@ -97,6 +97,12 @@ export default function HeroVideoPlayer({ video }: { video: BrandVideoConfig }) 
             <ArrowUpRight size={17} weight="regular" aria-hidden="true" />
           </button>
         </div>
+      </div>
+
+      <div className="hero-campaign-pagination" aria-hidden="true">
+        <span className="hero-page-current">۰۱</span>
+        <span className="hero-page-rule" />
+        <span className="hero-page-total">۰۳</span>
       </div>
 
       <div className="hero-campaign-foot shell" aria-hidden="true">
