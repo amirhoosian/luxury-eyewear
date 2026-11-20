@@ -136,3 +136,10 @@ This is a multi-session redesign. Do not treat the current state as complete.
 ### Notes
 - No deployment. Production remains at `7729c74` (the last deployed commit).
 - The current branch is `feat/premium-storefront`; the last commit is `8b7ea20`.
+
+### Milestone B — Consolidated luxury design system — COMPLETE
+- Commit: `18c8ddd` (`feat(design): consolidated luxury storefront design system`)
+- Added `src/app/luxury.css` (loaded last) and imported it in `src/app/layout.tsx`.
+- Unified: overlay header/nav, pill buttons (gold/light/outline), gold section dividers, rounded premium product cards, catalog chips/pagination, product detail, cart, checkout/auth panels, footer, and responsive tweaks.
+- Verification: `npm run build` passed; homepage captured at 1440 and 390 with 4 real product cards and no overflow/clipping (vision-confirmed). Explore/product/cart/checkout/login screenshots were captured at 1440 but the product feed was temporarily down during that capture; they should be re-captured with the tunnel up.
+- Remaining: per-page visual QA at 768, re-capture explore/product/cart/checkout/login, and further art direction (hero lifestyle photo, brand logos, wide campaign banner, footer restructure).
