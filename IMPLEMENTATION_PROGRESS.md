@@ -65,6 +65,35 @@ Persistent progress log. All planned phases are complete.
 - During local visual QA, the dev server fetched production images through an SSH tunnel and a few image requests timed out; this is a local-network artifact. In production the images are served from the same origin and are unaffected.
 - Color / frame-material / gender facets are not exposed as separate filters; the Explore page exposes brand, category (frame shape), price range, availability and sale filters, all backed by real Store API params.
 
+## Visual redesign (reference-driven)
+
+Reference: `/tmp/opencode/reference.png` (dark luxury layout: transparent overlay navbar, full-screen hero, 4-card newest-products row, AR try-on, brand wordmarks, editorial campaign, premium footer, bottom-right support launcher).
+
+### Milestone 1 — Page order + hero polish — COMPLETE
+- Commit: `2d5ec3c12599926f36033aec81e39088f69065c6`
+- Homepage order now Hero → Newest products → Virtual try-on → Featured brands → Campaign.
+- Removed the non-reference categories and benefits blocks.
+- Added gold hero CTA (`مشاهده محصولات`) and `۰۱ / ۰۳` pagination.
+- Brands render as a wordmark strip; section headings get gold dividers.
+- Files: `src/app/page.tsx`, `src/components/home/HomeCatalog.tsx`, `HomeView.tsx`, `BrandStrip.tsx`, `src/components/hero/HeroVideoPlayer.tsx`, `src/app/visual-redesign.css`, `src/app/layout.tsx`, `tests/ui.test.tsx`.
+
+### Milestone 2 — Product cards — COMPLETE
+- Commit: `087efbbcdce3a29916dbd2fa69a07f65256458c4`
+- Rounded dark cards, large image area, gold sale/new badges top-right, heart top-left, brand + model/SKU + price, circular cart add action.
+- Files: `src/components/ProductCard.tsx`, `src/app/product-card.css`.
+
+### Milestone 3 — Try-on + support launcher — COMPLETE
+- Commit: `71a3f0b35e351ac95049a18eff8705b9a37a9d0c`
+- Try-on section restyled as a split editorial block with an AR-style scan visual and a gold `شروع تست مجازی` CTA (existing notify form preserved).
+- Floating support launcher moved to the bottom-right (reference position).
+- Files: `src/components/TryOnTeaser.tsx`, `src/app/visual-redesign.css`.
+
+### Visual QA
+- Captured at 1440 / 768 / 390 against the real WooCommerce Store API (read-only SSH tunnel).
+- 6 product cards and 5 brand wordmarks render at every breakpoint; `scrollWidth == innerWidth` (no horizontal overflow).
+- Vision inspection: full-screen cinematic hero with gold CTA and transparent navbar; rounded premium product cards with images/brand/price/badges/cart; coherent section order; no clipping or broken images.
+- Build passed; 17 focused tests passed.
+
 ## Next step
 
-None — all planned phases are complete and committed. If resuming, start from the latest commit `43ae002` and the notes above.
+Visual redesign milestones are complete and committed. Remaining differences vs. the reference: the hero uses the existing admin-managed video (not a 3-slide photo carousel), the campaign section is the existing campaign slider (not a single wide banner), the footer keeps the existing structure, and product imagery is the existing WooCommerce catalog. No deployment was performed.
