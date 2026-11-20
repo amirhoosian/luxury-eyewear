@@ -97,3 +97,20 @@ Reference: `/tmp/opencode/reference.png` (dark luxury layout: transparent overla
 ## Next step
 
 Visual redesign milestones are complete and committed. Remaining differences vs. the reference: the hero uses the existing admin-managed video (not a 3-slide photo carousel), the campaign section is the existing campaign slider (not a single wide banner), the footer keeps the existing structure, and product imagery is the existing WooCommerce catalog. No deployment was performed.
+
+## Fidelity correction
+
+- Commit: `7729c74` (on `feat/premium-storefront`, after the docs commit `d1f4400`).
+- Changes:
+  - Hero now has a single gold pill CTA (`مشاهده محصولات`), matching the reference's single-CTA hero.
+  - Homepage newest-products block shows exactly 4 products (one complete desktop row).
+  - Overlay navbar gradient reduced (0.72/0.32 → 0.42/0.14) so the hero reads through, closer to the reference's transparent navbar.
+- Verification: `npm run build` passed; focused Vitest 11/11 passed.
+- Remaining differences (honest):
+  - Hero background is the existing admin-managed video/poster (product shot), not the reference's lifestyle model photo. Replacing it requires a new campaign asset and was out of scope.
+  - Product imagery is the existing WooCommerce catalog (some flat/missing images), not reflective lifestyle product shots.
+  - Brand strip uses text wordmarks, not official logo files.
+  - Campaign section is the existing campaign slider, not a single wide "THE ART OF VISION" banner.
+  - Footer keeps the existing ONYX structure (no social icon row / three-column reference layout).
+  - Try-on uses a stylized AR scan visual, not a real-person photo.
+- No deployment was performed.
