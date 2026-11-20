@@ -34,7 +34,7 @@ export const catalogSortLabels: Record<ProductSortKey, string> = {
 
 const productFields = [
   "id", "slug", "name_fa", "name_en", "description_fa", "sku", "price", "sale_price",
-  "stock_quantity", "availability", "is_featured", "status",
+  "stock_quantity", "availability", "is_featured", "status", "date_created",
   "brand_id.id", "brand_id.slug", "brand_id.name_fa", "brand_id.name_en",
   "category_id.id", "category_id.slug", "category_id.name_fa", "category_id.name_en",
   "images.sort", "images.image", "images.alt_text_fa",

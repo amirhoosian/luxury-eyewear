@@ -1,0 +1,81 @@
+/* ==========================================================================
+   ONYX SHOP — premium product card details (badges, price, quick-add state)
+   ========================================================================== */
+
+.card-image-wrap {
+  position: relative;
+}
+
+.card-badges {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.card-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.card-badge-sale {
+  background: #d6b77b;
+  color: #14100a;
+}
+
+.card-badge-new {
+  border: 1px solid rgba(214, 183, 123, 0.5);
+  background: rgba(12, 13, 13, 0.74);
+  color: #f0e6cc;
+  backdrop-filter: blur(4px);
+}
+
+.card-price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0 0;
+  color: var(--color-text-muted, #929795);
+  font-size: 12.5px;
+}
+
+.card-price > span {
+  color: var(--color-page-text, #eeeee9);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.card-price s {
+  color: #6f736f;
+  font-size: 11px;
+}
+
+.quick-add.is-added {
+  border-color: #d6b77b;
+  background: #d6b77b;
+  color: #14100a;
+}
+
+@media (max-width: 560px) {
+  .card-badge {
+    height: 20px;
+    padding: 0 8px;
+    font-size: 9px;
+  }
+
+  .card-badges {
+    bottom: 10px;
+    left: 10px;
+  }
+}

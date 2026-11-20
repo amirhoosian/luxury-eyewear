@@ -33,6 +33,10 @@ export type Product = {
   isFeatured: boolean;
   inStock: boolean;
   stockQuantity: number;
+  /** New arrival (added within the last ~45 days), when the backend exposes a date. */
+  isNew?: boolean;
+  /** Manufacturer SKU, when the backend exposes it. */
+  sku?: string | null;
 };
 
 export type ProductSortKey = "newest" | "price-asc" | "price-desc" | "featured";

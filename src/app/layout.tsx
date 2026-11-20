@@ -13,6 +13,7 @@ import "./hero.css";
 import "./cinematic.css";
 import "./support.css";
 import "./home-extras.css";
+import "./product-card.css";
 
 const vazirmatn = Vazirmatn({
   variable: "--font-vazirmatn",

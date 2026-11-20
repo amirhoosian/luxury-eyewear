@@ -30,6 +30,7 @@ export type DirectusProduct = {
   availability: "in_stock" | "out_of_stock" | "pre_order";
   is_featured: boolean | null;
   status: "published" | "draft" | "archived";
+  date_created?: string | null;
   frame_material: string | null;
   frame_shape: string | null;
   lens_type: string | null;

@@ -33,6 +33,8 @@ export type WooStoreProduct = {
   name: string;
   slug: string;
   permalink: string;
+  sku?: string | null;
+  date_created?: string | null;
   short_description: string | null;
   description: string | null;
   is_on_sale?: boolean;
@@ -96,6 +98,14 @@ export function mapStoreProduct(row: WooStoreProduct): Product {
   const categoryLabel = row.categories?.[0]?.name ?? null;
   const brand = row.brands?.[0]?.name ?? "";
 
+  let isNew = false;
+  if (row.date_created) {
+    const created = new Date(row.date_created).getTime();
+    if (Number.isFinite(created)) {
+      isNew = Date.now() - created < 45 * 24 * 60 * 60 * 1000;
+    }
+  }
+
   const specifications: [string, string][] = [
     ["جنس فریم", pickAttr(row.attributes, "frame_material", "جنس فریم", "material")],
     ["فرم فریم", pickAttr(row.attributes, "frame_shape", "فرم فریم", "shape")],
@@ -123,5 +133,7 @@ export function mapStoreProduct(row: WooStoreProduct): Product {
     isFeatured: false,
     inStock: row.is_in_stock ?? true,
     stockQuantity: 0,
+    isNew,
+    sku: row.sku ?? null,
   };
 }

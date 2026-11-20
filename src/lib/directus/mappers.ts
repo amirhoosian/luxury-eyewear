@@ -47,6 +47,10 @@ export function mapProduct(row: DirectusProduct, baseUrl: string): Product {
     variantId: variant.id,
   }));
 
+  const isNew = row.date_created
+    ? Date.now() - new Date(row.date_created).getTime() < 45 * 24 * 60 * 60 * 1000
+    : false;
+
   return {
     id: String(row.id),
     name: row.name_fa || row.name_en || row.slug,
@@ -75,5 +79,7 @@ export function mapProduct(row: DirectusProduct, baseUrl: string): Product {
     isFeatured: Boolean(row.is_featured),
     inStock: row.availability === "in_stock" && row.stock_quantity > 0,
     stockQuantity: row.stock_quantity,
+    isNew,
+    sku: row.sku ?? null,
   };
 }
