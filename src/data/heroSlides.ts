@@ -120,18 +120,18 @@ export const heroSlides: HeroSlideData[] = [
     ],
   },
   {
-    id: "campaign-optical",
-    label: "ONYX OPTICAL / مجموعه طبی",
+    id: "campaign-sunglasses",
+    label: "ONYX SHOP / مجموعه آفتابی",
     title: "وضوحی تازه،",
     titleAccent: "فرمی آرام",
     description:
-      "فریم‌های طبی با خطوط سبک و متعادل؛ برای روزهایی که تمرکز، مهم‌ترین جزئیات است.",
-    primaryCta: { label: "مشاهده کالکشن طبی", href: "#collection" },
+      "فریم‌های آفتابی با خطوط سبک و متعادل؛ برای روزهایی که تمرکز، مهم‌ترین جزئیات است.",
+    primaryCta: { label: "مشاهده کالکشن آفتابی", href: "#collection" },
     secondaryCta: { label: "راهنمای انتخاب فریم", href: "#contact" },
-    visualLabel: "ONYX OPTICAL / ۰۲",
+    visualLabel: "ONYX SHOP / ۰۲",
     indexLabel: "۰۲",
     visuals: [
-      visual("wayfarer", "wayfarer-noir", "عینک طبی ویفرر با فریم مشکی مات", {
+      visual("wayfarer", "wayfarer-noir", "عینک آفتابی ویفرر با فریم مشکی مات", {
         left: "8%",
         top: "16%",
         size: "48%",
@@ -139,28 +139,28 @@ export const heroSlides: HeroSlideData[] = [
         z: 4,
         priority: true,
       }),
-      visual("round", "round-blue", "عینک طبی گرد با فریم آبی", {
+      visual("round", "round-blue", "عینک آفتابی گرد با فریم آبی", {
         left: "55%",
         top: "8%",
         size: "36%",
         rotate: 6,
         z: 3,
       }),
-      visual("oversized", "tortoise-amber", "عینک طبی با فریم لاک‌پشتی", {
+      visual("oversized", "tortoise-amber", "عینک آفتابی با فریم لاک‌پشتی", {
         left: "4%",
         top: "57%",
         size: "38%",
         rotate: 5,
         z: 3,
       }),
-      visual("cat-eye", "cat-eye-rose", "عینک طبی گربه‌ای با عدسی صورتی", {
+      visual("cat-eye", "cat-eye-rose", "عینک آفتابی گربه‌ای با عدسی صورتی", {
         left: "53%",
         top: "53%",
         size: "33%",
         rotate: -9,
         z: 2,
       }),
-      visual("shield", "black-iso", "عینک طبی با فریم مشکی و عدسی دودی", {
+      visual("shield", "black-iso", "عینک آفتابی با فریم مشکی و عدسی دودی", {
         left: "65%",
         top: "34%",
         size: "30%",

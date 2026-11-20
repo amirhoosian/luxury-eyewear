@@ -91,7 +91,7 @@ export default function ProductCatalogView({
         <h1>
           کلکسیون <em>کامل</em>
         </h1>
-        <p>همه فریم‌های آفتابی، طبی و نسخه‌های محدود در یک نگاه.</p>
+        <p>همه فریم‌های آفتابی و نسخه‌های محدود در یک نگاه.</p>
       </header>
 
       <form className="catalog-toolbar" action={basePath} method="get" role="search">
