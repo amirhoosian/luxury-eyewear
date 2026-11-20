@@ -6,7 +6,7 @@ import { useCart } from "@/context/CartContext";
 import { useFavorites } from "@/context/FavoritesContext";
 import type { Product } from "@/types";
 import ProductImage from "@/components/ProductImage";
-import { ArrowUpRight, Check, Heart, Plus } from "@phosphor-icons/react";
+import { Check, Heart, ShoppingCartSimple } from "@phosphor-icons/react";
 import { formatPrice } from "@/utils/format";
 
 export default function ProductCard({ product }: { product: Product }) {
@@ -36,8 +36,7 @@ export default function ProductCard({ product }: { product: Product }) {
     }
   };
 
-  const meta = product.brand || product.categoryLabel || product.category;
-  const secondary = product.brand ? product.sku : product.categoryLabel ?? product.category;
+  const model = product.sku || product.categoryLabel || product.category;
 
   return (
     <article className="product-card">
@@ -56,9 +55,6 @@ export default function ProductCard({ product }: { product: Product }) {
               O
             </span>
           )}
-          <span className="card-arrow">
-            <ArrowUpRight size={17} weight="regular" aria-hidden="true" />
-          </span>
         </Link>
 
         {(product.onSale || product.isNew) && (
@@ -79,34 +75,33 @@ export default function ProductCard({ product }: { product: Product }) {
         </button>
       </div>
 
-      <div className="card-meta">
-        <span>{meta}</span>
-        {secondary && secondary !== meta && <span dir="ltr">{secondary}</span>}
-      </div>
-
-      <div className="card-title-row">
-        <Link href={`/product/${product.slug}`}>
+      <div className="card-info">
+        <span className="card-brand">{product.brand || "ONYX"}</span>
+        <Link className="card-title" href={`/product/${product.slug}`}>
           <h3>{product.name}</h3>
         </Link>
-        <button
-          className={`quick-add ${added ? "is-added" : ""}`}
-          type="button"
-          onClick={() => void quickAdd()}
-          disabled={!product.inStock}
-          aria-label={product.inStock ? `افزودن ${product.name} به سبد` : `${product.name} موجود نیست`}
-        >
-          {added ? (
-            <Check size={16} weight="bold" aria-hidden="true" />
-          ) : (
-            <Plus size={16} weight="regular" aria-hidden="true" />
-          )}
-        </button>
-      </div>
+        {model && <span className="card-sku" dir="ltr">{model}</span>}
 
-      <p className="card-price">
-        <span>{formatPrice(product.price)}</span>
-        {product.onSale && <s>{formatPrice(product.basePrice)}</s>}
-      </p>
+        <div className="card-bottom">
+          <div className="card-price">
+            <span>{formatPrice(product.price)}</span>
+            {product.onSale && <s>{formatPrice(product.basePrice)}</s>}
+          </div>
+          <button
+            className={`card-add ${added ? "is-added" : ""}`}
+            type="button"
+            onClick={() => void quickAdd()}
+            disabled={!product.inStock}
+            aria-label={product.inStock ? `افزودن ${product.name} به سبد` : `${product.name} موجود نیست`}
+          >
+            {added ? (
+              <Check size={16} weight="bold" aria-hidden="true" />
+            ) : (
+              <ShoppingCartSimple size={16} weight="regular" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
     </article>
   );
 }

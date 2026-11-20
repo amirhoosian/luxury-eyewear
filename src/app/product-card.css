@@ -1,20 +1,57 @@
 /* ==========================================================================
-   ONYX SHOP — premium product card details (badges, price, quick-add state)
+   ONYX SHOP — premium product card (reference-aligned)
+   Rounded dark card, large image, gold badges, brand/model/price, cart action.
    ========================================================================== */
+
+.product-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border, #2a2c2a);
+  border-radius: 16px;
+  background: #101211;
+  transition:
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.product-card:hover {
+  border-color: rgba(214, 183, 123, 0.42);
+}
 
 .card-image-wrap {
   position: relative;
 }
 
+.card-image {
+  position: relative;
+  display: block;
+  height: 300px;
+  overflow: hidden;
+  background: #0c0d0d;
+}
+
+.card-image img {
+  object-fit: cover;
+  transition:
+    transform 0.6s ease,
+    filter 0.6s ease;
+}
+
+.product-card:hover .card-image img {
+  transform: scale(1.05);
+}
+
 .card-badges {
   position: absolute;
-  bottom: 14px;
-  left: 14px;
+  top: 12px;
+  right: 12px;
   z-index: 2;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  pointer-events: none;
 }
 
 .card-badge {
@@ -41,17 +78,82 @@
   backdrop-filter: blur(4px);
 }
 
+.card-favorite {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  background: rgba(10, 11, 10, 0.45);
+  color: rgba(238, 238, 233, 0.9);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.card-favorite:hover {
+  border-color: rgba(214, 183, 123, 0.6);
+  color: #e4c98f;
+}
+
+.card-favorite.is-active {
+  border-color: #d6b77b;
+  color: #e4c98f;
+}
+
+.card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 16px 14px;
+}
+
+.card-brand {
+  color: #e4c98f;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.card-title {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card-title h3 {
+  margin: 0;
+  color: #f2f0ea;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.card-sku {
+  color: #7f837f;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+}
+
+.card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+
 .card-price {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin: 4px 0 0;
-  color: var(--color-text-muted, #929795);
-  font-size: 12.5px;
-}
-
-.card-price > span {
-  color: var(--color-page-text, #eeeee9);
+  color: #f2f0ea;
   font-size: 13px;
   font-weight: 500;
 }
@@ -59,23 +161,63 @@
 .card-price s {
   color: #6f736f;
   font-size: 11px;
+  font-weight: 400;
 }
 
-.quick-add.is-added {
+.card-add {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border: 1px solid rgba(214, 183, 123, 0.5);
+  border-radius: 50%;
+  background: transparent;
+  color: #e4c98f;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.card-add:hover {
   border-color: #d6b77b;
   background: #d6b77b;
   color: #14100a;
 }
 
+.card-add.is-added {
+  border-color: #d6b77b;
+  background: #d6b77b;
+  color: #14100a;
+}
+
+.card-add:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+@media (max-width: 850px) {
+  .card-image {
+    height: 250px;
+  }
+}
+
 @media (max-width: 560px) {
-  .card-badge {
-    height: 20px;
-    padding: 0 8px;
-    font-size: 9px;
+  .card-image {
+    height: 200px;
   }
 
-  .card-badges {
-    bottom: 10px;
-    left: 10px;
+  .card-info {
+    padding: 12px;
+  }
+
+  .card-title h3 {
+    font-size: 14px;
+  }
+
+  .card-price {
+    font-size: 12px;
   }
 }
