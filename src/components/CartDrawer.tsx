@@ -50,7 +50,7 @@ export default function CartDrawer() {
           <div><span className="eyebrow">انتخاب‌های شما</span><h2 id="cart-title">سبد خرید</h2></div>
           <button ref={closeButtonRef} className="close-button" type="button" onClick={closeCart} aria-label="بستن"><X size={24} weight="regular" aria-hidden="true" /></button>
         </div>
-        {cart.length === 0 ? <div className="empty-cart"><ShoppingBagOpen className="empty-cart-icon" size={64} weight="thin" aria-hidden="true" /><h3>سبد شما خالی است</h3><p>فریم مورد علاقه‌تان را از کلکسیون انتخاب کنید.</p><button className="button button-light" type="button" onClick={closeCart}>مشاهده کلکسیون</button></div> : (
+        {cart.length === 0 ? <div className="empty-cart"><ShoppingBagOpen className="empty-cart-icon" size={64} weight="thin" aria-hidden="true" /><h3>سبد شما خالی است</h3><p>فریم مورد علاقه‌تان را از کلکسیون انتخاب کنید.</p><Link className="button button-light" href="/products" onClick={closeCart}>مشاهده کلکسیون</Link></div> : (
           <>
             <div className="cart-lines">
               {cart.map((item) => (
@@ -65,6 +65,7 @@ export default function CartDrawer() {
                       <div className="cart-line-copy">
                         <h3><Link href={`/product/${item.product.slug}`}>{item.product.name}</Link></h3>
                         {item.selectedColor && <span className="cart-color"><i style={{ backgroundColor: item.selectedColor.value }} />{item.selectedColor.name}</span>}
+                        {!item.product.inStock && <span className="cart-stock-note">این فریم در حال حاضر موجود نیست.</span>}
                       </div>
                       <button className="remove-button" type="button" onClick={() => void removeItem(item.product.id, item.variantId)}>حذف</button>
                     </div>
@@ -85,6 +86,7 @@ export default function CartDrawer() {
               <div className="summary-row"><span>جمع جزء</span><strong>{formatPrice(subtotal)}</strong></div>
               <div className="summary-row total-row"><span>مبلغ نهایی</span><strong>{formatPrice(subtotal)}</strong></div>
               <Link className="button button-light full-button" href="/checkout" onClick={closeCart}>ادامه به پرداخت</Link>
+              <Link className="text-link cart-continue" href="/products" onClick={closeCart}>ادامه خرید</Link>
               {serverCartActive && <p className="drawer-message" role="status">کدهای تخفیف و هزینه ارسال در مرحله تسویه حساب اعمال می‌شود.</p>}
               <button className="clear-button" type="button" onClick={clearCart}>پاک کردن سبد</button>
             </div>

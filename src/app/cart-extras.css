@@ -1,0 +1,17 @@
+/* ==========================================================================
+   ONYX SHOP — cart extras (stock note + continue shopping)
+   ========================================================================== */
+
+.cart-stock-note {
+  display: block;
+  margin-top: 4px;
+  color: #d99a9a;
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+.cart-continue {
+  align-self: center;
+  margin-top: 4px;
+  font-size: 12px;
+}
