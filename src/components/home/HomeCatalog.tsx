@@ -2,15 +2,24 @@ import HomeView from "@/components/home/HomeView";
 import { getCatalogFacets, listProducts } from "@/services/catalog";
 import type { CatalogFacets, Product } from "@/types";
 
-/** بخش داینامیک صفحه اصلی: خواندن کلکسیون و دسته‌ها از Directus در زمان درخواست. */
+/** Dynamic homepage content: real WooCommerce catalog read at request time. */
 export default async function HomeCatalog() {
-  const [categoriesResult, productsResult] = await Promise.all([
+  const [facetsResult, productsResult] = await Promise.all([
     getCatalogFacets().catch((error: Error) => error),
-    listProducts({ sort: "featured", perPage: 8 }).catch((error: Error) => error),
+    listProducts({ sort: "newest", perPage: 8 }).catch((error: Error) => error),
   ]);
 
-  const categories: CatalogFacets["categories"] = categoriesResult instanceof Error ? [] : categoriesResult.categories;
+  const categories: CatalogFacets["categories"] =
+    facetsResult instanceof Error ? [] : facetsResult.categories;
+  const brands: CatalogFacets["brands"] = facetsResult instanceof Error ? [] : facetsResult.brands;
   const products: Product[] = productsResult instanceof Error ? [] : productsResult.products;
 
-  return <HomeView categories={categories} products={products} loadError={productsResult instanceof Error} />;
+  return (
+    <HomeView
+      categories={categories}
+      brands={brands}
+      products={products}
+      loadError={productsResult instanceof Error}
+    />
+  );
 }

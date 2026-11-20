@@ -1,0 +1,123 @@
+/* ==========================================================================
+   ONYX SHOP — homepage extras (brands strip + benefits)
+   Scoped to the homepage sections; uses the shared ONYX design tokens.
+   ========================================================================== */
+
+.brand-strip-section,
+.benefits-strip-section {
+  padding-top: clamp(52px, 6vw, 84px);
+}
+
+.brand-strip-section .section-heading,
+.benefits-strip-section .section-heading {
+  margin-bottom: 26px;
+}
+
+.brand-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.brand-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 58px;
+  padding: 0 18px;
+  border: 1px solid var(--color-border, #343735);
+  border-radius: 999px;
+  background: var(--color-surface, #151716);
+  color: var(--color-page-text, #eeeee9);
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  transition:
+    border-color 0.22s ease,
+    background 0.22s ease,
+    transform 0.22s ease;
+}
+
+.brand-pill:hover {
+  border-color: var(--accent, #d6b77b);
+  transform: translateY(-2px);
+}
+
+.brand-pill small {
+  color: var(--color-text-muted, #929795);
+  font-family: Georgia, serif;
+  font-size: 11px;
+}
+
+.benefits-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  padding: 30px clamp(18px, 3vw, 34px);
+  border: 1px solid var(--color-border, #343735);
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent, #d6b77b) 7%, transparent), transparent 60%),
+    var(--color-surface, #151716);
+}
+
+.benefit {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.benefit-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--accent, #d6b77b) 32%, transparent);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--accent, #d6b77b) 8%, transparent);
+  color: var(--accent-strong, #e4c98f);
+}
+
+.benefit > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.benefit strong {
+  color: var(--color-page-text, #eeeee9);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.benefit span {
+  color: var(--color-text-muted, #929795);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+@media (max-width: 850px) {
+  .brand-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .benefits-strip {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-pill {
+    min-height: 52px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  .benefit {
+    align-items: flex-start;
+  }
+}
