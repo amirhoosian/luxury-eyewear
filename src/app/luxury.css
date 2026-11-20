@@ -1,0 +1,393 @@
+/* ==========================================================================
+   ONYX SHOP — Luxury storefront design system
+   Loaded last. Overrides the base/storefront styles with one cohesive
+   editorial art direction across every customer-facing page.
+   ========================================================================== */
+
+:root {
+  --lux-black: #0b0c0c;
+  --lux-panel: #121413;
+  --lux-panel-2: #171918;
+  --lux-gold: #c9a96b;
+  --lux-champagne: #e4c98f;
+  --lux-silver: #d7d9d5;
+  --lux-text: #f2f0ea;
+  --lux-muted: #8f938f;
+  --lux-line: rgba(214, 183, 123, 0.16);
+  --lux-line-strong: rgba(214, 183, 123, 0.32);
+}
+
+body {
+  background: var(--lux-black);
+  color: var(--lux-text);
+}
+
+/* ------------------------------- typography ------------------------------- */
+.eyebrow,
+.hero-kicker {
+  color: var(--lux-gold);
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+}
+
+.section-heading h2 {
+  font-weight: 400;
+  letter-spacing: -0.045em;
+}
+
+.section-heading h2 em {
+  color: var(--lux-champagne);
+  font-style: italic;
+}
+
+/* --------------------------------- header --------------------------------- */
+.site-header {
+  border-bottom-color: transparent;
+  background: linear-gradient(180deg, rgba(8, 9, 9, 0.82) 0%, rgba(8, 9, 9, 0.28) 100%);
+}
+
+.site-header--overlay {
+  background: transparent;
+}
+
+.main-nav a {
+  color: rgba(242, 240, 234, 0.82);
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  transition: color 0.2s ease;
+}
+
+.main-nav a:hover,
+.main-nav a:focus-visible {
+  color: var(--lux-champagne);
+}
+
+.wordmark {
+  color: var(--lux-champagne);
+}
+
+/* --------------------------------- buttons -------------------------------- */
+.button {
+  border-radius: 999px;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.button-light {
+  background: #f2f0ea;
+  border-color: #f2f0ea;
+  color: #14100a;
+}
+
+.button-light:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #14100a;
+}
+
+.button-gold {
+  background: #c9a96b;
+  border-color: #c9a96b;
+  color: #14100a;
+}
+
+.button-gold:hover {
+  background: var(--lux-champagne);
+  border-color: var(--lux-champagne);
+  color: #14100a;
+}
+
+.button-outline {
+  border-color: rgba(214, 183, 123, 0.5);
+  color: var(--lux-champagne);
+}
+
+.button-outline:hover {
+  border-color: var(--lux-champagne);
+  background: rgba(214, 183, 123, 0.08);
+  color: var(--lux-champagne);
+}
+
+/* -------------------------------- sections -------------------------------- */
+.section-heading {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--lux-line);
+}
+
+.category-section,
+.collection-section,
+.try-on-section {
+  padding-top: clamp(56px, 6vw, 96px);
+  padding-bottom: clamp(40px, 4vw, 72px);
+}
+
+/* ------------------------------ product cards ----------------------------- */
+.product-card {
+  border-radius: 18px;
+  background: var(--lux-panel);
+  border-color: var(--lux-line);
+}
+
+.product-card:hover {
+  border-color: var(--lux-line-strong);
+}
+
+.card-image {
+  background: #0c0d0d;
+}
+
+.card-brand {
+  color: var(--lux-champagne);
+}
+
+.card-title h3 {
+  color: var(--lux-text);
+}
+
+.card-sku {
+  color: var(--lux-muted);
+}
+
+.card-price {
+  color: var(--lux-text);
+}
+
+.card-price s {
+  color: #6f736f;
+}
+
+.card-add {
+  border-color: rgba(214, 183, 123, 0.5);
+  color: var(--lux-champagne);
+}
+
+.card-add:hover,
+.card-add.is-added {
+  background: var(--lux-gold);
+  border-color: var(--lux-gold);
+  color: #14100a;
+}
+
+/* --------------------------------- catalog -------------------------------- */
+.page-heading h1 {
+  font-size: clamp(34px, 4.2vw, 56px);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+}
+
+.page-heading h1 em {
+  color: var(--lux-champagne);
+  font-style: italic;
+}
+
+.catalog-toolbar {
+  gap: 12px;
+}
+
+.catalog-search {
+  border-bottom-color: var(--lux-line-strong);
+  color: var(--lux-text);
+}
+
+.sort-control select {
+  border-radius: 999px;
+  border-color: var(--lux-line);
+  background: var(--lux-panel);
+  color: var(--lux-text);
+}
+
+.filter-chip {
+  border-radius: 999px;
+  border-color: var(--lux-line);
+  color: var(--lux-muted);
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.filter-chip:hover {
+  border-color: var(--lux-line-strong);
+  color: var(--lux-text);
+}
+
+.filter-chip.is-active {
+  border-color: var(--lux-gold);
+  background: rgba(214, 183, 123, 0.12);
+  color: var(--lux-champagne);
+}
+
+.results-meta {
+  color: var(--lux-muted);
+}
+
+.pagination .page-link {
+  border-radius: 10px;
+  border-color: var(--lux-line);
+  color: var(--lux-muted);
+}
+
+.pagination .page-link.is-active {
+  border-color: var(--lux-gold);
+  background: rgba(214, 183, 123, 0.12);
+  color: var(--lux-champagne);
+}
+
+/* ------------------------------ product detail ---------------------------- */
+.product-page {
+  padding-top: 32px;
+}
+
+.breadcrumbs {
+  color: var(--lux-muted);
+  font-size: 12px;
+}
+
+.breadcrumbs strong {
+  color: var(--lux-text);
+}
+
+.product-main-image {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0c0d0d;
+}
+
+.thumbnail {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.thumbnail.selected {
+  border-color: var(--lux-gold);
+}
+
+.product-info h1 {
+  font-size: clamp(30px, 3.4vw, 46px);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+}
+
+.product-price {
+  color: var(--lux-champagne);
+  font-size: 20px;
+}
+
+.product-description {
+  color: var(--lux-muted);
+}
+
+.specifications .spec-grid div {
+  border-left-color: var(--lux-line);
+}
+
+.quantity-control {
+  border-radius: 999px;
+  border-color: var(--lux-line);
+}
+
+.add-button {
+  border-radius: 999px;
+}
+
+/* ---------------------------------- cart ---------------------------------- */
+.cart-drawer {
+  background: var(--lux-panel);
+  border-radius: 20px 0 0 20px;
+}
+
+.cart-line {
+  border-bottom: 1px solid var(--lux-line);
+}
+
+.cart-line-image {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.summary-row.total-row {
+  border-top: 1px solid var(--lux-line);
+}
+
+/* ------------------------------- checkout / auth -------------------------- */
+.checkout-layout,
+.auth-card,
+.contact-support-card {
+  border-radius: 20px;
+  background: var(--lux-panel);
+  border-color: var(--lux-line);
+}
+
+.auth-heading h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 32px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.field input,
+.field textarea,
+.contact-form input,
+.contact-form textarea,
+.auth-card input,
+.auth-card textarea {
+  border-radius: 10px;
+  border-color: var(--lux-line);
+  background: #0c0d0d;
+  color: var(--lux-text);
+}
+
+.field input:focus,
+.field textarea:focus,
+.contact-form input:focus,
+.contact-form textarea:focus,
+.auth-card input:focus {
+  border-color: var(--lux-gold);
+}
+
+/* --------------------------------- footer --------------------------------- */
+.site-footer {
+  border-top: 1px solid var(--lux-line);
+  background: var(--lux-black);
+}
+
+.footer-wordmark,
+.footer-wordmark a {
+  color: var(--lux-champagne);
+}
+
+.footer-column a {
+  color: var(--lux-muted);
+  transition: color 0.2s ease;
+}
+
+.footer-column a:hover {
+  color: var(--lux-champagne);
+}
+
+.footer-bottom {
+  border-top: 1px solid var(--lux-line);
+  color: var(--lux-muted);
+}
+
+/* ------------------------------- responsive ------------------------------- */
+@media (max-width: 850px) {
+  .cart-drawer {
+    border-radius: 18px 0 0 18px;
+  }
+}
+
+@media (max-width: 560px) {
+  .product-info h1 {
+    font-size: 30px;
+  }
+
+  .auth-heading h1 {
+    font-size: 26px;
+  }
+}
