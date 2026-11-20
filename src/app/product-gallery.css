@@ -1,0 +1,152 @@
+/* ==========================================================================
+   ONYX SHOP — product gallery (prev/next, cursor zoom, lightbox)
+   ========================================================================== */
+
+.product-main-image {
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.zoom-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.zoom-layer img {
+  object-fit: cover;
+}
+
+.gallery-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  transform: translateY(-50%);
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(10, 11, 10, 0.55);
+  color: #eeeee9;
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.gallery-nav:hover {
+  border-color: #d6b77b;
+  background: rgba(214, 183, 123, 0.9);
+  color: #14100a;
+}
+
+.gallery-nav-prev {
+  right: 12px;
+}
+
+.gallery-nav-next {
+  left: 12px;
+}
+
+/* -------------------------------- lightbox -------------------------------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 6, 6, 0.94);
+  backdrop-filter: blur(8px);
+}
+
+.lightbox-stage {
+  position: relative;
+  width: min(92vw, 1100px);
+  height: min(86vh, 900px);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  z-index: 2;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(10, 11, 10, 0.55);
+  color: #eeeee9;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.lightbox-close:hover {
+  border-color: #d6b77b;
+  background: rgba(214, 183, 123, 0.18);
+}
+
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  transform: translateY(-50%);
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(10, 11, 10, 0.55);
+  color: #eeeee9;
+  cursor: pointer;
+}
+
+.lightbox-nav:hover {
+  border-color: #d6b77b;
+  background: rgba(214, 183, 123, 0.18);
+}
+
+.lightbox-prev {
+  right: 18px;
+}
+
+.lightbox-next {
+  left: 18px;
+}
+
+.lightbox-counter {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #b9bcb8;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 560px) {
+  .gallery-nav {
+    width: 34px;
+    height: 34px;
+  }
+
+  .lightbox-stage {
+    width: 94vw;
+    height: 80vh;
+  }
+
+  .lightbox-nav {
+    width: 42px;
+    height: 42px;
+  }
+}

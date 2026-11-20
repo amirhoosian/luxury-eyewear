@@ -15,6 +15,7 @@ import "./support.css";
 import "./home-extras.css";
 import "./product-card.css";
 import "./catalog-extras.css";
+import "./product-gallery.css";
 
 const vazirmatn = Vazirmatn({
   variable: "--font-vazirmatn",
