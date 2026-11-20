@@ -143,3 +143,11 @@ This is a multi-session redesign. Do not treat the current state as complete.
 - Unified: overlay header/nav, pill buttons (gold/light/outline), gold section dividers, rounded premium product cards, catalog chips/pagination, product detail, cart, checkout/auth panels, footer, and responsive tweaks.
 - Verification: `npm run build` passed; homepage captured at 1440 and 390 with 4 real product cards and no overflow/clipping (vision-confirmed). Explore/product/cart/checkout/login screenshots were captured at 1440 but the product feed was temporarily down during that capture; they should be re-captured with the tunnel up.
 - Remaining: per-page visual QA at 768, re-capture explore/product/cart/checkout/login, and further art direction (hero lifestyle photo, brand logos, wide campaign banner, footer restructure).
+
+### Milestone C — Wide editorial campaign banner + mobile hero crop — COMPLETE
+- Commit: `0e5ab87` (`feat(home): wide editorial campaign banner + mobile hero crop`)
+- Replaced the generic campaign slider on the homepage with a wide editorial "THE ART OF VISION" banner using real campaign imagery and a gold CTA.
+- Adjusted the hero video crop on mobile so the frame stays fully visible.
+- Files: `src/app/page.tsx`, `src/components/home/EditorialBanner.tsx`, `src/app/luxury.css`.
+- Verification: `npm run build` passed; 17 focused tests passed; homepage captured at 1440/768/390 and vision-confirmed (hero, 4 cards, try-on, brands, editorial banner, footer).
+- Remaining limitations: hero still uses the admin-managed video/poster (not a lifestyle model photo); product imagery is the existing WooCommerce catalog; brand strip uses text wordmarks; footer keeps the existing structure; checkout shows the empty-cart state when the cart is empty (expected).
