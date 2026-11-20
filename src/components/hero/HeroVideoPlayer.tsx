@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUpRight } from "@phosphor-icons/react";
-import { useCatalogOverlay } from "@/components/home/CatalogOverlayProvider";
+import { ArrowDown } from "@phosphor-icons/react";
 import type { BrandVideoConfig } from "@/types/admin";
 
 export default function HeroVideoPlayer({ video }: { video: BrandVideoConfig }) {
-  const { openCatalog } = useCatalogOverlay();
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const pausedByScroll = useRef(false);
@@ -92,10 +90,6 @@ export default function HeroVideoPlayer({ video }: { video: BrandVideoConfig }) 
             مشاهده محصولات
             <ArrowDown size={18} weight="regular" aria-hidden="true" />
           </a>
-          <button className="campaign-catalog-button" type="button" onClick={openCatalog}>
-            کاتالوگ برندها
-            <ArrowUpRight size={17} weight="regular" aria-hidden="true" />
-          </button>
         </div>
       </div>
 
