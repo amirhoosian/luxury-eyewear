@@ -114,3 +114,25 @@ Visual redesign milestones are complete and committed. Remaining differences vs.
   - Footer keeps the existing ONYX structure (no social icon row / three-column reference layout).
   - Try-on uses a stylized AR scan visual, not a real-person photo.
 - No deployment was performed.
+## Full storefront redesign — IN PROGRESS
+
+This is a multi-session redesign. Do not treat the current state as complete.
+
+### Milestone A — Sunglasses-only brand audit — COMPLETE
+- Commit: `8b7ea20` (`feat(brand): remove optical/prescription language from storefront`)
+- Removed the optical/prescription campaign slide and catalog copy; ONYX SHOP now presents sunglasses only.
+- Files: `src/data/heroSlides.ts`, `src/components/catalog/ProductCatalogView.tsx`.
+- Verification: `npm run build` passed.
+
+### Remaining redesign milestones (not started)
+1. Shared shell / header / navigation / mobile nav / search / announcement bar.
+2. Full homepage art direction (hero, 4-card new collection, editorial try-on, brand logos, wide campaign banner, footer).
+3. Explore / product listing visual system.
+4. Product detail visual system (gallery, info, specs, related).
+5. Cart + checkout visual system.
+6. Auth / account / shared UI (buttons, inputs, badges, states).
+7. Responsive QA at 1440 / 768 / 390 with real screenshots.
+
+### Notes
+- No deployment. Production remains at `7729c74` (the last deployed commit).
+- The current branch is `feat/premium-storefront`; the last commit is `8b7ea20`.
