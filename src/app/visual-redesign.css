@@ -83,3 +83,118 @@
     left: 20px;
   }
 }
+
+/* ----------------------------- try-on visual ------------------------------ */
+.try-on-visual {
+  position: relative;
+  display: grid;
+  min-height: 340px;
+  place-items: center;
+}
+
+.try-on-scan {
+  position: relative;
+  width: min(420px, 100%);
+  height: 300px;
+  overflow: hidden;
+  border: 1px solid rgba(214, 183, 123, 0.28);
+  border-radius: 18px;
+  background:
+    radial-gradient(80% 80% at 50% 40%, rgba(214, 183, 123, 0.12), transparent 70%),
+    #0c0d0d;
+}
+
+.try-on-scan-frame {
+  position: absolute;
+  top: 32%;
+  width: 34%;
+  height: 30%;
+  border: 1px solid rgba(214, 183, 123, 0.6);
+  border-radius: 10px;
+}
+
+.try-on-scan-frame--left {
+  left: 16%;
+}
+
+.try-on-scan-frame--right {
+  right: 16%;
+}
+
+.try-on-scan-bridge {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 14%;
+  height: 1px;
+  background: rgba(214, 183, 123, 0.6);
+  transform: translateX(-50%);
+}
+
+.try-on-scan-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e4c98f;
+}
+
+.try-on-scan-dot--a {
+  top: 30%;
+  left: 38%;
+}
+
+.try-on-scan-dot--b {
+  top: 52%;
+  left: 50%;
+}
+
+.try-on-scan-dot--c {
+  top: 30%;
+  right: 38%;
+}
+
+.try-on-scan-line {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(214, 183, 123, 0.5), transparent);
+}
+
+.try-on-scan-sparkle {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  color: rgba(214, 183, 123, 0.7);
+  transform: translateX(-50%);
+}
+
+.try-on-cta {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+
+/* ---------------------- support launcher on the right ---------------------- */
+.onyx-support-launcher {
+  right: 22px;
+  left: auto;
+}
+
+.onyx-support-panel {
+  right: 22px;
+  left: auto;
+}
+
+.onyx-support-badge {
+  right: auto;
+  left: -4px;
+}
+
+@media (max-width: 480px) {
+  .onyx-support-launcher {
+    right: 14px;
+    left: auto;
+  }
+}
