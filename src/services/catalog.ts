@@ -23,6 +23,7 @@ const sortParams: Record<ProductSortKey, string> = {
   "price-asc": "price",
   "price-desc": "-price",
   featured: "-is_featured,-date_created",
+  popularity: "-is_featured,-date_created",
 };
 
 export const catalogSortLabels: Record<ProductSortKey, string> = {
@@ -30,6 +31,7 @@ export const catalogSortLabels: Record<ProductSortKey, string> = {
   "price-asc": "ارزان‌ترین",
   "price-desc": "گران‌ترین",
   featured: "منتخب",
+  popularity: "پرفروش‌ترین",
 };
 
 const productFields = [

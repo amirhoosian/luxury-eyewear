@@ -39,7 +39,7 @@ export type Product = {
   sku?: string | null;
 };
 
-export type ProductSortKey = "newest" | "price-asc" | "price-desc" | "featured";
+export type ProductSortKey = "newest" | "price-asc" | "price-desc" | "featured" | "popularity";
 
 export type CatalogFilters = {
   query?: string;
@@ -48,11 +48,31 @@ export type CatalogFilters = {
   sort?: ProductSortKey;
   page?: number;
   perPage?: number;
+  /** Minimum price (inclusive). */
+  minPrice?: number;
+  /** Maximum price (inclusive). */
+  maxPrice?: number;
+  /** Only products on sale. */
+  sale?: boolean;
+  /** Only in-stock products. */
+  inStock?: boolean;
 };
 
 export type CatalogFacets = {
   brands: { slug: string; name: string; count: number }[];
   categories: { slug: string; name: string; count: number }[];
+};
+
+/** Normalized filters used by the catalog UI (all values resolved, not raw params). */
+export type CatalogViewFilters = {
+  query: string;
+  category: string;
+  brand: string;
+  sort: ProductSortKey;
+  minPrice?: number;
+  maxPrice?: number;
+  sale: boolean;
+  inStock: boolean;
 };
 
 export type CatalogPage = {

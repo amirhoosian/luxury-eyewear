@@ -2,41 +2,103 @@ import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
 import { catalogSortLabels } from "@/services/catalog";
 import { toPersianDigits } from "@/utils/format";
-import type { CatalogFacets, CatalogPage, ProductSortKey } from "@/types";
+import type { CatalogFacets, CatalogPage, CatalogViewFilters } from "@/types";
 
 type ProductCatalogViewProps = {
   catalog: CatalogPage;
   facets: CatalogFacets;
-  filters: { query: string; category: string; brand: string; sort: ProductSortKey };
+  filters: CatalogViewFilters;
+  basePath?: string;
   error?: string;
 };
 
-function filterHref(current: ProductCatalogViewProps["filters"], patch: Partial<ProductCatalogViewProps["filters"]>): string {
+function filterHref(
+  basePath: string,
+  current: CatalogViewFilters,
+  patch: Partial<CatalogViewFilters>,
+): string {
   const next = { ...current, ...patch };
   const params = new URLSearchParams();
   if (next.query.trim()) params.set("q", next.query.trim());
   if (next.category) params.set("category", next.category);
   if (next.brand) params.set("brand", next.brand);
   if (next.sort !== "featured") params.set("sort", next.sort);
+  if (typeof next.minPrice === "number" && Number.isFinite(next.minPrice)) {
+    params.set("min", String(Math.floor(next.minPrice)));
+  }
+  if (typeof next.maxPrice === "number" && Number.isFinite(next.maxPrice)) {
+    params.set("max", String(Math.floor(next.maxPrice)));
+  }
+  if (next.sale) params.set("sale", "1");
+  if (next.inStock) params.set("stock", "instock");
   const query = params.toString();
-  return `/products${query ? `?${query}` : ""}`;
+  return `${basePath}${query ? `?${query}` : ""}`;
 }
 
-export default function ProductCatalogView({ catalog, facets, filters, error }: ProductCatalogViewProps) {
-  const isFiltered = Boolean(filters.query || filters.category || filters.brand || filters.sort !== "featured");
+export default function ProductCatalogView({
+  catalog,
+  facets,
+  filters,
+  basePath = "/products",
+  error,
+}: ProductCatalogViewProps) {
+  const isFiltered = Boolean(
+    filters.query ||
+      filters.category ||
+      filters.brand ||
+      filters.minPrice !== undefined ||
+      filters.maxPrice !== undefined ||
+      filters.sale ||
+      filters.inStock ||
+      filters.sort !== "featured",
+  );
+
+  const activeChips: { label: string; patch: Partial<CatalogViewFilters> }[] = [];
+  if (filters.query) activeChips.push({ label: `جستجو: ${filters.query}`, patch: { query: "" } });
+  if (filters.category) {
+    activeChips.push({
+      label: facets.categories.find((facet) => facet.slug === filters.category)?.name ?? filters.category,
+      patch: { category: "" },
+    });
+  }
+  if (filters.brand) {
+    activeChips.push({
+      label: facets.brands.find((facet) => facet.slug === filters.brand)?.name ?? filters.brand,
+      patch: { brand: "" },
+    });
+  }
+  if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+    const label =
+      filters.minPrice !== undefined && filters.maxPrice !== undefined
+        ? `قیمت: ${toPersianDigits(filters.minPrice)} تا ${toPersianDigits(filters.maxPrice)}`
+        : filters.minPrice !== undefined
+          ? `از ${toPersianDigits(filters.minPrice)}`
+          : `تا ${toPersianDigits(filters.maxPrice ?? 0)}`;
+    activeChips.push({ label, patch: { minPrice: undefined, maxPrice: undefined } });
+  }
+  if (filters.sale) activeChips.push({ label: "تخفیف‌دار", patch: { sale: false } });
+  if (filters.inStock) activeChips.push({ label: "موجود", patch: { inStock: false } });
+
+  const pageHref = (pageNumber: number) => {
+    const base = filterHref(basePath, filters, {});
+    return `${base}${base.includes("?") ? "&" : "?"}page=${pageNumber}`;
+  };
 
   return (
     <div className="catalog shell">
       <header className="page-heading">
         <span className="eyebrow">فروشگاه ONYX SHOP</span>
-        <h1>کلکسیون <em>کامل</em></h1>
+        <h1>
+          کلکسیون <em>کامل</em>
+        </h1>
         <p>همه فریم‌های آفتابی، طبی و نسخه‌های محدود در یک نگاه.</p>
       </header>
 
-      <form className="catalog-toolbar" action="/products" method="get" role="search">
+      <form className="catalog-toolbar" action={basePath} method="get" role="search">
         {filters.category && <input type="hidden" name="category" value={filters.category} />}
         {filters.brand && <input type="hidden" name="brand" value={filters.brand} />}
-        {filters.sort !== "featured" && <input type="hidden" name="sort" value={filters.sort} />}
+        {filters.sale && <input type="hidden" name="sale" value="1" />}
+        {filters.inStock && <input type="hidden" name="stock" value="instock" />}
         <input
           className="catalog-search"
           type="search"
@@ -45,24 +107,52 @@ export default function ProductCatalogView({ catalog, facets, filters, error }: 
           placeholder="جستجو در فریم‌ها…"
           aria-label="جستجو در فریم‌ها"
         />
+        <label className="price-filter">
+          <span className="sr-only">بازه قیمت</span>
+          <input
+            type="number"
+            name="min"
+            min={0}
+            inputMode="numeric"
+            defaultValue={filters.minPrice ?? ""}
+            placeholder="از قیمت"
+            aria-label="حداقل قیمت"
+          />
+          <span aria-hidden="true">—</span>
+          <input
+            type="number"
+            name="max"
+            min={0}
+            inputMode="numeric"
+            defaultValue={filters.maxPrice ?? ""}
+            placeholder="تا قیمت"
+            aria-label="حداکثر قیمت"
+          />
+        </label>
         <label className="sort-control">
           <span className="sr-only">ترتیب نمایش</span>
           <select name="sort" defaultValue={filters.sort}>
             {Object.entries(catalogSortLabels).map(([key, label]) => (
-              <option value={key} key={key}>{label}</option>
+              <option value={key} key={key}>
+                {label}
+              </option>
             ))}
           </select>
         </label>
-        <button className="button button-outline" type="submit">اعمال</button>
+        <button className="button button-outline" type="submit">
+          اعمال
+        </button>
       </form>
 
       <div className="filter-chip-rows">
         <div className="filter-chip-row" role="group" aria-label="دسته‌بندی">
-          <Link className={`filter-chip ${!filters.category ? "is-active" : ""}`} href={filterHref(filters, { category: undefined })}>همه</Link>
+          <Link className={`filter-chip ${!filters.category ? "is-active" : ""}`} href={filterHref(basePath, filters, { category: "" })}>
+            همه
+          </Link>
           {facets.categories.map((facet) => (
             <Link
               className={`filter-chip ${filters.category === facet.slug ? "is-active" : ""}`}
-              href={filterHref(filters, { category: facet.slug })}
+              href={filterHref(basePath, filters, { category: facet.slug })}
               key={facet.slug}
             >
               {facet.name} <small>{toPersianDigits(facet.count)}</small>
@@ -70,24 +160,56 @@ export default function ProductCatalogView({ catalog, facets, filters, error }: 
           ))}
         </div>
         <div className="filter-chip-row" role="group" aria-label="برند">
-          <Link className={`filter-chip ${!filters.brand ? "is-active" : ""}`} href={filterHref(filters, { brand: undefined })}>همه برندها</Link>
+          <Link className={`filter-chip ${!filters.brand ? "is-active" : ""}`} href={filterHref(basePath, filters, { brand: "" })}>
+            همه برندها
+          </Link>
           {facets.brands.map((facet) => (
             <Link
               className={`filter-chip ${filters.brand === facet.slug ? "is-active" : ""}`}
-              href={filterHref(filters, { brand: facet.slug })}
+              href={filterHref(basePath, filters, { brand: facet.slug })}
               key={facet.slug}
             >
               {facet.name} <small>{toPersianDigits(facet.count)}</small>
             </Link>
           ))}
         </div>
+        <div className="filter-chip-row" role="group" aria-label="وضعیت">
+          <Link
+            className={`filter-chip ${filters.sale ? "is-active" : ""}`}
+            href={filterHref(basePath, filters, { sale: !filters.sale })}
+          >
+            فقط تخفیف‌دار
+          </Link>
+          <Link
+            className={`filter-chip ${filters.inStock ? "is-active" : ""}`}
+            href={filterHref(basePath, filters, { inStock: !filters.inStock })}
+          >
+            فقط موجود
+          </Link>
+        </div>
       </div>
+
+      {activeChips.length > 0 && (
+        <div className="active-filters" aria-label="فیلترهای فعال">
+          {activeChips.map((chip) => (
+            <Link className="active-chip" href={filterHref(basePath, filters, chip.patch)} key={chip.label}>
+              {chip.label}
+              <span aria-hidden="true">×</span>
+            </Link>
+          ))}
+          <Link className="text-link" href={basePath}>
+            حذف همه
+          </Link>
+        </div>
+      )}
 
       {error && (
         <div className="empty-state" role="alert">
           <strong>خواندن محصولات ممکن نشد.</strong>
           <p>{error}</p>
-          <Link className="button button-light" href="/products">تلاش دوباره</Link>
+          <Link className="button button-light" href={basePath}>
+            تلاش دوباره
+          </Link>
         </div>
       )}
 
@@ -95,11 +217,17 @@ export default function ProductCatalogView({ catalog, facets, filters, error }: 
         <section className="catalog-results" aria-live="polite">
           <div className="results-meta">
             <span>{toPersianDigits(catalog.total)} فریم</span>
-            {isFiltered && <Link className="text-link" href="/products">حذف فیلترها</Link>}
+            {isFiltered && (
+              <Link className="text-link" href={basePath}>
+                حذف فیلترها
+              </Link>
+            )}
           </div>
           {catalog.products.length > 0 ? (
             <div className="product-grid">
-              {catalog.products.map((product) => <ProductCard key={product.id} product={product} />)}
+              {catalog.products.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
             </div>
           ) : (
             <div className="empty-state">
@@ -113,7 +241,7 @@ export default function ProductCatalogView({ catalog, facets, filters, error }: 
                 <Link
                   key={pageNumber}
                   className={`page-link ${pageNumber === catalog.page ? "is-active" : ""}`}
-                  href={`${filterHref(filters, {})}${filterHref(filters, {}).includes("?") ? "&" : "?"}page=${pageNumber}`}
+                  href={pageHref(pageNumber)}
                   aria-current={pageNumber === catalog.page ? "page" : undefined}
                 >
                   {toPersianDigits(pageNumber)}

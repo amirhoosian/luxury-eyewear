@@ -16,22 +16,32 @@ const wooSort: Record<ProductSortKey, string> = {
   "price-asc": "price",
   "price-desc": "price",
   featured: "popularity",
+  popularity: "popularity",
 };
 
 const PER_PAGE_MAX = 48;
 
-function buildQuery(filters: CatalogFilters): Record<string, string | number> {
+function buildQuery(filters: CatalogFilters): Record<string, string | number | boolean> {
   const perPage = Math.min(Math.max(filters.perPage ?? 12, 1), PER_PAGE_MAX);
   const page = Math.max(filters.page ?? 1, 1);
-  const query: Record<string, string | number> = {
+  const sort = filters.sort ?? "featured";
+  const query: Record<string, string | number | boolean> = {
     per_page: perPage,
     page,
-    orderby: wooSort[filters.sort ?? "featured"],
-    order: filters.sort === "price-asc" ? "asc" : filters.sort === "price-desc" ? "desc" : "desc",
+    orderby: wooSort[sort],
+    order: sort === "price-asc" ? "asc" : "desc",
   };
   if (filters.category) query.category = filters.category;
   if (filters.brand) query.brand = filters.brand;
   if (filters.query?.trim()) query.search = filters.query.trim();
+  if (typeof filters.minPrice === "number" && Number.isFinite(filters.minPrice)) {
+    query.min_price = String(Math.max(0, Math.floor(filters.minPrice)));
+  }
+  if (typeof filters.maxPrice === "number" && Number.isFinite(filters.maxPrice)) {
+    query.max_price = String(Math.max(0, Math.floor(filters.maxPrice)));
+  }
+  if (filters.sale) query.on_sale = true;
+  if (filters.inStock) query.stock_status = "instock";
   return query;
 }
 

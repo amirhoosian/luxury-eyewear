@@ -1,0 +1,74 @@
+/* ==========================================================================
+   ONYX SHOP — catalog extras (price range, active filter chips)
+   ========================================================================== */
+
+.price-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.price-filter input {
+  width: 104px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border, #343735);
+  border-radius: 10px;
+  outline: 0;
+  background: var(--color-surface, #151716);
+  color: var(--color-page-text, #eeeee9);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.price-filter input:focus {
+  border-color: var(--accent, #d6b77b);
+}
+
+.price-filter > span {
+  color: var(--color-text-muted, #929795);
+  font-size: 12px;
+}
+
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: -18px;
+  margin-bottom: 30px;
+}
+
+.active-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border: 1px solid color-mix(in srgb, var(--accent, #d6b77b) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent, #d6b77b) 8%, transparent);
+  color: var(--accent-strong, #e4c98f);
+  font-size: 11px;
+  transition: border-color 0.18s ease;
+}
+
+.active-chip:hover {
+  border-color: var(--accent, #d6b77b);
+}
+
+.active-chip span {
+  font-size: 14px;
+  line-height: 1;
+}
+
+@media (max-width: 560px) {
+  .price-filter {
+    width: 100%;
+  }
+
+  .price-filter input {
+    flex: 1;
+    width: auto;
+  }
+}

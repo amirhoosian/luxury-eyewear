@@ -8,14 +8,24 @@ export const metadata: Metadata = {
 };
 
 type ProductsPageProps = {
-  searchParams: Promise<{ q?: string; category?: string; brand?: string; sort?: string; page?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    category?: string;
+    brand?: string;
+    sort?: string;
+    page?: string;
+    min?: string;
+    max?: string;
+    sale?: string;
+    stock?: string;
+  }>;
 };
 
 export default function ProductsPage({ searchParams }: ProductsPageProps) {
   return (
     <main className="products-page">
       <Suspense fallback={<div className="shell catalog"><p className="form-message" role="status">در حال خواندن فروشگاه…</p></div>}>
-        <CatalogData searchParams={searchParams} />
+        <CatalogData searchParams={searchParams} basePath="/products" />
       </Suspense>
     </main>
   );

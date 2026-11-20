@@ -38,7 +38,7 @@ export default function ExplorePage({ searchParams }: ExplorePageProps) {
           </div>
         }
       >
-        <CatalogData searchParams={searchParams} />
+        <CatalogData searchParams={searchParams} basePath="/explore" />
       </Suspense>
     </main>
   );
