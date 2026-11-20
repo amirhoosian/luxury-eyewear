@@ -20,18 +20,20 @@ Persistent progress log. Resume from the latest completed phase below.
 - Commit: `8c337b30a827201a971340ed7e4b4caf20fe2cad`
 - Sale/new badges, brand + SKU meta, sale price with struck-through original, quick-add success state, out-of-stock handling.
 - Product type + Woo/Directus mappers expose `sku` and `isNew` (45-day window).
-- Verification: build passed; UI/hero/footer tests 11/11.
+- Verification: build passed; 11/11 tests.
 
 ### Phase 3 — Explore filters/sorting/search — COMPLETE
 - Commit: `d61ec790dcf38cb0fe2d2623c233f10046385d35`
-- Filters: search, category, brand, price range (min/max), sale-only, in-stock.
+- Filters: search, category, brand, price range, sale-only, in-stock.
 - Sorting: newest, price asc/desc, popularity (best-selling), featured.
-- URL query state, active filter chips, clear-all, result count, pagination; `/products` and `/explore` share one loader.
-- Files: `src/types/index.ts`, `src/services/catalog.ts`, `src/lib/woocommerce/products.ts`, `src/components/catalog/CatalogData.tsx`, `src/components/catalog/ProductCatalogView.tsx`, `src/app/products/page.tsx`, `src/app/explore/page.tsx`, `src/app/catalog-extras.css`, `src/app/layout.tsx`, `tests/explore-filters.test.ts`.
-- Verification: build passed; 14 focused tests passed (incl. new Store API query-mapping test).
+- URL query state, active chips, clear-all, result count, pagination; `/products` and `/explore` share one loader.
+- Verification: build passed; 14 focused tests passed.
 
-### Phase 4 — Product gallery + hover zoom + lightbox
-- Not started.
+### Phase 4 — Product gallery + hover zoom + lightbox — COMPLETE
+- Commit: `c5334d400cd1fe3421970946b26e4504f12a2459`
+- Prev/next controls, cursor-following 2.2× magnifier on desktop, full-screen lightbox (Esc/arrow keys, backdrop close), touch swipe, thumbnail selection, graceful empty state.
+- Files: `src/components/ProductGallery.tsx`, `src/app/product-gallery.css`, `src/app/layout.tsx`, `tests/product-gallery.test.tsx`.
+- Verification: build passed; 17 focused tests passed.
 
 ### Phase 5 — Cart / shopping flow polish
 - Not started.
@@ -41,4 +43,4 @@ Persistent progress log. Resume from the latest completed phase below.
 
 ## Next step
 
-Start Phase 4: upgrade `ProductGallery` with previous/next navigation, a full-screen lightbox, and cursor-following hover zoom on desktop (with touch-friendly behavior on mobile); then build, test and commit.
+Start Phase 5: review the existing cart and add any missing stock/variation feedback and empty-state polish; then build, test and commit.
