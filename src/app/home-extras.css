@@ -15,7 +15,7 @@
 
 .brand-strip {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -99,9 +99,29 @@
   line-height: 1.7;
 }
 
+@media (max-width: 1100px) {
+  .brand-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 850px) {
   .brand-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    margin-inline: -15px;
+    padding-inline: 15px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .brand-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .brand-pill {
+    flex: 0 0 46vw;
   }
 
   .benefits-strip {
