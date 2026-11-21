@@ -537,3 +537,45 @@ body {
     min-height: 300px;
   }
 }
+
+/* --------------------------- luxury footer layout ------------------------- */
+.footer-grid--lux {
+  grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+  gap: 40px;
+  padding-top: 60px;
+  padding-bottom: 60px;
+}
+
+.footer-brand {
+  gap: 12px;
+}
+
+.footer-tagline {
+  margin: 4px 0 0;
+  color: var(--lux-champagne);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+}
+
+.footer-signature {
+  color: var(--lux-champagne);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+@media (max-width: 850px) {
+  .footer-grid--lux {
+    grid-template-columns: 1fr 1fr;
+    gap: 34px 18px;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .footer-grid--lux {
+    grid-template-columns: 1fr;
+  }
+}
