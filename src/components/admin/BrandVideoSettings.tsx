@@ -12,7 +12,7 @@ import {
 import type { BrandVideoConfig } from "@/types/admin";
 
 const DEFAULT_VIDEO = "/videos/brand-film.mp4";
-const DEFAULT_POSTER = "/videos/brand-film-poster.jpg";
+const DEFAULT_POSTER = "/images/hero/onyx-campaign-hero.jpg";
 const MAX_VIDEO_SIZE = 64 * 1024 * 1024;
 const MAX_POSTER_SIZE = 8 * 1024 * 1024;
 const VIDEO_TYPES = ["video/mp4", "video/webm", "video/ogg"];

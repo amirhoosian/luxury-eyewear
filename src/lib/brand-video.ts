@@ -51,21 +51,50 @@ function safeUrl(value: unknown, fallback: string): string {
 export function normalizeBrandVideo(raw: unknown): BrandVideoConfig {
   if (!raw || typeof raw !== "object") return defaultBrandVideo;
   const data = raw as RawBrandVideo;
-  const videoUrl = safeUrl(data.video_url ?? data.videoUrl, defaultBrandVideo.videoUrl);
-  const posterUrl = safeUrl(data.poster_url ?? data.posterUrl, defaultBrandVideo.posterUrl);
+  const rawVideo =
+    typeof data.video_url === "string"
+      ? data.video_url.trim()
+      : typeof data.videoUrl === "string"
+        ? data.videoUrl.trim()
+        : "";
+  const rawPoster =
+    typeof data.poster_url === "string"
+      ? data.poster_url.trim()
+      : typeof data.posterUrl === "string"
+        ? data.posterUrl.trim()
+        : "";
+  const explicitDefault = data.is_default ?? data.isDefault;
+  const isDefault =
+    typeof explicitDefault === "boolean" ? explicitDefault : !rawVideo && !rawPoster;
   const updatedAt = data.updated_at ?? data.updatedAt;
-  const isDefault = data.is_default ?? data.isDefault;
+  const hasSavedConfig = typeof updatedAt === "string" && updatedAt.trim() !== "";
+
+  // The WooCommerce endpoint answers with `is_default: true`, empty URLs and a
+  // null `updated_at` until an admin saves custom media. In that state the
+  // bundled campaign image is the intended hero, not the legacy brand film.
+  if (isDefault && !rawVideo && !rawPoster && !hasSavedConfig) return defaultBrandVideo;
+
+  const enabled =
+    typeof data.enabled === "boolean" ? data.enabled : defaultBrandVideo.enabled;
+  // If an admin explicitly enables the hero but has not uploaded a custom
+  // video, keep the bundled brand film available rather than silently
+  // ignoring the toggle.
+  const videoUrl = rawVideo
+    ? safeUrl(rawVideo, "")
+    : enabled
+      ? defaultBrandVideo.videoUrl
+      : "";
+  const posterUrl = rawPoster
+    ? safeUrl(rawPoster, defaultBrandVideo.posterUrl)
+    : defaultBrandVideo.posterUrl;
   return {
-    enabled: typeof data.enabled === "boolean" ? data.enabled : defaultBrandVideo.enabled,
+    enabled,
     title: stringOrFallback(data.title, defaultBrandVideo.title),
     description: stringOrFallback(data.description, defaultBrandVideo.description),
     videoUrl,
     posterUrl,
-    updatedAt: typeof updatedAt === "string" && updatedAt.trim() ? updatedAt : null,
-    isDefault:
-      typeof isDefault === "boolean"
-        ? isDefault
-        : videoUrl === defaultBrandVideo.videoUrl && posterUrl === defaultBrandVideo.posterUrl,
+    updatedAt: hasSavedConfig ? (updatedAt as string) : null,
+    isDefault: false,
   };
 }
 

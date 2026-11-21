@@ -1,4 +1,27 @@
-# ONYX SHOP — hero campaign cutouts
+# ONYX SHOP — hero campaign art
+
+## Homepage hero photograph
+
+| File | Use | Size |
+| --- | --- | --- |
+| `onyx-campaign-hero.jpg` | Desktop / tablet landscape hero | 2560 × 1440 (16:9) |
+| `onyx-campaign-hero-mobile.jpg` | Phone / tablet portrait hero | 900 × 1463 |
+
+Both files are crops of the same approved photograph:
+
+- **Source:** “Statement Piece Glasses” by Pete Bellis (`petebellis`), mirrored
+  on Wikimedia Commons from Unsplash.
+- **Commons file:** <https://commons.wikimedia.org/wiki/File:Statement_Piece_Glasses_(Unsplash).jpg>
+- **Licence:** CC0 1.0 Public Domain Dedication (verified via the Commons
+  `extmetadata` API). Commercial use is allowed; attribution is not required.
+- **Local treatment:** cropped to 16:9 and a taller portrait, then darkened /
+  desaturated to match the ONYX black-and-champagne art direction. The
+  sunglasses themselves were not altered.
+
+The image is served locally from `public/images/hero/`; nothing is hotlinked at
+runtime. Admin-managed brand-video settings can still replace the poster/video.
+
+## Hero product cutouts
 
 These are the final premium hero cutouts used by the homepage slider. They are
 transparent WebP images (1200 × 744, approx. 1.61:1) with descriptive names.

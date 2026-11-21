@@ -1,0 +1,204 @@
+/* ==========================================================================
+   ONYX SHOP — lifestyle campaign hero
+   Mobile-first composition for the approved CC0 campaign photograph.
+   Loaded last so it can override cinematic.css / luxury.css hero rules.
+   ========================================================================== */
+
+.hero-campaign {
+  --hero-top-inset: 36px;
+  height: 100svh;
+  min-height: 640px;
+  max-height: 980px;
+  background: #080909;
+  isolation: isolate;
+}
+
+.hero-campaign-picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: #080909;
+}
+
+.hero-campaign-poster {
+  display: block;
+  width: 100%;
+  height: calc(100% - var(--hero-top-inset));
+  margin-top: var(--hero-top-inset);
+  object-fit: cover;
+  /* Keep the hairline/forehead clear when the viewport is taller than 16:9. */
+  object-position: 36% top;
+}
+
+.hero-campaign-overlay {
+  background:
+    linear-gradient(180deg, rgba(8, 9, 9, 0.62) 0%, rgba(8, 9, 9, 0.05) 24%, rgba(8, 9, 9, 0.14) 52%, rgba(8, 9, 9, 0.9) 100%),
+    linear-gradient(270deg, rgba(8, 9, 9, 0.92) 0%, rgba(8, 9, 9, 0.58) 32%, rgba(8, 9, 9, 0.12) 66%, transparent 100%);
+}
+
+.hero-campaign-content {
+  justify-content: center;
+  padding-top: 136px;
+  padding-bottom: 120px;
+}
+
+.hero-campaign-content > * {
+  max-width: 560px;
+}
+
+.hero-campaign-content .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--lux-champagne, #e4c98f);
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55);
+}
+
+.hero-campaign-content .eyebrow::before {
+  content: "";
+  width: 34px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.65;
+}
+
+.hero-campaign h1 {
+  margin: 20px 0 18px;
+  font-size: clamp(46px, 5.2vw, 86px);
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.hero-campaign-content p {
+  max-width: 470px;
+  color: rgba(242, 240, 234, 0.8);
+  font-size: 15px;
+  line-height: 2.05;
+}
+
+.hero-campaign-actions {
+  margin-top: 30px;
+}
+
+.hero-campaign-actions .button {
+  min-height: 50px;
+  padding: 0 28px;
+  gap: 10px;
+  font-size: 13.5px;
+}
+
+.hero-campaign-pagination {
+  bottom: 28px;
+  left: max(24px, calc((100% - 1280px) / 2));
+}
+
+/* The reference hero is image + copy + pagination only. */
+.hero-campaign-foot {
+  display: none;
+}
+
+/* ------------------------------ phone / tablet ---------------------------- */
+@media (max-width: 820px) {
+  .hero-campaign {
+    --hero-top-inset: clamp(28px, 5svh, 48px);
+    min-height: 600px;
+    max-height: 900px;
+  }
+
+  .hero-campaign-poster {
+    object-position: center top;
+  }
+
+  .hero-campaign-overlay {
+    background:
+      linear-gradient(180deg, rgba(8, 9, 9, 0.55) 0%, rgba(8, 9, 9, 0.04) 18%, rgba(8, 9, 9, 0.05) 34%, rgba(8, 9, 9, 0.32) 44%, rgba(8, 9, 9, 0.85) 54%, #080909 64%);
+  }
+
+  .hero-campaign-content {
+    justify-content: flex-end;
+    padding-top: 96px;
+    padding-bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+
+  .hero-campaign-content > * {
+    max-width: 100%;
+  }
+
+  .hero-campaign-content .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+  }
+
+  .hero-campaign h1 {
+    margin: 14px 0 12px;
+    font-size: clamp(32px, 9.6vw, 46px);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-campaign-content p {
+    max-width: 34ch;
+    font-size: 13.5px;
+    line-height: 1.95;
+  }
+
+  .hero-campaign-actions {
+    width: 100%;
+    margin-top: 22px;
+  }
+
+  .hero-campaign-actions .button {
+    width: 100%;
+    max-width: 300px;
+    min-height: 50px;
+    justify-content: center;
+  }
+
+  .hero-campaign-pagination {
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    left: 20px;
+  }
+}
+
+/* Tablet portrait uses the wider desktop photograph, so the copy sits just
+   below the face and does not need the phone's solid lower panel. */
+@media (min-width: 481px) and (max-width: 820px) {
+  .hero-campaign-overlay {
+    background:
+      linear-gradient(180deg, rgba(8, 9, 9, 0.55) 0%, rgba(8, 9, 9, 0.04) 18%, rgba(8, 9, 9, 0.06) 36%, rgba(8, 9, 9, 0.4) 50%, rgba(8, 9, 9, 0.86) 62%, rgba(8, 9, 9, 0.98) 78%, #080909 92%);
+  }
+}
+
+@media (max-width: 380px) {
+  .hero-campaign h1 {
+    font-size: 31px;
+  }
+
+  .hero-campaign-content p {
+    font-size: 13px;
+  }
+
+  .hero-campaign-content {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Short phones: keep the CTA and headline inside the first screen. */
+@media (max-height: 700px) and (max-width: 820px) {
+  .hero-campaign-content {
+    padding-top: 80px;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
+  .hero-campaign h1 {
+    font-size: clamp(28px, 8.6vw, 38px);
+  }
+
+  .hero-campaign-content p {
+    line-height: 1.85;
+  }
+}

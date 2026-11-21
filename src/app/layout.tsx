@@ -19,6 +19,7 @@ import "./product-gallery.css";
 import "./cart-extras.css";
 import "./visual-redesign.css";
 import "./luxury.css";
+import "./hero-lifestyle.css";
 
 const vazirmatn = Vazirmatn({
   variable: "--font-vazirmatn",

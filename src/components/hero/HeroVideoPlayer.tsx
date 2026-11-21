@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown } from "@phosphor-icons/react";
+import { heroCampaign } from "@/data/heroCampaign";
 import type { BrandVideoConfig } from "@/types/admin";
 
 export default function HeroVideoPlayer({ video }: { video: BrandVideoConfig }) {
@@ -9,6 +10,7 @@ export default function HeroVideoPlayer({ video }: { video: BrandVideoConfig }) 
   const videoRef = useRef<HTMLVideoElement>(null);
   const pausedByScroll = useRef(false);
   const [hasError, setHasError] = useState(false);
+  const [posterFailed, setPosterFailed] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -56,6 +58,10 @@ export default function HeroVideoPlayer({ video }: { video: BrandVideoConfig }) 
   }, [reducedMotion]);
 
   const showVideo = video.enabled && !hasError && Boolean(video.videoUrl);
+  const customPoster = Boolean(video.posterUrl) && video.posterUrl !== heroCampaign.desktopPoster;
+  const desktopPoster = video.posterUrl || heroCampaign.desktopPoster;
+  const mobilePoster = customPoster ? desktopPoster : heroCampaign.mobilePoster;
+  const showPicture = !showVideo && !posterFailed;
 
   return (
     <section className="hero-campaign" ref={sectionRef} aria-label={`کمپین ${video.title}`}>
@@ -65,7 +71,7 @@ export default function HeroVideoPlayer({ video }: { video: BrandVideoConfig }) 
             ref={videoRef}
             className="hero-campaign-video"
             src={video.videoUrl}
-            poster={video.posterUrl}
+            poster={desktopPoster}
             autoPlay
             muted
             loop
@@ -74,15 +80,30 @@ export default function HeroVideoPlayer({ video }: { video: BrandVideoConfig }) 
             aria-hidden="true"
             onError={() => setHasError(true)}
           />
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element -- fullscreen campaign poster
-          <img className="hero-campaign-video hero-campaign-video--poster" src={video.posterUrl} alt="" aria-hidden="true" />
-        )}
+        ) : null}
+
+        {showPicture ? (
+          <picture className="hero-campaign-picture">
+            <source media="(max-width: 480px)" srcSet={mobilePoster} />
+            {/* eslint-disable-next-line @next/next/no-img-element -- art-directed hero LCP image */}
+            <img
+              className="hero-campaign-poster"
+              src={desktopPoster}
+              alt=""
+              aria-hidden="true"
+              fetchPriority="high"
+              decoding="async"
+              onError={() => setPosterFailed(true)}
+            />
+          </picture>
+        ) : null}
       </div>
       <div className="hero-campaign-overlay" aria-hidden="true" />
 
       <div className="hero-campaign-content shell">
-        <span className="eyebrow">ONYX SHOP / کمپین ۱۴۰۴</span>
+        <span className="eyebrow" dir="ltr">
+          SEE THE DIFFERENCE
+        </span>
         <h1>{video.title}</h1>
         <p>{video.description}</p>
         <div className="hero-campaign-actions">

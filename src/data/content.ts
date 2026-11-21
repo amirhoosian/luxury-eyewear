@@ -12,11 +12,13 @@ export type BrandVideo = {
 export const brandVideos: BrandVideo[] = [
   {
     id: "studio-film-01",
-    title: "فرم، پیش از هر چیز",
-    description: "روایتی کوتاه از نگاه ONYX به فرم، نور و جزئیات.",
-    posterUrl: "/videos/brand-film-poster.jpg",
+    title: "زیبایی در جزئیات",
+    description: "کلکسیون عینک‌های آفتابی ONYX؛ فرم‌هایی برای نگاه‌های متمایز.",
+    // Image-first campaign default. The brand film remains available and can be
+    // re-enabled from the admin brand-video settings.
+    posterUrl: "/images/hero/onyx-campaign-hero.jpg",
     videoUrl: "/videos/brand-film.mp4",
-    isVisible: true,
+    isVisible: false,
     sortOrder: 1,
   },
 ];
