@@ -458,3 +458,82 @@ body {
     object-position: center 32%;
   }
 }
+
+/* --------------------------- two-card campaign ---------------------------- */
+.campaign-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: clamp(40px, 5vw, 72px);
+}
+
+.campaign-card {
+  position: relative;
+  min-height: 420px;
+  overflow: hidden;
+  border: 1px solid var(--lux-line);
+  border-radius: 24px;
+  background: var(--lux-panel);
+}
+
+.campaign-card img {
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.campaign-card:hover img {
+  transform: scale(1.04);
+}
+
+.campaign-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 9, 9, 0.08) 0%, rgba(8, 9, 9, 0.78) 100%);
+}
+
+.campaign-card-copy {
+  position: absolute;
+  right: 28px;
+  bottom: 28px;
+  left: 28px;
+  z-index: 2;
+}
+
+.campaign-card-copy h2 {
+  margin: 12px 0 0;
+  color: #ffffff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(28px, 3.4vw, 48px);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.campaign-card-copy h2 em {
+  color: var(--lux-champagne);
+  font-style: italic;
+}
+
+.campaign-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  color: var(--lux-champagne);
+  font-size: 12px;
+  transition: color 0.2s ease;
+}
+
+.campaign-card-cta:hover {
+  color: #f7e7bf;
+}
+
+@media (max-width: 850px) {
+  .campaign-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .campaign-card {
+    min-height: 300px;
+  }
+}

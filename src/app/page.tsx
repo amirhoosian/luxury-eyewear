@@ -16,10 +16,10 @@ export default function Home() {
         <Suspense fallback={<div className="collection-section shell"><p className="form-message" role="status">در حال خواندن کلکسیون…</p></div>}>
           <HomeCatalog />
         </Suspense>
-        <TryOnTeaser />
         <Suspense fallback={null}>
           <BrandStrip />
         </Suspense>
+        <TryOnTeaser />
         <EditorialBanner />
       </div>
     </CatalogOverlayProvider>
