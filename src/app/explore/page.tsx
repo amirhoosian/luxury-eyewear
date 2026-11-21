@@ -38,7 +38,17 @@ export default function ExplorePage({ searchParams }: ExplorePageProps) {
           </div>
         }
       >
-        <CatalogData searchParams={searchParams} basePath="/explore" />
+        <CatalogData
+          searchParams={searchParams}
+          basePath="/explore"
+          intro={{
+            eyebrow: "کشف کلکسیون",
+            title: "چشم‌انداز",
+            accent: "شما",
+            description: "مجموعه‌ای منتخب از فریم‌های آفتابی؛ برای هر نگاه، یک قاب. پیش از انتخاب، سبک خود را در تست مجازی ببینید.",
+            cta: { href: "/try-on", label: "شروع تست مجازی" },
+          }}
+        />
       </Suspense>
     </main>
   );

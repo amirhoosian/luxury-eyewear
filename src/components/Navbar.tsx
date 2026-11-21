@@ -1,15 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  BookOpen,
   Heart,
   List,
   MagnifyingGlass,
   Moon,
+  Phone,
   ShoppingBag,
   SquaresFour,
   Storefront,
@@ -20,6 +19,7 @@ import {
 } from "@phosphor-icons/react";
 import NotificationBell from "@/components/NotificationBell";
 import SearchOverlay from "@/components/SearchOverlay";
+import Wordmark from "@/components/Wordmark";
 import { useAppearance } from "@/context/AppearanceContext";
 import { useCart } from "@/context/CartContext";
 import { useFavorites } from "@/context/FavoritesContext";
@@ -28,8 +28,8 @@ import { useSession } from "@/context/SessionContext";
 const links = [
   { href: "/products", label: "فروشگاه", icon: <Storefront size={18} weight="regular" aria-hidden="true" /> },
   { href: "/#collection", label: "کلکسیون", icon: <SquaresFour size={18} weight="regular" aria-hidden="true" /> },
-  { href: "/#categories", label: "دسته‌بندی‌ها", icon: <Tag size={18} weight="regular" aria-hidden="true" /> },
-  { href: "/#story", label: "داستان ما", icon: <BookOpen size={18} weight="regular" aria-hidden="true" /> },
+  { href: "/#categories", label: "برندها", icon: <Tag size={18} weight="regular" aria-hidden="true" /> },
+  { href: "/#contact", label: "تماس با ما", icon: <Phone size={18} weight="regular" aria-hidden="true" /> },
 ];
 
 function ThemeToggle() {
@@ -67,12 +67,15 @@ export default function Navbar() {
   const closeMenu = () => setIsMenuOpen(false);
 
   useEffect(() => {
-    if (!isHome) return;
-    const onScroll = () => setIsScrolled(window.scrollY > 40);
+    const onScroll = () => setIsScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [isHome]);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -94,7 +97,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className={`site-header${isHome ? " site-header--overlay" : ""}${isHome && isScrolled ? " is-scrolled" : ""}`}>
+    <header className={`site-header${isHome ? " site-header--overlay" : ""}${isScrolled ? " is-scrolled" : ""}`}>
       <div className="shell nav-inner">
         <button
           className="icon-button menu-button"
@@ -111,29 +114,7 @@ export default function Navbar() {
           )}
         </button>
 
-        <Link className="wordmark" href="/" aria-label="ONYX SHOP، صفحه اصلی">
-          <Image
-            className="wordmark-logo wordmark-logo-full wordmark-logo-dark"
-            src="/onyx-logo.svg"
-            alt=""
-            aria-hidden="true"
-            width={160}
-            height={40}
-            priority
-          />
-          <Image
-            className="wordmark-logo wordmark-logo-full wordmark-logo-light"
-            src="/onyx-logo-light.svg"
-            alt=""
-            aria-hidden="true"
-            width={160}
-            height={40}
-          />
-          <span className="wordmark-compact">
-            <Image src="/onyx-mark.svg" alt="" width={32} height={32} />
-            <span>ONYX SHOP</span>
-          </span>
-        </Link>
+        <Wordmark />
 
         <nav
           id="primary-navigation"

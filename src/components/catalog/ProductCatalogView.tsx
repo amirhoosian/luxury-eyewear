@@ -4,12 +4,28 @@ import { catalogSortLabels } from "@/services/catalog";
 import { toPersianDigits } from "@/utils/format";
 import type { CatalogFacets, CatalogPage, CatalogViewFilters } from "@/types";
 
+export type CatalogIntro = {
+  eyebrow: string;
+  title: string;
+  accent: string;
+  description: string;
+  cta?: { href: string; label: string };
+};
+
 type ProductCatalogViewProps = {
   catalog: CatalogPage;
   facets: CatalogFacets;
   filters: CatalogViewFilters;
   basePath?: string;
   error?: string;
+  intro?: CatalogIntro;
+};
+
+const defaultIntro: CatalogIntro = {
+  eyebrow: "فروشگاه ONYX SHOP",
+  title: "کلکسیون",
+  accent: "کامل",
+  description: "همه فریم‌های آفتابی و نسخه‌های محدود در یک نگاه.",
 };
 
 function filterHref(
@@ -41,7 +57,9 @@ export default function ProductCatalogView({
   filters,
   basePath = "/products",
   error,
+  intro,
 }: ProductCatalogViewProps) {
+  const heading = intro ?? defaultIntro;
   const isFiltered = Boolean(
     filters.query ||
       filters.category ||
@@ -86,12 +104,19 @@ export default function ProductCatalogView({
 
   return (
     <div className="catalog shell">
-      <header className="page-heading">
-        <span className="eyebrow">فروشگاه ONYX SHOP</span>
-        <h1>
-          کلکسیون <em>کامل</em>
-        </h1>
-        <p>همه فریم‌های آفتابی و نسخه‌های محدود در یک نگاه.</p>
+      <header className={`page-heading${intro ? " catalog-editorial" : ""}`}>
+        <div className="catalog-editorial-copy">
+          <span className="eyebrow">{heading.eyebrow}</span>
+          <h1>
+            {heading.title} <em>{heading.accent}</em>
+          </h1>
+          <p>{heading.description}</p>
+        </div>
+        {heading.cta && (
+          <Link className="button button-outline" href={heading.cta.href}>
+            {heading.cta.label}
+          </Link>
+        )}
       </header>
 
       <form className="catalog-toolbar" action={basePath} method="get" role="search">

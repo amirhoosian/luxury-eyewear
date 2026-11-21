@@ -102,7 +102,7 @@ export default function BrandCatalogOverlay({
           <h2 id="catalog-title">کاتالوگ <em>برندها</em></h2>
         </div>
         <button className="catalog-close" type="button" onClick={onClose} aria-label="بستن کاتالوگ" ref={closeRef}>
-          <X size={22} weight="regular" aria-hidden="true" />
+          <X size={20} weight="bold" aria-hidden="true" />
         </button>
       </header>
 

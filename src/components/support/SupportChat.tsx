@@ -94,9 +94,9 @@ export default function SupportChat() {
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    setLoading(true);
-    setError("");
     (async () => {
+      setLoading(true);
+      setError("");
       try {
         const list = await refreshList();
         if (cancelled) return;

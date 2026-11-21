@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrandCatalogTrigger from "@/components/home/BrandCatalogTrigger";
 import { getCatalogFacets } from "@/services/catalog";
 import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 
@@ -8,7 +9,7 @@ export default async function BrandStrip() {
   if (facets.brands.length === 0) return null;
 
   return (
-    <section className="brand-strip-section shell" aria-label="برندهای منتخب">
+    <section id="categories" className="brand-strip-section shell" aria-label="برندهای منتخب">
       <div className="section-heading">
         <div>
           <span className="eyebrow">خانه‌های طراحی</span>
@@ -16,9 +17,12 @@ export default async function BrandStrip() {
             برندهای <em>منتخب</em>
           </h2>
         </div>
-        <Link className="text-link" href="/explore">
-          همه برندها <ArrowUpRight size={15} weight="regular" aria-hidden="true" />
-        </Link>
+        <div className="brand-strip-actions">
+          <BrandCatalogTrigger />
+          <Link className="text-link" href="/explore">
+            همه برندها <ArrowUpRight size={15} weight="regular" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
 
       <div className="brand-wordmarks" role="list">

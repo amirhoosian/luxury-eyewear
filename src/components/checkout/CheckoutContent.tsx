@@ -89,6 +89,11 @@ export default function CheckoutContent() {
   if (status === "guest") {
     return (
       <main className="checkout-page shell">
+        <header className="page-heading">
+          <span className="eyebrow">تسویه حساب</span>
+          <h1>تکمیل سفارش</h1>
+          <p>برای تکمیل خرید، وارد حساب کاربری شوید.</p>
+        </header>
         <div className="empty-state">
           <strong>برای تکمیل خرید وارد حساب شوید.</strong>
           <p>سفارش‌ها به حساب کاربری متصل می‌شوند؛ سبد شما پس از ورود حفظ می‌شود.</p>
@@ -120,6 +125,11 @@ export default function CheckoutContent() {
   if (cart.length === 0) {
     return (
       <main className="checkout-page shell">
+        <header className="page-heading">
+          <span className="eyebrow">تسویه حساب</span>
+          <h1>تکمیل سفارش</h1>
+          <p>آدرس و روش ارسال را انتخاب کنید.</p>
+        </header>
         <div className="empty-state">
           <strong>سبد خرید شما خالی است.</strong>
           <p>برای تسویه حساب، ابتدا فریمی به سبد اضافه کنید.</p>

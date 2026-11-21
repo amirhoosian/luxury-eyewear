@@ -21,7 +21,9 @@ html[data-theme="light"][data-accent] {
   --accent-fg: #101211;
 }
 
-html, body { max-width: 100%; overflow-x: hidden; }
+/* `clip` (not `hidden`) prevents horizontal scroll without turning <body> into
+   a scroll container, which would break the sticky site header. */
+html, body { max-width: 100%; overflow-x: clip; }
 .hero-stage, .product-grid, .category-grid, .filter-tabs, .cart-drawer, .contact-form, .auth-card { max-width: 100%; }
 
 /* ------------------------------- typography ------------------------------- */

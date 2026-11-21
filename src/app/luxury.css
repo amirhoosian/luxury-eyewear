@@ -43,23 +43,68 @@ body {
 /* --------------------------------- header --------------------------------- */
 .site-header {
   border-bottom-color: transparent;
-  background: linear-gradient(180deg, rgba(8, 9, 9, 0.82) 0%, rgba(8, 9, 9, 0.28) 100%);
+  background: linear-gradient(180deg, rgba(8, 9, 9, 0.86) 0%, rgba(8, 9, 9, 0.34) 100%);
+  /* No backdrop-filter on the header itself: a filtered ancestor becomes the
+     containing block for the fixed mobile menu/backdrop and breaks coverage. */
+  backdrop-filter: none;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease;
 }
 
+/* Solid state used on every page once the visitor scrolls. */
+.site-header.is-scrolled {
+  border-bottom-color: var(--lux-line);
+  background: rgba(11, 12, 12, 0.94);
+  backdrop-filter: none;
+}
+
+/* Home: transparent over the campaign hero, then a deeper cinematic scrim. */
 .site-header--overlay {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.site-header--overlay.is-scrolled {
+  border-bottom-color: rgba(214, 183, 123, 0.18);
+  background: rgba(8, 9, 9, 0.8);
+  backdrop-filter: none;
+}
+
+/* The desktop nav is a transparent row of links, never a solid box. */
+.main-nav {
   background: transparent;
 }
 
 .main-nav a {
-  color: rgba(242, 240, 234, 0.82);
-  font-size: 13px;
+  color: rgba(242, 240, 234, 0.88);
+  font-size: 13.5px;
   letter-spacing: 0.01em;
-  transition: color 0.2s ease;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55);
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+/* Keep icons and the gold wordmark legible over bright parts of the hero
+   without reintroducing a visible box behind the navigation. */
+.nav-actions .icon-button,
+.nav-actions .cart-trigger {
+  filter: drop-shadow(0 1px 8px rgba(0, 0, 0, 0.55));
+}
+
+.wordmark {
+  filter: drop-shadow(0 1px 10px rgba(0, 0, 0, 0.45));
 }
 
 .main-nav a:hover,
 .main-nav a:focus-visible {
   color: var(--lux-champagne);
+}
+
+/* Keep the announcement bar flush with the real header height. */
+.onyx-announcement-bar--overlay {
+  top: 81px;
 }
 
 .wordmark {
@@ -139,6 +184,42 @@ body {
 
 .card-image {
   background: #0c0d0d;
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+
+.card-image img {
+  filter: grayscale(55%);
+}
+
+.product-card:hover .card-image img,
+.product-card:focus-within .card-image img {
+  filter: grayscale(0%);
+}
+
+@media (max-width: 850px) {
+  .card-image {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* Anchor targets must clear the fixed/sticky header. */
+#collection,
+#categories,
+#try-on,
+#contact,
+#story {
+  scroll-margin-top: 100px;
+}
+
+@media (max-width: 850px) {
+  #collection,
+  #categories,
+  #try-on,
+  #contact,
+  #story {
+    scroll-margin-top: 80px;
+  }
 }
 
 .card-brand {
@@ -578,4 +659,271 @@ body {
   .footer-grid--lux {
     grid-template-columns: 1fr;
   }
+}
+
+/* --------------------------- mobile navigation ---------------------------- */
+@media (max-width: 850px) {
+  .main-nav {
+    position: fixed;
+    top: 64px;
+    right: 0;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    padding: 10px 22px 22px;
+    border-top: 1px solid rgba(214, 183, 123, 0.16);
+    border-bottom: 1px solid rgba(214, 183, 123, 0.16);
+    background: rgba(15, 17, 16, 0.98);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(22px) saturate(120%);
+  }
+
+  .main-nav a,
+  .main-nav-mobile-link,
+  .main-nav-mobile-button {
+    padding: 15px 4px;
+    color: var(--lux-text);
+  }
+
+  .main-nav a:hover,
+  .main-nav a:focus-visible {
+    background: rgba(214, 183, 123, 0.06);
+    color: var(--lux-champagne);
+  }
+
+  .nav-backdrop {
+    background: rgba(4, 5, 5, 0.66);
+    backdrop-filter: blur(3px);
+  }
+
+  .onyx-announcement-bar--overlay {
+    top: 65px;
+  }
+}
+
+/* ------------------------------ auth (split) ------------------------------ */
+.auth-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  width: min(1060px, 100%);
+  overflow: hidden;
+  border: 1px solid var(--lux-line);
+  border-radius: 26px;
+  background: var(--lux-panel);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.38);
+}
+
+.auth-editorial {
+  position: relative;
+  min-height: 600px;
+  isolation: isolate;
+}
+
+.auth-editorial img {
+  object-fit: cover;
+  object-position: 38% top;
+}
+
+.auth-editorial-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(8, 9, 9, 0.12) 0%, rgba(8, 9, 9, 0.32) 52%, rgba(8, 9, 9, 0.94) 100%),
+    linear-gradient(270deg, rgba(8, 9, 9, 0.55) 0%, transparent 62%);
+}
+
+.auth-editorial-copy {
+  position: absolute;
+  right: clamp(24px, 3vw, 44px);
+  bottom: clamp(24px, 3.4vw, 48px);
+  left: clamp(24px, 3vw, 44px);
+  z-index: 1;
+}
+
+.auth-editorial-title {
+  margin: 12px 0 10px;
+  color: #ffffff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(30px, 3.2vw, 46px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.auth-editorial-title em {
+  color: var(--lux-champagne);
+  font-style: italic;
+}
+
+.auth-editorial-note {
+  color: rgba(242, 240, 234, 0.72);
+  font-size: 12.5px;
+  line-height: 2;
+}
+
+.auth-editorial-index {
+  position: absolute;
+  top: clamp(20px, 2.5vw, 32px);
+  left: clamp(20px, 2.5vw, 32px);
+  z-index: 1;
+  color: rgba(242, 240, 234, 0.65);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+}
+
+.auth-card {
+  width: 100%;
+  padding: clamp(32px, 4vw, 56px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.auth-heading h1 {
+  font-family: inherit;
+}
+
+@media (max-width: 900px) {
+  .auth-shell {
+    grid-template-columns: 1fr;
+    width: min(520px, 100%);
+  }
+
+  .auth-editorial {
+    display: none;
+  }
+
+  .auth-card {
+    padding: 34px 22px 28px;
+  }
+}
+
+/* ---------------------------- catalog editorial --------------------------- */
+.catalog-editorial {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 34px;
+  padding: clamp(18px, 2.4vw, 30px) 0 clamp(22px, 3vw, 36px);
+  border-bottom: 1px solid var(--lux-line);
+}
+
+.catalog-editorial-copy {
+  max-width: 640px;
+}
+
+.catalog-editorial h1 {
+  margin: 12px 0 10px;
+}
+
+.catalog-editorial p {
+  max-width: 540px;
+}
+
+.catalog-editorial .button {
+  flex: 0 0 auto;
+  margin-bottom: 4px;
+}
+
+.catalog-toolbar {
+  gap: 12px 14px;
+  flex-wrap: wrap;
+}
+
+.price-filter {
+  gap: 8px;
+}
+
+.price-filter input {
+  width: 112px;
+}
+
+@media (max-width: 700px) {
+  .catalog-editorial {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .catalog-editorial .button {
+    width: 100%;
+    max-width: 260px;
+    justify-content: center;
+  }
+}
+
+/* ------------------------- brand catalog trigger -------------------------- */
+.brand-strip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand-catalog-trigger {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 15px;
+  border: 1px solid var(--lux-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lux-champagne);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.brand-catalog-trigger:hover,
+.brand-catalog-trigger:focus-visible {
+  border-color: var(--lux-gold);
+  background: rgba(214, 183, 123, 0.08);
+  color: var(--lux-champagne);
+}
+
+@media (max-width: 560px) {
+  .brand-strip-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* --------------------------- auth split polish ---------------------------- */
+.auth-shell {
+  border-color: rgba(214, 183, 123, 0.28);
+}
+
+@media (min-width: 901px) {
+  .auth-card {
+    border-inline-start: 1px solid var(--lux-line);
+  }
+}
+
+.card-sku {
+  color: #9aa09b;
+}
+
+/* ------------------------ brand catalog close button ---------------------- */
+.catalog-close {
+  width: 46px;
+  height: 46px;
+  flex-basis: 46px;
+  border-color: var(--lux-line-strong);
+  background: rgba(12, 13, 13, 0.6);
+  color: var(--lux-champagne);
+}
+
+.catalog-close:hover,
+.catalog-close:focus-visible {
+  border-color: var(--lux-gold);
+  background: var(--lux-gold);
+  color: #14100a;
 }

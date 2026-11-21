@@ -1,4 +1,4 @@
-import ProductCatalogView from "@/components/catalog/ProductCatalogView";
+import ProductCatalogView, { type CatalogIntro } from "@/components/catalog/ProductCatalogView";
 import { getCatalogFacets, listProducts } from "@/services/catalog";
 import type { CatalogViewFilters, ProductSortKey } from "@/types";
 
@@ -18,10 +18,12 @@ type CatalogDataProps = {
   }>;
   /** Base path for filter/pagination links (`/products` or `/explore`). */
   basePath?: string;
+  /** Optional editorial page intro (used by /explore to differentiate it). */
+  intro?: CatalogIntro;
 };
 
 /** Server-side catalog loader: search, filters, sorting and pagination. */
-export default async function CatalogData({ searchParams, basePath = "/products" }: CatalogDataProps) {
+export default async function CatalogData({ searchParams, basePath = "/products", intro }: CatalogDataProps) {
   const params = await searchParams;
   const sort = validSorts.includes(params.sort as ProductSortKey)
     ? (params.sort as ProductSortKey)
@@ -64,6 +66,7 @@ export default async function CatalogData({ searchParams, basePath = "/products"
       facets={facets instanceof Error ? { categories: [], brands: [] } : facets}
       filters={filters}
       basePath={basePath}
+      intro={intro}
       error={catalogError}
     />
   );
