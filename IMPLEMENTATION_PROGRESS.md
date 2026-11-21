@@ -151,3 +151,12 @@ This is a multi-session redesign. Do not treat the current state as complete.
 - Files: `src/app/page.tsx`, `src/components/home/EditorialBanner.tsx`, `src/app/luxury.css`.
 - Verification: `npm run build` passed; 17 focused tests passed; homepage captured at 1440/768/390 and vision-confirmed (hero, 4 cards, try-on, brands, editorial banner, footer).
 - Remaining limitations: hero still uses the admin-managed video/poster (not a lifestyle model photo); product imagery is the existing WooCommerce catalog; brand strip uses text wordmarks; footer keeps the existing structure; checkout shows the empty-cart state when the cart is empty (expected).
+
+### Milestone D — Two-card editorial campaign + reference section order — COMPLETE
+- Commit: `44433bb` (`feat(home): two-card editorial campaign + reference section order`)
+- Replaced the single campaign banner with two side-by-side editorial cards (stacking on mobile).
+- Reordered the homepage to Hero → Newest products → Featured brands → Virtual try-on → Campaign → Footer.
+- Pinned `turbopack.root` to the repo so builds resolve `node_modules` correctly.
+- Files: `src/components/home/EditorialBanner.tsx`, `src/app/luxury.css`, `src/app/page.tsx`, `next.config.ts`.
+- Verification: `npm run build` passed; 11 focused tests passed; homepage captured at 1440/768/390 with 4 product cards, 2 campaign cards, 5 brand wordmarks, and no horizontal overflow (vision-confirmed).
+- Remaining limitations: hero still uses the admin-managed video/poster (not a lifestyle model photo); product imagery is the existing WooCommerce catalog; brand strip uses text wordmarks; footer keeps the existing structure; checkout shows the empty-cart state when empty.
