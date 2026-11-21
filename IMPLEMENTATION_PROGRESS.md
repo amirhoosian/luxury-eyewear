@@ -160,3 +160,26 @@ This is a multi-session redesign. Do not treat the current state as complete.
 - Files: `src/components/home/EditorialBanner.tsx`, `src/app/luxury.css`, `src/app/page.tsx`, `next.config.ts`.
 - Verification: `npm run build` passed; 11 focused tests passed; homepage captured at 1440/768/390 with 4 product cards, 2 campaign cards, 5 brand wordmarks, and no horizontal overflow (vision-confirmed).
 - Remaining limitations: hero still uses the admin-managed video/poster (not a lifestyle model photo); product imagery is the existing WooCommerce catalog; brand strip uses text wordmarks; footer keeps the existing structure; checkout shows the empty-cart state when empty.
+
+### Milestone E — Mobile-first lifestyle campaign hero — COMPLETE
+- Commit: `d1576a82784105731a0e20694dc769e64b60e902` (`feat(hero): mobile-first lifestyle campaign hero`)
+- Replaced the default product-film hero with an image-first campaign hero using the approved `cand-7.jpg` photograph.
+- Assets (served locally, not hotlinked):
+  - `public/images/hero/onyx-campaign-hero.jpg` — 2560×1440 desktop 16:9 crop.
+  - `public/images/hero/onyx-campaign-hero-mobile.jpg` — 900×1463 portrait crop for phones.
+- Source/licence: “Statement Piece Glasses” by Pete Bellis (`petebellis`), mirrored on Wikimedia Commons from Unsplash; **CC0 1.0 Public Domain Dedication**, verified through the Commons `extmetadata` API. Commercial use allowed; attribution not required. The sunglasses were not altered; the crops were darkened/desaturated for the ONYX palette.
+- Mobile-first composition:
+  - Deliberate portrait crop (`<source media="(max-width: 480px)">`) with `object-position: center top` and a top inset so the face/head clear the overlay navbar.
+  - Copy bottom-anchored; a multi-stop gradient fades the lower face to black before the headline so the text never sits on a visible face or sunglasses.
+  - 50px-high gold CTA (full-width up to 300px on phones), safe-area-aware pagination, no horizontal overflow.
+- Desktop/tablet: full-bleed 16:9 crop, subject left, RTL copy right/centre, champagne CTA, `01 / 03` pagination retained.
+- Admin compatibility:
+  - The bundled default is now image-first (`isVisible: false`), while the brand film remains available.
+  - Custom admin video/poster settings still override the default; enabling the hero without a custom video falls back to the bundled film.
+  - `BrandVideoSettings` default poster updated to the new campaign image; reset still restores the bundled default.
+  - Video error falls back to the campaign image; image error falls back to the dark hero background.
+- Files: `src/components/hero/HeroVideoPlayer.tsx`, `src/data/heroCampaign.ts`, `src/data/content.ts`, `src/lib/brand-video.ts`, `src/components/admin/BrandVideoSettings.tsx`, `src/app/hero-lifestyle.css`, `src/app/layout.tsx`, `public/images/hero/*`, `public/images/hero/README.md`.
+- Verification: `npm run build` passed; `npx vitest run tests/hero.test.tsx` passed (3/3); screenshots captured at 320×720, 360×800, 390×844, 430×932, 768×1024, 1024×768, 1440×900, 1920×1080; no horizontal overflow; vision QA signed off (`SHIP`).
+- Screenshot location: `/tmp/opencode/shots/hero/` (local QA artifacts, not committed).
+- Known limitation: the approved source photograph is a tight close-up whose top-of-head is already at the frame edge; the hero keeps the intentional close-up framing rather than substituting a different image. No other hero defects remain.
+- No deployment; production remains untouched.
