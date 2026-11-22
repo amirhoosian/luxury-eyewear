@@ -223,7 +223,10 @@ export function mapAdminProduct(row: WooProduct, variations: WooVariation[] = []
     category_id: primaryCategory ? { id: primaryCategory.id, slug: primaryCategory.slug, name_fa: primaryCategory.name } : null,
     images: (row.images ?? []).map((image, index) => ({
       id: image.id,
-      image: image.src,
+      // `image` is the backend reference used for updates (Woo media id).
+      // `src` is the browser-facing preview URL.
+      image: image.id ? String(image.id) : image.src ?? "",
+      src: image.src,
       sort: index + 1,
       alt_text_fa: image.alt ?? null,
       alt_text_en: null,

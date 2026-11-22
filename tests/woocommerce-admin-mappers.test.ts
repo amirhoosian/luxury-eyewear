@@ -47,7 +47,8 @@ describe("woocommerce admin product mapping", () => {
     expect(mapped.total_sales).toBe(34);
     expect(mapped.category_id).toEqual({ id: 1, slug: "aviator", name_fa: "Aviator" });
     expect(mapped.brand_id).toEqual({ id: 2, slug: "ray-ban", name_fa: "Ray-Ban" });
-    expect(mapped.images[0].image).toBe("https://shop.example/a.jpg");
+    expect(mapped.images[0].image).toBe("11");
+    expect(mapped.images[0].src).toBe("https://shop.example/a.jpg");
     expect(mapped.frame_material).toBe("فلز");
     expect(mapped.uv_protection).toBe("UV400");
   });

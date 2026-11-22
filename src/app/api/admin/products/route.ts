@@ -7,7 +7,7 @@ import {
   type AdminActor,
   type WooProductInput,
 } from "@/lib/woocommerce/admin/service";
-import { listAdminProducts as listDirectusProducts, sanitizeProductPayload } from "@/lib/admin/queries";
+import { listAdminProducts as listDirectusProducts, replaceProductImages, sanitizeProductPayload } from "@/lib/admin/queries";
 import { directusRequest } from "@/lib/directus/server";
 
 function actor(ctx: { role: string; userId: string; email: string }): AdminActor {
@@ -68,9 +68,25 @@ export async function POST(request: Request) {
         featured: Boolean(body.is_featured),
         attributes: buildSunglassesAttributes(body),
       };
+      // A new product's gallery is the set of images submitted at creation.
+      if (Array.isArray(body.images)) {
+        const images = body.images
+          .map((value) => {
+            const record = (value ?? {}) as { image?: unknown; alt_text_fa?: unknown };
+            const id = Number(record.image);
+            if (!Number.isInteger(id) || id <= 0) return null;
+            const alt = typeof record.alt_text_fa === "string" ? record.alt_text_fa : undefined;
+            return alt === undefined ? { id } : { id, alt };
+          })
+          .filter((image): image is { id: number; alt?: string } => image !== null);
+        if (images.length > 0) input.images = images;
+      }
       return NextResponse.json(await createAdminProduct(actor(guard.ctx), input));
     }
 
+    const images = Array.isArray(body.images)
+      ? (body.images as { image: string; alt_text_fa?: string | null; alt_text_en?: string | null }[])
+      : undefined;
     const payload = sanitizeProductPayload(guard.ctx.role, body);
     if (typeof payload.slug !== "string" || !String(payload.slug).trim()) payload.slug = slugify(String(body.name_fa));
     const response = await directusRequest<{ data: { id: number } }>("/items/products", {
@@ -78,6 +94,9 @@ export async function POST(request: Request) {
       method: "POST",
       body: payload,
     });
+    if (images && images.length > 0) {
+      await replaceProductImages(guard.ctx.token, response.data.id, images, []);
+    }
     return NextResponse.json({ id: response.data.id });
   } catch (error) {
     return backendErrorResponse(error);

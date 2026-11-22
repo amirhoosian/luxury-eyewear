@@ -78,9 +78,22 @@ export default function ProductForm({ product }: { product: AdminProduct | null 
   const isEdit = product !== null;
   const [state, setState] = useState<FormState>(() => toFormState(product));
   const [images, setImages] = useState<GalleryImage[]>(
-    (product?.images ?? []).map((image) => ({ image: image.image ?? "", alt_text_fa: image.alt_text_fa, alt_text_en: image.alt_text_en }))
+    (product?.images ?? [])
+      .map((image) => ({
+        image: image.image ?? "",
+        src: image.src ?? null,
+        alt_text_fa: image.alt_text_fa,
+        alt_text_en: image.alt_text_en,
+      }))
       .filter((image) => image.image),
   );
+  /** Image ids the admin explicitly removed; only these may be deleted on save. */
+  const [removedImageIds, setRemovedImageIds] = useState<string[]>([]);
+
+  const handleRemove = (removed: GalleryImage) => {
+    if (!removed.image) return;
+    setRemovedImageIds((prev) => (prev.includes(removed.image) ? prev : [...prev, removed.image]));
+  };
   const [taxonomies, setTaxonomies] = useState<{ categories: AdminTaxonomy[]; brands: AdminTaxonomy[] } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState<"draft" | "publish" | null>(null);
@@ -158,12 +171,14 @@ export default function ProductForm({ product }: { product: AdminProduct | null 
       target_audience: state.target_audience.trim() || null,
       uv_protection: state.uv_protection.trim() || null,
       main_image: images[0]?.image ?? null,
-      images: images.map((image) => ({ image: image.image, alt_text_fa: image.alt_text_fa, alt_text_en: image.alt_text_en })),
+      images: images.filter((img) => img.image).map((image) => ({ image: image.image, alt_text_fa: image.alt_text_fa, alt_text_en: image.alt_text_en })),
+      removedImageIds,
     };
     try {
       if (isEdit && product) {
         await updateProduct(product.id, payload);
         toast.push("success", target === "publish" ? "محصول منتشر شد." : "تغییرات ذخیره شد.");
+        setRemovedImageIds([]);
         setState((current) => ({ ...current, status: target === "publish" ? "published" : current.status }));
       } else {
         const created = await createProduct({ ...payload, status: target === "publish" ? "published" : "draft" });
@@ -366,7 +381,7 @@ export default function ProductForm({ product }: { product: AdminProduct | null 
 
       <section className="admin-form">
         <h3>تصاویر محصول</h3>
-        <ProductImages images={images} onChange={setImages} canUpload={session.role === "owner"} />
+        <ProductImages images={images} onChange={setImages} canUpload={session.role === "owner"} onRemove={handleRemove} />
       </section>
 
       {isEdit && product && (

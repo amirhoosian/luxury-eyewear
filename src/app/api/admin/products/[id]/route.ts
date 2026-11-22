@@ -4,8 +4,10 @@ import { isWooCommerce } from "@/lib/woocommerce/env";
 import {
   archiveAdminProduct,
   getAdminProduct,
+  resolveAdminProductImages,
   updateAdminProduct,
   type AdminActor,
+  type WooProductImageInput,
   type WooProductInput,
 } from "@/lib/woocommerce/admin/service";
 import { getAdminProduct as getDirectusProduct, replaceProductImages, sanitizeProductPayload } from "@/lib/admin/queries";
@@ -82,16 +84,45 @@ export async function PATCH(request: Request, context: RouteContext) {
       }
       const attrs = buildSunglassesAttributes(body);
       if (attrs) input.attributes = attrs;
+
+      // Images are optional. A missing/malformed payload leaves the gallery
+      // untouched; an empty array alone authorizes no deletion. Only explicit
+      // removedImageIds (validated against the product) can remove images.
+      if (Array.isArray(body.images)) {
+        const removedImageIds = Array.isArray(body.removedImageIds)
+          ? body.removedImageIds.filter((value): value is string => typeof value === "string")
+          : [];
+        const imageUpdate = await resolveAdminProductImages(id, body.images as WooProductImageInput[], removedImageIds);
+        if (imageUpdate) input.images = imageUpdate;
+      }
+      if (Object.keys(input).length === 0) {
+        return NextResponse.json(await getAdminProduct(actor(guard.ctx), id));
+      }
       return NextResponse.json(await updateAdminProduct(actor(guard.ctx), id, input));
     }
 
-    const { images, ...fields } = body as Record<string, unknown> & { images?: { image: string; alt_text_fa?: string | null; alt_text_en?: string | null }[] };
+    const {
+      images,
+      removedImageIds: rawRemovedImageIds,
+      ...fields
+    } = body as Record<string, unknown> & {
+      images?: { image: string; alt_text_fa?: string | null; alt_text_en?: string | null }[];
+      removedImageIds?: unknown;
+    };
+    const imagePayload = Array.isArray(images) ? images : undefined;
+    const removedImageIds = Array.isArray(rawRemovedImageIds)
+      ? rawRemovedImageIds.filter((value): value is string => typeof value === "string")
+      : [];
+    // An empty gallery with no explicit removals means "leave images alone".
+    if (imagePayload && imagePayload.length === 0 && removedImageIds.length === 0) {
+      delete fields.main_image;
+    }
     const payload = sanitizeProductPayload(guard.ctx.role, fields);
     if (Object.keys(payload).length > 0) {
       await directusRequest(`/items/products/${encodeURIComponent(id)}`, { token: guard.ctx.token, method: "PATCH", body: payload });
     }
-    if (Array.isArray(images)) {
-      await replaceProductImages(guard.ctx.token, Number(id), images);
+    if (imagePayload) {
+      await replaceProductImages(guard.ctx.token, Number(id), imagePayload, removedImageIds);
     }
     return NextResponse.json(await getDirectusProduct(guard.ctx.token, id));
   } catch (error) {

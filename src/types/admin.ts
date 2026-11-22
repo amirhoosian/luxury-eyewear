@@ -24,6 +24,8 @@ export type AdminTaxonomy = {
 export type AdminProductImage = {
   id: number;
   image: string | null;
+  /** Browser-facing preview URL (WooCommerce media source; Directus omits it). */
+  src?: string | null;
   sort: number | null;
   alt_text_fa: string | null;
   alt_text_en: string | null;
