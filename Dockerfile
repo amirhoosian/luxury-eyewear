@@ -19,7 +19,15 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_OPTIONS=--dns-result-order=ipv4first
 COPY package.json package-lock.json ./
 # Use npm ci for reproducible installs from the committed lockfile.
-RUN npm ci
+# Conservative fetch settings avoid connection resets on unstable egress while
+# keeping lockfile integrity verification fully enabled.
+RUN npm ci \
+    --no-audit \
+    --no-fund \
+    --maxsockets=3 \
+    --fetch-retries=5 \
+    --fetch-retry-mintimeout=20000 \
+    --fetch-retry-maxtimeout=120000
 
 # ---- builder: compile the Next.js app -------------------------------------
 FROM node:24-bookworm-slim AS builder

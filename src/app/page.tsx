@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import EditorialBanner from "@/components/home/EditorialBanner";
 import HomeCatalog from "@/components/home/HomeCatalog";
 import BrandStrip from "@/components/home/BrandStrip";
+
 import CatalogOverlayProvider from "@/components/home/CatalogOverlayProvider";
 import HeroVideo from "@/components/hero/HeroVideo";
 import TryOnTeaser from "@/components/TryOnTeaser";
