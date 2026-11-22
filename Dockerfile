@@ -14,6 +14,9 @@
 FROM node:24-bookworm-slim AS deps
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
+# Some networks resolve registry.npmjs.org to IPv6 first; containers then time
+# out while npm downloads. Prefer IPv4 for reproducible builds in those networks.
+ENV NODE_OPTIONS=--dns-result-order=ipv4first
 COPY package.json package-lock.json ./
 # Use npm ci for reproducible installs from the committed lockfile.
 RUN npm ci
@@ -22,6 +25,8 @@ RUN npm ci
 FROM node:24-bookworm-slim AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
+# Keep IPv4-first for any build-time fetch (fonts, telemetry, etc.).
+ENV NODE_OPTIONS=--dns-result-order=ipv4first
 # Build-time env is intentionally minimal. Runtime config (WORDPRESS_URL,
 # BACKEND, etc.) is injected by Docker Compose at run time, never baked in.
 ARG NEXT_PUBLIC_SITE_URL=http://localhost:3000
