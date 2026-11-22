@@ -2,6 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
+vi.mock("@/lib/woocommerce/shipping-meta", () => ({
+  getShippingMeta: vi.fn(),
+  saveShippingMeta: vi.fn(),
+}));
+
 vi.mock("@/lib/woocommerce/client", () => {
   class WcApiError extends Error {
     readonly status: number;
@@ -17,6 +22,7 @@ vi.mock("@/lib/woocommerce/client", () => {
 });
 
 import { wcRequest } from "@/lib/woocommerce/client";
+import { getShippingMeta, saveShippingMeta } from "@/lib/woocommerce/shipping-meta";
 import {
   createShippingMethod,
   deleteShippingMethod,
@@ -30,6 +36,7 @@ type WooMethod = {
   method_id: string;
   method_title: string;
   enabled?: boolean;
+  order?: number;
   settings?: Record<string, { value?: string }>;
 };
 
@@ -63,6 +70,8 @@ beforeEach(() => {
   nextId = 100;
   calls = [];
   mockWc.mockReset();
+  vi.mocked(getShippingMeta).mockReset().mockResolvedValue({});
+  vi.mocked(saveShippingMeta).mockReset().mockResolvedValue(undefined);
   mockWc.mockImplementation((async (path: string, options: { method?: string; body?: unknown } = {}) => {
     const method = options.method ?? "GET";
     calls.push({ path, method, body: options.body });
@@ -94,6 +103,7 @@ beforeEach(() => {
           method_id: String(body.method_id ?? "flat_rate"),
           method_title: String(body.method_title ?? ""),
           enabled: true,
+          order: typeof body.order === 'number' ? body.order : 0,
           settings: (body.settings ?? {}) as Record<string, { value?: string }>,
         };
         methods[zoneId] = [...(methods[zoneId] ?? []), created];
@@ -103,6 +113,7 @@ beforeEach(() => {
         const current = (methods[zoneId] ?? []).find((entry) => entry.id === methodId);
         if (!current) throw Object.assign(new Error("not found"), { status: 404 });
         if (typeof body.enabled === "boolean") current.enabled = body.enabled;
+        if (typeof body.order === 'number') current.order = body.order;
         if (body.settings) current.settings = body.settings as Record<string, { value?: string }>;
         return current;
       }
@@ -146,8 +157,8 @@ describe("WooCommerce shipping service", () => {
     expect(post).toBeTruthy();
     const body = post?.body as { method_title: string; settings: Record<string, { value: string }> };
     expect(body.method_title).toBe("پیک");
-    expect(body.settings.cost.value).toBe("100000");
-    expect(body.settings.onyx_sort.value).toBe("1");
+    expect(body.settings.cost).toBe("100000");
+    expect(body.order).toBe(1);
     expect(methods[0]).toHaveLength(2);
   });
 
@@ -156,8 +167,7 @@ describe("WooCommerce shipping service", () => {
     const put = calls.find((call) => call.method === "PUT");
     const body = put?.body as { enabled: boolean; settings: Record<string, { value: string }> };
     expect(body.enabled).toBe(false);
-    expect(body.settings.onyx_active.value).toBe("0");
-    expect(body.settings.title.value).toBe("پست");
+    expect(body.settings.title).toBe("پست");
   });
 
   it("refuses to delete a default method", async () => {
@@ -188,8 +198,29 @@ describe("WooCommerce shipping service", () => {
       enabled: true,
       settings: { title: { value: "پیک" }, cost: { value: "100000" }, onyx_active: { value: "1" } },
     });
-    await expect(deleteShippingMethod(0, 10)).resolves.toEqual({ deleted: true });
+    await expect(deleteShippingMethod(0, 10)).resolves.toMatchObject({ deleted: true });
     expect(methods[0].some((entry) => entry.id === 10)).toBe(false);
+  });
+
+  it("maps extended ONYX metadata from the mu-plugin option", async () => {
+    vi.mocked(getShippingMeta).mockResolvedValue({
+      '10': {
+        description: 'تحویل با پست پیشتاز',
+        estimated_days: '۲ تا ۳ روز',
+        free_shipping_threshold: '500000',
+        regions: ['تهران', 'کرج'],
+        is_default: true,
+      },
+    });
+    const zonesResult = await listShippingZones();
+    const method = zonesResult[0].methods.find((entry) => entry.id === 10);
+    expect(method).toMatchObject({
+      description: 'تحویل با پست پیشتاز',
+      estimated_days: '۲ تا ۳ روز',
+      free_shipping_threshold: '500000',
+      regions: ['تهران', 'کرج'],
+      is_default: true,
+    });
   });
 
   it("seeds postal and courier methods once, then skips", async () => {

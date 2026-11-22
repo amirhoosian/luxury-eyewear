@@ -3,12 +3,14 @@ import "server-only";
 import { wcRequest, WcApiError } from "@/lib/woocommerce/client";
 import { DEFAULT_SHIPPING_METHODS, DEFAULT_ZONE_NAME } from "@/lib/shipping/defaults";
 import {
+  parseRegions,
   parseShippingSettings,
   serializeShippingSettings,
   type RawWooSettings,
 } from "@/lib/shipping/settings";
 import type { ShippingMethod, ShippingMethodInput, ShippingZone } from "@/lib/shipping/types";
 import { validateShippingMethodInput } from "@/lib/shipping/validation";
+import { getShippingMeta, saveShippingMeta, type ShippingMetaMap } from "./shipping-meta";
 
 export class ShippingConfigError extends Error {
   readonly status: number;
@@ -29,6 +31,7 @@ type WooMethod = {
   method_description?: string;
   settings?: RawWooSettings;
   enabled?: boolean;
+  order?: number;
 };
 type WooLocation = { code: string; type: string };
 
@@ -36,27 +39,29 @@ function methodRateId(method: WooMethod): string {
   return `${method.method_id}:${method.id}`;
 }
 
-function mapMethod(method: WooMethod, zone: WooZone): ShippingMethod {
+function mapMethod(method: WooMethod, zone: WooZone, meta: ShippingMetaMap): ShippingMethod {
   const settings = parseShippingSettings(method.settings, {
     method_id: method.method_id,
     method_title: method.method_title,
   });
+  const entry = meta[String(method.id)];
   const enabled = method.enabled !== false;
+  const sort = typeof method.order === "number" ? method.order : settings.sort_order;
   return {
     id: method.id,
     zone_id: zone.id,
     zone_name: zone.id === 0 ? "سایر مناطق" : zone.name,
     method_id: method.method_id,
-    name_fa: settings.title,
-    name_en: settings.title,
-    description: settings.description || method.method_description || null,
+    name_fa: settings.title || method.method_title,
+    name_en: settings.title || method.method_title,
+    description: entry?.description || method.method_description || null,
     cost: settings.cost,
-    estimated_days: settings.estimated_days,
-    free_shipping_threshold: settings.free_shipping_threshold,
-    active: settings.active && enabled,
-    is_default: settings.is_default,
-    sort_order: settings.sort_order,
-    regions: settings.regions,
+    estimated_days: entry?.estimated_days ?? settings.estimated_days,
+    free_shipping_threshold: entry?.free_shipping_threshold ?? settings.free_shipping_threshold,
+    active: enabled,
+    is_default: entry?.is_default ?? false,
+    sort_order: sort,
+    regions: entry?.regions ?? [],
     rate_id: methodRateId(method),
     available: true,
   };
@@ -100,7 +105,11 @@ async function getZoneMethod(zoneId: number, methodId: number): Promise<WooMetho
 
 /** List every configured zone (including the fallback zone 0) with methods. */
 export async function listShippingZones(): Promise<ShippingZone[]> {
-  const [zones, fallbackMethods] = await Promise.all([getZones(), getZoneMethods(0)]);
+  const [zones, fallbackMethods, meta] = await Promise.all([
+    getZones(),
+    getZoneMethods(0),
+    getShippingMeta(),
+  ]);
   const result: ShippingZone[] = [];
 
   const fallback: WooZone = { id: 0, name: "سایر مناطق", order: 0 };
@@ -109,12 +118,10 @@ export async function listShippingZones(): Promise<ShippingZone[]> {
     name: "سایر مناطق (پیش‌فرض)",
     order: 0,
     locations: [],
-    methods: fallbackMethods.map((method) => mapMethod(method, fallback)),
+    methods: fallbackMethods.map((method) => mapMethod(method, fallback, meta)),
   });
 
   for (const zone of zones) {
-    // WooCommerce does not normally list zone 0, but guard against a backend
-    // that does so the fallback zone is not duplicated.
     if (zone.id === 0) continue;
     const [methods, locations] = await Promise.all([getZoneMethods(zone.id), getZoneLocations(zone.id)]);
     result.push({
@@ -122,7 +129,7 @@ export async function listShippingZones(): Promise<ShippingZone[]> {
       name: zone.name,
       order: zone.order ?? 0,
       locations: locations.map((location) => ({ code: location.code, type: location.type })),
-      methods: methods.map((method) => mapMethod(method, zone)),
+      methods: methods.map((method) => mapMethod(method, zone, meta)),
     });
   }
 
@@ -143,8 +150,9 @@ function assertValid(input: unknown): ShippingMethodInput {
   return result.value;
 }
 
-function settingsPayload(settings: Record<string, string>): Record<string, { value: string }> {
-  return Object.fromEntries(Object.entries(settings).map(([key, value]) => [key, { value }]));
+/** WooCommerce expects flat scalar values in the `settings` request object. */
+function settingsPayload(settings: Record<string, string>): Record<string, string> {
+  return settings;
 }
 
 async function writeMethodSettings(
@@ -152,17 +160,22 @@ async function writeMethodSettings(
   methodId: number,
   settings: Record<string, string>,
   enabled: boolean,
+  order?: number,
 ): Promise<void> {
-  const payloadSettings = settingsPayload(settings);
-  const body: Record<string, unknown> = { method_title: settings.title, settings: payloadSettings, enabled };
+  const body: Record<string, unknown> = {
+    method_title: settings.title,
+    settings: settingsPayload(settings),
+    enabled,
+  };
+  if (typeof order === "number" && Number.isFinite(order)) body.order = Math.max(0, Math.floor(order));
   try {
     await wcRequest(`/shipping/zones/${zoneId}/methods/${methodId}`, { method: "PUT", body });
   } catch (error) {
-    // Older WooCommerce builds reject the non-core `enabled` field.
+    // Older WooCommerce builds reject the non-core `enabled`/`order` fields.
     if (error instanceof WcApiError && (error.status === 400 || error.code === "rest_invalid_param")) {
       await wcRequest(`/shipping/zones/${zoneId}/methods/${methodId}`, {
         method: "PUT",
-        body: { settings: payloadSettings },
+        body: { settings: settingsPayload(settings) },
       });
       return;
     }
@@ -170,84 +183,111 @@ async function writeMethodSettings(
   }
 }
 
-async function clearOtherDefaults(zoneId: number, exceptMethodId?: number): Promise<void> {
-  const methods = await getZoneMethods(zoneId);
-  for (const method of methods) {
-    if (exceptMethodId !== undefined && method.id === exceptMethodId) continue;
-    const settings = parseShippingSettings(method.settings, {
-      method_id: method.method_id,
-      method_title: method.method_title,
-    });
-    if (!settings.is_default) continue;
-    await writeMethodSettings(
-      zoneId,
-      method.id,
-      { ...serializeShippingSettings({ ...methodToInput(method, zoneId), default: false }) },
-      method.enabled !== false,
-    );
-  }
+function metaEntry(input: ShippingMethodInput) {
+  return {
+    description: input.description ?? "",
+    estimated_days: input.estimated_days ?? "",
+    free_shipping_threshold:
+      input.free_shipping_threshold === null || input.free_shipping_threshold === undefined
+        ? ""
+        : String(input.free_shipping_threshold),
+    regions: parseRegions(input.regions ?? []),
+    is_default: Boolean(input.default),
+  };
 }
 
-function methodToInput(method: WooMethod, zoneId: number): ShippingMethodInput {
+async function clearOtherMetaDefaults(meta: ShippingMetaMap, exceptId?: number): Promise<ShippingMetaMap> {
+  const next: ShippingMetaMap = {};
+  for (const [id, entry] of Object.entries(meta)) {
+    next[id] = { ...entry, is_default: exceptId !== undefined && Number(id) === exceptId ? entry.is_default : false };
+  }
+  return next;
+}
+
+function methodToInput(method: WooMethod, zoneId: number, meta: ShippingMetaMap): ShippingMethodInput {
   const settings = parseShippingSettings(method.settings, {
     method_id: method.method_id,
     method_title: method.method_title,
   });
+  const entry = meta[String(method.id)];
+  const sort = typeof method.order === "number" ? method.order : settings.sort_order;
   return {
     zone_id: zoneId,
     method_id: method.method_id,
-    name_fa: settings.title,
-    name_en: settings.title,
-    description: settings.description || null,
+    name_fa: settings.title || method.method_title,
+    name_en: settings.title || method.method_title,
+    description: entry?.description || null,
     cost: settings.cost,
-    free_shipping_threshold: settings.free_shipping_threshold,
-    estimated_days: settings.estimated_days,
-    active: settings.active && method.enabled !== false,
-    default: settings.is_default,
-    sort_order: settings.sort_order,
-    regions: settings.regions,
+    free_shipping_threshold: entry?.free_shipping_threshold ?? settings.free_shipping_threshold,
+    estimated_days: entry?.estimated_days ?? settings.estimated_days,
+    active: method.enabled !== false,
+    default: entry?.is_default ?? false,
+    sort_order: sort,
+    regions: entry?.regions ?? [],
   };
 }
 
-export async function createShippingMethod(input: unknown): Promise<{ id: number; zone_id: number }> {
+function coreSettings(value: ShippingMethodInput): Record<string, string> {
+  const settings = serializeShippingSettings(value);
+  // WooCommerce ignores unknown `onyx_*` keys; keep the payload minimal and
+  // let the ONYX metadata option own the extension fields.
+  return {
+    title: settings.title,
+    cost: settings.cost,
+  };
+}
+
+export async function createShippingMethod(
+  input: unknown,
+): Promise<{ id: number; zone_id: number; warning?: string }> {
   const value = assertValid(input);
   const zoneId = value.zone_id ?? 0;
+  const metaBefore = await getShippingMeta();
+  const meta = value.default ? await clearOtherMetaDefaults(metaBefore) : metaBefore;
 
-  if (value.default) await clearOtherDefaults(zoneId);
-
-  const settings = serializeShippingSettings(value);
+  const settings = coreSettings(value);
   if (value.method_id === "free_shipping" && value.free_shipping_threshold) {
     settings.min_amount = String(value.free_shipping_threshold);
   }
 
+  let created: WooMethod;
   try {
-    const created = await wcRequest<WooMethod>(`/shipping/zones/${zoneId}/methods`, {
+    created = await wcRequest<WooMethod>(`/shipping/zones/${zoneId}/methods`, {
       method: "POST",
       body: {
         method_id: value.method_id ?? "flat_rate",
         method_title: value.name_fa,
-        settings: settingsPayload(settings),
+        settings,
+        order: value.sort_order ?? 0,
       },
     });
-    return { id: created.id, zone_id: zoneId };
   } catch (error) {
     if (error instanceof WcApiError) {
       throw new ShippingConfigError(error.status >= 400 ? error.status : 502, translateWcShippingError(error), "shipping_backend_error");
     }
     throw error;
   }
+
+  let warning: string | undefined;
+  try {
+    await saveShippingMeta({ ...meta, [String(created.id)]: metaEntry(value) });
+  } catch {
+    warning = "روش ارسال ایجاد شد، اما تنظیمات تکمیلی (توضیح/زمان/شهرها) ذخیره نشد.";
+  }
+  return { id: created.id, zone_id: zoneId, ...(warning ? { warning } : {}) };
 }
 
 export async function updateShippingMethod(
   zoneId: number,
   methodId: number,
   patch: unknown,
-): Promise<{ updated: boolean }> {
+): Promise<{ updated: boolean; warning?: string }> {
   const current = await getZoneMethod(zoneId, methodId);
   if (!current) throw new ShippingConfigError(404, "روش ارسال موردنظر یافت نشد.", "not_found");
 
   const record = patch && typeof patch === "object" ? (patch as Record<string, unknown>) : {};
-  const base = methodToInput(current, zoneId);
+  const metaBefore = await getShippingMeta();
+  const base = methodToInput(current, zoneId, metaBefore);
   const merged: ShippingMethodInput = {
     ...base,
     ...(typeof record.name_fa === "string" ? { name_fa: record.name_fa } : {}),
@@ -267,29 +307,35 @@ export async function updateShippingMethod(
   };
 
   const value = assertValid(merged);
-  if (value.default) await clearOtherDefaults(zoneId, methodId);
-
-  const settings = serializeShippingSettings(value);
-  if (value.method_id === "free_shipping" && value.free_shipping_threshold) {
-    settings.min_amount = String(value.free_shipping_threshold);
-  }
+  const meta = value.default ? await clearOtherMetaDefaults(metaBefore, methodId) : metaBefore;
 
   try {
-    await writeMethodSettings(zoneId, methodId, settings, value.active !== false);
-    return { updated: true };
+    await writeMethodSettings(zoneId, methodId, coreSettings(value), value.active !== false, value.sort_order ?? undefined);
   } catch (error) {
     if (error instanceof WcApiError) {
       throw new ShippingConfigError(error.status >= 400 ? error.status : 502, translateWcShippingError(error), "shipping_backend_error");
     }
     throw error;
   }
+
+  let warning: string | undefined;
+  try {
+    await saveShippingMeta({ ...meta, [String(methodId)]: metaEntry(value) });
+  } catch {
+    warning = "تنظیمات اصلی ذخیره شد، اما تنظیمات تکمیلی ارسال ذخیره نشد.";
+  }
+  return { updated: true, ...(warning ? { warning } : {}) };
 }
 
-export async function deleteShippingMethod(zoneId: number, methodId: number): Promise<{ deleted: boolean }> {
+export async function deleteShippingMethod(
+  zoneId: number,
+  methodId: number,
+): Promise<{ deleted: boolean; warning?: string }> {
   const current = await getZoneMethod(zoneId, methodId);
   if (!current) throw new ShippingConfigError(404, "روش ارسال موردنظر یافت نشد.", "not_found");
 
-  const input = methodToInput(current, zoneId);
+  const meta = await getShippingMeta();
+  const input = methodToInput(current, zoneId, meta);
   if (input.default) {
     throw new ShippingConfigError(
       409,
@@ -299,13 +345,7 @@ export async function deleteShippingMethod(zoneId: number, methodId: number): Pr
   }
 
   const methods = await getZoneMethods(zoneId);
-  const activeCount = methods.filter((method) => {
-    const parsed = parseShippingSettings(method.settings, {
-      method_id: method.method_id,
-      method_title: method.method_title,
-    });
-    return parsed.active && method.enabled !== false;
-  }).length;
+  const activeCount = methods.filter((method) => method.enabled !== false).length;
   if (input.active && activeCount <= 1) {
     throw new ShippingConfigError(
       409,
@@ -319,13 +359,22 @@ export async function deleteShippingMethod(zoneId: number, methodId: number): Pr
       method: "DELETE",
       query: { force: true },
     });
-    return { deleted: true };
   } catch (error) {
     if (error instanceof WcApiError) {
       throw new ShippingConfigError(error.status >= 400 ? error.status : 502, translateWcShippingError(error), "shipping_backend_error");
     }
     throw error;
   }
+
+  let warning: string | undefined;
+  try {
+    const next = { ...meta };
+    delete next[String(methodId)];
+    await saveShippingMeta(next);
+  } catch {
+    warning = "روش ارسال حذف شد، اما تنظیمات تکمیلی آن پاک نشد.";
+  }
+  return { deleted: true, ...(warning ? { warning } : {}) };
 }
 
 /**
@@ -337,6 +386,7 @@ export async function seedDefaultShippingMethods(): Promise<{
   skipped: boolean;
   zone_id: number;
   names: string[];
+  warning?: string;
 }> {
   const existing = await listShippingMethods();
   if (existing.length > 0) {
@@ -365,16 +415,18 @@ export async function seedDefaultShippingMethods(): Promise<{
   }
 
   const names: string[] = [];
+  let warning: string | undefined;
   for (const method of DEFAULT_SHIPPING_METHODS) {
     try {
-      await createShippingMethod({ ...method, zone_id: zoneId });
+      const result = await createShippingMethod({ ...method, zone_id: zoneId });
+      if (result.warning) warning = result.warning;
       names.push(method.name_fa);
     } catch (error) {
       if (error instanceof ShippingConfigError && error.status === 409) continue;
       throw error;
     }
   }
-  return { created: names.length, skipped: false, zone_id: zoneId, names };
+  return { created: names.length, skipped: false, zone_id: zoneId, names, ...(warning ? { warning } : {}) };
 }
 
 function translateWcShippingError(error: WcApiError): string {
