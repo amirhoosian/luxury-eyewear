@@ -14,6 +14,13 @@ describe("toUserMessage", () => {
     ).toBe("شماره موبایل واردشده معتبر نیست.");
   });
 
+  it("preserves deliberate Persian messages from domain errors", () => {
+    const error = Object.assign(new Error("هزینهٔ ارسال باید عددی نامنفی باشد."), {
+      name: "ShippingConfigError",
+    });
+    expect(toUserMessage(error)).toBe("هزینهٔ ارسال باید عددی نامنفی باشد.");
+  });
+
   it("maps known WooCommerce backend codes", () => {
     expect(toUserMessage({ code: "woocommerce_rest_cart_invalid_product" })).toContain("موجود نیست");
     expect(toUserMessage({ code: "woocommerce_rest_invalid_shipping_option" })).toContain("روش ارسال");

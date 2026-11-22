@@ -155,7 +155,7 @@ describe("WooCommerce shipping service", () => {
     expect(created.zone_id).toBe(0);
     const post = calls.find((call) => call.method === "POST" && call.path === "/shipping/zones/0/methods");
     expect(post).toBeTruthy();
-    const body = post?.body as { method_title: string; settings: Record<string, { value: string }> };
+    const body = post?.body as { method_title: string; settings: Record<string, string>; order?: number };
     expect(body.method_title).toBe("پیک");
     expect(body.settings.cost).toBe("100000");
     expect(body.order).toBe(1);

@@ -121,6 +121,11 @@ export function toUserMessage(error: unknown, fallback?: string): string {
   // Error instances (TypeError, AbortError, WcApiError, StoreApiError, ...)
   // carry their own name/message; handle them before the plain-object branch.
   if (error instanceof Error) {
+    // Domain errors raised by our own services carry deliberate, user-safe
+    // Persian messages; preserve them instead of replacing with a fallback.
+    if (error.name === "ShippingConfigError") {
+      return error.message || fallback || MESSAGES.server;
+    }
     const backendCode = typeof (error as { code?: unknown }).code === "string"
       ? String((error as { code?: unknown }).code)
       : undefined;
