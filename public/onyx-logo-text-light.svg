@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" role="img" aria-label="ONYX SHOP">
+  <defs>
+    <linearGradient id="onyx-gold-dark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b08a3c"/>
+      <stop offset="0.3" stop-color="#8a6420"/>
+      <stop offset="0.6" stop-color="#6a4a18"/>
+      <stop offset="0.85" stop-color="#7f5b22"/>
+      <stop offset="1" stop-color="#553a12"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Wordmark -->
+  <text x="192" y="106" font-family="Georgia, 'Times New Roman', serif" font-size="72" letter-spacing="6" fill="url(#onyx-gold-dark)" stroke="#3a2c16" stroke-width="0.5" paint-order="stroke">ONYX</text>
+  <text x="446" y="106" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="700" letter-spacing="5" fill="#3f3e38" stroke="#f0f0ea" stroke-width="0.4" paint-order="stroke">SHOP</text>
+</svg>

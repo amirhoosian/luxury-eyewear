@@ -114,7 +114,7 @@ export default function Navbar() {
           )}
         </button>
 
-        <Wordmark />
+        <Wordmark showIcon={false} />
 
         <nav
           id="primary-navigation"
