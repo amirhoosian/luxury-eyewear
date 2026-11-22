@@ -6,52 +6,102 @@ import { useCart } from "@/context/CartContext";
 import { useSession } from "@/context/SessionContext";
 import { formatPrice, toPersianDigits } from "@/utils/format";
 import { ArrowUpRight } from "@phosphor-icons/react";
-import type { CommerceAddress, CommerceShippingMethod } from "@/lib/directus/types";
+import AddressLocationPicker, { type GeocodeFill } from "@/components/checkout/AddressLocationPicker";
+import { toUserMessage } from "@/lib/errors/messages";
+import { normalizePhone, normalizePostalCode } from "@/lib/shipping/validation";
+import type { CommerceAddress } from "@/lib/directus/types";
+import type { LocationSource, ShippingMethod } from "@/lib/shipping/types";
 
 type AddressDraft = {
   recipient_name: string;
   phone: string;
   province: string;
   city: string;
+  neighborhood: string;
   address_line1: string;
+  building_number: string;
+  unit_number: string;
   postal_code: string;
+  instructions: string;
+  latitude: number | null;
+  longitude: number | null;
+  location_source: LocationSource | null;
 };
 
-const emptyDraft: AddressDraft = { recipient_name: "", phone: "", province: "", city: "", address_line1: "", postal_code: "" };
+const emptyDraft: AddressDraft = {
+  recipient_name: "",
+  phone: "",
+  province: "",
+  city: "",
+  neighborhood: "",
+  address_line1: "",
+  building_number: "",
+  unit_number: "",
+  postal_code: "",
+  instructions: "",
+  latitude: null,
+  longitude: null,
+  location_source: null,
+};
 
 const emptyDraftErrors: Partial<Record<keyof AddressDraft, string>> = {};
 
-const errorTranslations: Record<string, string> = {
-  "Discount code is not valid for this order.": "کد تخفیف برای این سفارش معتبر نیست.",
-  "Insufficient stock.": "موجودی کافی نیست؛ تعداد را کاهش دهید.",
-  "A cart product is no longer published.": "یکی از محصولات سبد دیگر موجود نیست.",
-  "Cart is empty.": "سبد خرید خالی است.",
-  "Product is no longer available.": "این محصول دیگر موجود نیست.",
-};
-
-function translateCommerceError(message?: string): string | undefined {
-  if (!message) return undefined;
-  return errorTranslations[message] ?? message;
-}
-
 function validateDraft(draft: AddressDraft): Partial<Record<keyof AddressDraft, string>> {
   const errors: Partial<Record<keyof AddressDraft, string>> = {};
-  if (!draft.recipient_name.trim()) errors.recipient_name = "نام گیرنده را وارد کنید.";
-  if (!/^09\d{9}$/.test(draft.phone.replace(/\s/g, ""))) errors.phone = "شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.";
-  if (!draft.province.trim()) errors.province = "استان را وارد کنید.";
-  if (!draft.city.trim()) errors.city = "شهر را وارد کنید.";
-  if (draft.address_line1.trim().length < 10) errors.address_line1 = "آدرس دقیق‌تری وارد کنید.";
-  if (!/^\d{10}$/.test(draft.postal_code.trim())) errors.postal_code = "کد پستی باید ۱۰ رقم باشد.";
+  const phone = normalizePhone(draft.phone);
+  const postal = normalizePostalCode(draft.postal_code);
+  if (!draft.recipient_name.trim()) errors.recipient_name = "لطفاً نام گیرنده را وارد کنید.";
+  if (!phone) errors.phone = "لطفاً شماره موبایل را وارد کنید.";
+  else if (!/^09\d{9}$/.test(phone)) errors.phone = "شماره موبایل واردشده معتبر نیست.";
+  if (!draft.province.trim()) errors.province = "لطفاً استان را وارد کنید.";
+  if (!draft.city.trim()) errors.city = "لطفاً شهر را وارد کنید.";
+  if (!draft.address_line1.trim()) errors.address_line1 = "لطفاً آدرس تحویل سفارش را وارد کنید.";
+  else if (draft.address_line1.trim().length < 10) errors.address_line1 = "آدرس دقیق‌تری وارد کنید (حداقل ۱۰ نویسه).";
+  if (postal && !/^\d{10}$/.test(postal)) errors.postal_code = "کد پستی واردشده معتبر نیست؛ باید ۱۰ رقم باشد.";
+  if ((draft.latitude === null) !== (draft.longitude === null)) {
+    errors.latitude = "برای ذخیرهٔ موقعیت روی نقشه، عرض و طول جغرافیایی هر دو لازم است.";
+  } else if (
+    draft.latitude !== null &&
+    draft.longitude !== null &&
+    (draft.latitude < -90 || draft.latitude > 90 || draft.longitude < -180 || draft.longitude > 180)
+  ) {
+    errors.latitude = "موقعیت مکانی انتخاب‌شده معتبر نیست.";
+  }
   return errors;
 }
 
+function legacyToShipping(rows: Record<string, unknown>[]): ShippingMethod[] {
+  return rows.map((row, index) => ({
+    id: Number(row.id),
+    zone_id: 0,
+    zone_name: "",
+    method_id: String(row.code ?? "flat_rate"),
+    name_fa: String(row.name_fa ?? row.name_en ?? "روش ارسال"),
+    name_en: String(row.name_en ?? row.name_fa ?? ""),
+    description: null,
+    cost: String(row.cost ?? "0"),
+    estimated_days: row.estimated_days ? String(row.estimated_days) : null,
+    free_shipping_threshold: null,
+    active: true,
+    is_default: index === 0,
+    sort_order: index,
+    regions: [],
+    available: true,
+    price: String(row.cost ?? "0"),
+  }));
+}
+
 export default function CheckoutContent() {
-  const { status } = useSession();
+  const { status, user } = useSession();
   const { cart, serverCartActive, subtotal } = useCart();
+  const [backend, setBackend] = useState<"directus" | "woocommerce" | null>(null);
   const [addresses, setAddresses] = useState<CommerceAddress[] | null>(null);
   const [selectedAddressId, setSelectedAddressId] = useState<number | null>(null);
-  const [shippingMethods, setShippingMethods] = useState<CommerceShippingMethod[]>([]);
+  const [shippingMethods, setShippingMethods] = useState<ShippingMethod[]>([]);
   const [shippingMethodId, setShippingMethodId] = useState<number | null>(null);
+  const [shippingQuoteLoaded, setShippingQuoteLoaded] = useState(false);
+  const [shippingLoading, setShippingLoading] = useState(false);
+  const [shippingError, setShippingError] = useState<string | null>(null);
   const [discountCode, setDiscountCode] = useState("");
   const [showAddressForm, setShowAddressForm] = useState(false);
   const [draft, setDraft] = useState<AddressDraft>(emptyDraft);
@@ -60,29 +110,131 @@ export default function CheckoutContent() {
   const [placedOrder, setPlacedOrder] = useState<{ orderNumber: string; total: string; status: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Resolve the active backend at request time (the layout is statically
+  // prerendered, so a build-time prop would be baked incorrectly).
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/config", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((data: { backend?: string }) => {
+        if (!cancelled) setBackend(data.backend === "woocommerce" ? "woocommerce" : "directus");
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Load saved addresses. Shipping is quoted separately once an address is known.
   useEffect(() => {
     if (status !== "authenticated") return;
-    const load = async () => {
-      const [addressResponse, shippingResponse] = await Promise.all([
-        fetch("/api/commerce/addresses", { cache: "no-store" }).catch(() => null),
-        fetch("/api/commerce/shipping-methods", { cache: "no-store" }).catch(() => null),
-      ]);
-      if (addressResponse?.ok) {
-        const payload = await addressResponse.json().catch(() => null);
+    let cancelled = false;
+    (async () => {
+      const response = await fetch("/api/commerce/addresses", { cache: "no-store" }).catch(() => null);
+      const payload = await response?.json().catch(() => null);
+      if (cancelled) return;
+      if (response?.ok) {
         const list: CommerceAddress[] = Array.isArray(payload?.data) ? payload.data : [];
         setAddresses(list);
         setSelectedAddressId(list.find((address) => address.is_default)?.id ?? list[0]?.id ?? null);
         if (list.length === 0) setShowAddressForm(true);
       }
-      if (shippingResponse?.ok) {
-        const payload = await shippingResponse.json().catch(() => null);
-        const list: CommerceShippingMethod[] = Array.isArray(payload?.data) ? payload.data : [];
-        setShippingMethods(list);
-        setShippingMethodId(list[0]?.id ?? null);
-      }
+    })();
+    return () => {
+      cancelled = true;
     };
-    void load();
   }, [status]);
+
+  // Authoritative shipping quote from the server (WooCommerce zones/settings).
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    let cancelled = false;
+
+    (async () => {
+      const selected = addresses?.find((address) => address.id === selectedAddressId) ?? null;
+      const area = selected
+        ? {
+            province: selected.province,
+            city: selected.city,
+            postal_code: selected.postal_code,
+            latitude: selected.latitude ?? null,
+            longitude: selected.longitude ?? null,
+          }
+        : showAddressForm
+          ? {
+              province: draft.province,
+              city: draft.city,
+              postal_code: draft.postal_code,
+              latitude: draft.latitude,
+              longitude: draft.longitude,
+            }
+          : null;
+
+      if (!area || !area.city || area.city.trim().length < 2) {
+        if (cancelled) return;
+        setShippingMethods([]);
+        setShippingQuoteLoaded(false);
+        setShippingError(null);
+        setShippingMethodId(null);
+        return;
+      }
+
+      setShippingLoading(true);
+      try {
+        const response = await fetch("/api/shipping/quote", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ address: area, subtotal }),
+        });
+        const payload = await response.json().catch(() => null);
+        if (cancelled) return;
+
+        if (response.ok && Array.isArray(payload?.methods)) {
+          const list = payload.methods as ShippingMethod[];
+          setShippingMethods(list);
+          setShippingMethodId(payload.default_method_id ?? list[0]?.id ?? null);
+          setShippingError(typeof payload.message === "string" ? payload.message : null);
+        } else if (response.status === 503) {
+          // Directus fallback: keep the existing commerce endpoint working.
+          const legacyResponse = await fetch("/api/commerce/shipping-methods", { cache: "no-store" }).catch(() => null);
+          const legacy = await legacyResponse?.json().catch(() => null);
+          const list = legacyToShipping(Array.isArray(legacy?.data) ? legacy.data : []);
+          setShippingMethods(list);
+          setShippingMethodId(list[0]?.id ?? null);
+          setShippingError(list.length > 0 ? null : "برای آدرس انتخاب‌شده روش ارسال فعالی وجود ندارد.");
+        } else {
+          setShippingMethods([]);
+          setShippingMethodId(null);
+          setShippingError(toUserMessage(payload, "محاسبه هزینهٔ ارسال ممکن نشد؛ لطفاً دوباره تلاش کنید."));
+        }
+        setShippingQuoteLoaded(true);
+      } catch (error) {
+        if (!cancelled) {
+          setShippingMethods([]);
+          setShippingMethodId(null);
+          setShippingError(toUserMessage(error, "محاسبه هزینهٔ ارسال ممکن نشد؛ اتصال اینترنت را بررسی کنید."));
+          setShippingQuoteLoaded(true);
+        }
+      } finally {
+        if (!cancelled) setShippingLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    status,
+    addresses,
+    selectedAddressId,
+    showAddressForm,
+    draft.province,
+    draft.city,
+    draft.postal_code,
+    draft.latitude,
+    draft.longitude,
+    subtotal,
+  ]);
 
   if (status === "loading") return <main className="checkout-page shell"><p className="form-message" role="status">در حال بررسی نشست…</p></main>;
 
@@ -139,18 +291,60 @@ export default function CheckoutContent() {
     );
   }
 
-  const selectedShipping = shippingMethods.find((method) => method.id === shippingMethodId);
-  const shippingCost = selectedShipping ? Number(selectedShipping.cost) : 0;
+  const selectedAddress = addresses?.find((address) => address.id === selectedAddressId) ?? null;
+  const selectedShipping = shippingMethods.find((method) => method.id === shippingMethodId) ?? null;
+  const shippingRequiresConfirmation = Boolean(
+    selectedShipping && (selectedShipping.requires_confirmation || selectedShipping.price === null),
+  );
+  const shippingCost = selectedShipping ? Number(selectedShipping.price ?? selectedShipping.cost) || 0 : 0;
+  const shippingLabel = !selectedShipping
+    ? "—"
+    : shippingRequiresConfirmation
+      ? "پس از هماهنگی"
+      : formatPrice(shippingCost);
+  const payableTotal = subtotal + (shippingRequiresConfirmation ? 0 : shippingCost);
+  const cannotSubmit =
+    isSubmitting ||
+    shippingLoading ||
+    !shippingQuoteLoaded ||
+    (shippingQuoteLoaded && shippingMethods.length === 0) ||
+    !selectedAddress;
 
   const saveAddress = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const errors = validateDraft(draft);
     setDraftErrors(errors);
     if (Object.keys(errors).length > 0) return;
+    const phone = normalizePhone(draft.phone);
+    const postal = normalizePostalCode(draft.postal_code);
+
+    // Defence-in-depth: validate on the server before persisting the address.
+    const validation = await fetch("/api/address/validate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ address: { ...draft, phone, postal_code: postal } }),
+    }).catch(() => null);
+    if (validation && !validation.ok) {
+      const validationPayload = await validation.json().catch(() => null);
+      if (validationPayload?.fields) setDraftErrors(validationPayload.fields);
+      setMessage({
+        kind: "error",
+        text: toUserMessage(validationPayload, "اطلاعات آدرس معتبر نیست؛ لطفاً فیلدها را بررسی کنید."),
+      });
+      return;
+    }
+
     const response = await fetch("/api/commerce/addresses", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...draft, country: "ایران", is_default: (addresses?.length ?? 0) === 0 }),
+      body: JSON.stringify({
+        ...draft,
+        phone,
+        postal_code: postal,
+        location_source: draft.location_source ?? (draft.latitude !== null ? "manual" : null),
+        country: "ایران",
+        is_default: (addresses?.length ?? 0) === 0,
+      }),
     }).catch(() => null);
     if (response?.ok) {
       const payload = await response.json().catch(() => null);
@@ -165,16 +359,24 @@ export default function CheckoutContent() {
       return;
     }
     const payload = await response?.json().catch(() => null);
-    setMessage({ kind: "error", text: payload?.message ?? "ذخیره آدرس ممکن نشد." });
+    setMessage({
+      kind: "error",
+      text: toUserMessage(payload, "ذخیره آدرس ممکن نشد؛ لطفاً دوباره تلاش کنید."),
+    });
   };
 
   const placeOrder = async () => {
-    if (!selectedAddressId) {
-      setMessage({ kind: "error", text: "یک آدرس تحویل انتخاب کنید." });
+    if (isSubmitting) return;
+    if (!selectedAddress) {
+      setMessage({ kind: "error", text: "لطفاً آدرس تحویل سفارش را انتخاب کنید." });
       return;
     }
-    if (!shippingMethodId) {
-      setMessage({ kind: "error", text: "روش ارسال در دسترس نیست." });
+    if (shippingQuoteLoaded && shippingMethods.length === 0) {
+      setMessage({ kind: "error", text: "برای آدرس انتخاب‌شده روش ارسال فعالی وجود ندارد." });
+      return;
+    }
+    if (!selectedShipping) {
+      setMessage({ kind: "error", text: "روش ارسال را انتخاب کنید." });
       return;
     }
     setIsSubmitting(true);
@@ -183,8 +385,21 @@ export default function CheckoutContent() {
       method: "POST",
       headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
       body: JSON.stringify({
-        address_id: selectedAddressId,
+        address_id: selectedAddress.id,
         shipping_method_id: shippingMethodId,
+        shipping_address: selectedAddress,
+        shipping_quote: {
+          method_id: selectedShipping.id,
+          code: selectedShipping.method_id,
+          price: selectedShipping.price,
+          requires_confirmation: shippingRequiresConfirmation,
+        },
+        items: cart.map((item) => ({
+          product_id: Number(item.product.id),
+          variation_id: item.variantId ?? null,
+          quantity: item.quantity,
+        })),
+        email: user?.email,
         discount_code: discountCode.trim() || undefined,
       }),
     }).catch(() => null);
@@ -194,11 +409,24 @@ export default function CheckoutContent() {
       setPlacedOrder({ orderNumber: payload.data.order_number, total: payload.data.total, status: payload.data.status });
       return;
     }
-    setMessage({ kind: "error", text: translateCommerceError(payload?.message) ?? "ثبت سفارش ممکن نشد. دوباره تلاش کنید." });
+    setMessage({
+      kind: "error",
+      text: toUserMessage(payload, "ثبت سفارش ممکن نشد؛ لطفاً دوباره تلاش کنید."),
+    });
   };
 
   const updateDraft = (key: keyof AddressDraft) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setDraft((current) => ({ ...current, [key]: event.target.value }));
+
+  const fillFromGeocode = (fields: GeocodeFill) => {
+    setDraft((current) => ({
+      ...current,
+      ...(fields.city ? { city: fields.city } : {}),
+      ...(fields.province ? { province: fields.province } : {}),
+      ...(fields.postal_code ? { postal_code: fields.postal_code } : {}),
+      ...(fields.address_line1 ? { address_line1: fields.address_line1 } : {}),
+    }));
+  };
 
   return (
     <main className="checkout-page shell">
@@ -210,7 +438,7 @@ export default function CheckoutContent() {
 
       <div className="checkout-layout">
         <div className="checkout-form">
-          {!serverCartActive && (
+          {backend === "directus" && !serverCartActive && (
             <p className="form-error" role="alert">سبد شما همگام‌سازی نشده است؛ صفحه را دوباره بارگذاری کنید.</p>
           )}
 
@@ -224,6 +452,9 @@ export default function CheckoutContent() {
                     <span className="shipping-option-label">
                       <strong>{address.recipient_name}</strong>
                       <small>{address.city}، {address.address_line1} — {toPersianDigits(address.postal_code)}</small>
+                      {address.latitude !== null && address.latitude !== undefined && address.longitude !== null && address.longitude !== undefined && (
+                        <small dir="ltr">موقعیت: {address.latitude.toFixed(5)}، {address.longitude.toFixed(5)}</small>
+                      )}
                     </span>
                   </label>
                 ))}
@@ -234,14 +465,81 @@ export default function CheckoutContent() {
             ) : (
               <form className="address-form" onSubmit={saveAddress} noValidate>
                 <div className="field-grid">
-                  <label className="field"><span>نام گیرنده</span><input value={draft.recipient_name} onChange={updateDraft("recipient_name")} aria-invalid={draftErrors.recipient_name ? true : undefined} /></label>
-                  <label className="field"><span>شماره موبایل</span><input value={draft.phone} onChange={updateDraft("phone")} inputMode="tel" dir="ltr" aria-invalid={draftErrors.phone ? true : undefined} /></label>
-                  <label className="field"><span>استان</span><input value={draft.province} onChange={updateDraft("province")} aria-invalid={draftErrors.province ? true : undefined} /></label>
-                  <label className="field"><span>شهر</span><input value={draft.city} onChange={updateDraft("city")} aria-invalid={draftErrors.city ? true : undefined} /></label>
+                  <label className="field">
+                    <span>نام گیرنده</span>
+                    <input value={draft.recipient_name} onChange={updateDraft("recipient_name")} aria-invalid={draftErrors.recipient_name ? true : undefined} autoComplete="name" />
+                    {draftErrors.recipient_name && <span className="field-error">{draftErrors.recipient_name}</span>}
+                  </label>
+                  <label className="field">
+                    <span>شماره موبایل</span>
+                    <input value={draft.phone} onChange={updateDraft("phone")} inputMode="tel" dir="ltr" aria-invalid={draftErrors.phone ? true : undefined} autoComplete="tel" />
+                    {draftErrors.phone && <span className="field-error">{draftErrors.phone}</span>}
+                  </label>
+                  <label className="field">
+                    <span>استان</span>
+                    <input value={draft.province} onChange={updateDraft("province")} aria-invalid={draftErrors.province ? true : undefined} autoComplete="address-level1" />
+                    {draftErrors.province && <span className="field-error">{draftErrors.province}</span>}
+                  </label>
+                  <label className="field">
+                    <span>شهر</span>
+                    <input value={draft.city} onChange={updateDraft("city")} aria-invalid={draftErrors.city ? true : undefined} autoComplete="address-level2" />
+                    {draftErrors.city && <span className="field-error">{draftErrors.city}</span>}
+                  </label>
                 </div>
-                <label className="field"><span>آدرس کامل</span><textarea value={draft.address_line1} onChange={updateDraft("address_line1")} rows={2} aria-invalid={draftErrors.address_line1 ? true : undefined} /></label>
-                <label className="field field-narrow"><span>کد پستی</span><input value={draft.postal_code} onChange={updateDraft("postal_code")} inputMode="numeric" dir="ltr" aria-invalid={draftErrors.postal_code ? true : undefined} /></label>
-                {Object.values(draftErrors).filter(Boolean).length > 0 && <p className="form-error" role="alert">{Object.values(draftErrors).find(Boolean)}</p>}
+
+                <div className="field-grid">
+                  <label className="field">
+                    <span>محله</span>
+                    <input value={draft.neighborhood} onChange={updateDraft("neighborhood")} autoComplete="address-level3" />
+                  </label>
+                  <label className="field">
+                    <span>شماره ساختمان</span>
+                    <input value={draft.building_number} onChange={updateDraft("building_number")} inputMode="numeric" dir="ltr" />
+                  </label>
+                  <label className="field">
+                    <span>واحد</span>
+                    <input value={draft.unit_number} onChange={updateDraft("unit_number")} inputMode="numeric" dir="ltr" />
+                  </label>
+                </div>
+
+                <label className="field">
+                  <span>آدرس کامل</span>
+                  <textarea value={draft.address_line1} onChange={updateDraft("address_line1")} rows={2} aria-invalid={draftErrors.address_line1 ? true : undefined} autoComplete="street-address" />
+                  {draftErrors.address_line1 && <span className="field-error">{draftErrors.address_line1}</span>}
+                </label>
+
+                <div className="field-grid">
+                  <label className="field field-narrow">
+                    <span>کد پستی (اختیاری)</span>
+                    <input value={draft.postal_code} onChange={updateDraft("postal_code")} inputMode="numeric" dir="ltr" aria-invalid={draftErrors.postal_code ? true : undefined} autoComplete="postal-code" />
+                    {draftErrors.postal_code && <span className="field-error">{draftErrors.postal_code}</span>}
+                  </label>
+                  <label className="field">
+                    <span>توضیحات تحویل</span>
+                    <input value={draft.instructions} onChange={updateDraft("instructions")} placeholder="مثلاً زنگ واحد ۳ را بزنید" />
+                  </label>
+                </div>
+
+                <AddressLocationPicker
+                  value={{
+                    latitude: draft.latitude,
+                    longitude: draft.longitude,
+                    location_source: draft.location_source,
+                  }}
+                  onChange={(patch) =>
+                    setDraft((current) => ({
+                      ...current,
+                      ...(patch.latitude !== undefined ? { latitude: patch.latitude } : {}),
+                      ...(patch.longitude !== undefined ? { longitude: patch.longitude } : {}),
+                      ...(patch.location_source !== undefined ? { location_source: patch.location_source } : {}),
+                    }))
+                  }
+                  onGeocodeFill={fillFromGeocode}
+                />
+
+                {Object.values(draftErrors).filter(Boolean).length > 0 && (
+                  <p className="form-error" role="alert">{Object.values(draftErrors).find(Boolean)}</p>
+                )}
                 <button className="button button-outline" type="submit">ذخیره آدرس</button>
               </form>
             )}
@@ -249,18 +547,40 @@ export default function CheckoutContent() {
 
           <fieldset className="checkout-section">
             <legend>روش ارسال</legend>
-            {shippingMethods.length === 0 ? (
-              <p className="muted-note">روش ارسالی در دسترس نیست.</p>
+            {shippingLoading ? (
+              <p className="muted-note" role="status">در حال محاسبهٔ هزینهٔ ارسال…</p>
+            ) : shippingError ? (
+              <p className="form-error" role="alert">{shippingError}</p>
+            ) : shippingMethods.length === 0 ? (
+              <p className="muted-note">
+                {shippingQuoteLoaded
+                  ? "برای آدرس انتخاب‌شده روش ارسال فعالی وجود ندارد."
+                  : "برای مشاهدهٔ روش‌های ارسال، آدرس تحویل را کامل کنید."}
+              </p>
             ) : (
               <div className="shipping-options">
                 {shippingMethods.map((method) => (
-                  <label className={`shipping-option ${shippingMethodId === method.id ? "is-active" : ""}`} key={method.id}>
+                  <label className={`shipping-option ${shippingMethodId === method.id ? "is-active" : ""}`} key={`${method.zone_id}-${method.id}`}>
                     <input type="radio" name="shipping" checked={shippingMethodId === method.id} onChange={() => setShippingMethodId(method.id)} />
-                    <span className="shipping-option-label"><strong>{method.name_fa}</strong><small>{method.estimated_days ? `حدود ${toPersianDigits(method.estimated_days)}` : ""}</small></span>
-                    <span className="shipping-option-price">{formatPrice(Number(method.cost))}</span>
+                    <span className="shipping-option-label">
+                      <strong>
+                        {method.name_fa}
+                        {method.is_default && <em className="shipping-default-inline">پیش‌فرض</em>}
+                      </strong>
+                      {method.description && <small>{method.description}</small>}
+                      {method.estimated_days && <small>حدود {method.estimated_days}</small>}
+                    </span>
+                    <span className="shipping-option-price">
+                      {method.requires_confirmation || method.price === null
+                        ? "پس از هماهنگی"
+                        : formatPrice(Number(method.price ?? method.cost))}
+                    </span>
                   </label>
                 ))}
               </div>
+            )}
+            {shippingRequiresConfirmation && (
+              <p className="demo-note">هزینهٔ ارسال این روش پس از هماهنگی با شما نهایی می‌شود.</p>
             )}
           </fieldset>
 
@@ -291,10 +611,13 @@ export default function CheckoutContent() {
             ))}
           </ul>
           <div className="summary-row"><span>جمع اقلام</span><strong>{formatPrice(subtotal)}</strong></div>
-          <div className="summary-row"><span>ارسال</span><strong>{selectedShipping ? formatPrice(shippingCost) : "—"}</strong></div>
-          <div className="summary-row total-row"><span>مبلغ قابل پرداخت</span><strong>{formatPrice(subtotal + shippingCost)}</strong></div>
+          <div className="summary-row"><span>ارسال</span><strong>{shippingLabel}</strong></div>
+          <div className="summary-row total-row"><span>مبلغ قابل پرداخت</span><strong>{formatPrice(payableTotal)}</strong></div>
+          {shippingRequiresConfirmation && (
+            <p className="demo-note">هزینهٔ ارسال پس از هماهنگی به مبلغ نهایی افزوده می‌شود.</p>
+          )}
           <p className="demo-note">مبلغ نهایی پس از بررسی و تأیید سرور محاسبه می‌شود.</p>
-          <button className="button button-light full-button" type="button" onClick={() => void placeOrder()} disabled={isSubmitting}>
+          <button className="button button-light full-button" type="button" onClick={() => void placeOrder()} disabled={cannotSubmit}>
             {isSubmitting ? "در حال ثبت…" : <>ثبت سفارش <ArrowUpRight size={17} weight="regular" aria-hidden="true" /></>}
           </button>
         </aside>

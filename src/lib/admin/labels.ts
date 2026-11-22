@@ -39,6 +39,11 @@ export const allowedOrderTransitions: Record<string, string[]> = {
   delivered: [],
   cancelled: [],
   refunded: [],
+  // WooCommerce core statuses (headless orders created as `pending`).
+  pending: ["processing", "on-hold", "completed", "cancelled"],
+  "on-hold": ["processing", "completed", "cancelled"],
+  completed: ["refunded"],
+  failed: ["pending", "processing", "cancelled"],
 };
 
 export const orderTransitionLabels: Record<string, string> = {
@@ -46,6 +51,11 @@ export const orderTransitionLabels: Record<string, string> = {
   processing: "شروع آماده‌سازی",
   shipped: "ثبت ارسال",
   delivered: "تحویل داده شد",
+  pending: "در انتظار پرداخت",
+  "on-hold": "در انتظار بررسی",
+  completed: "تکمیل سفارش",
+  refunded: "بازپرداخت",
+  failed: "ناموفق",
 };
 
 export const productStatusLabels: Record<string, string> = {

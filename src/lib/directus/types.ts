@@ -115,9 +115,16 @@ export type CommerceAddress = {
   country: string;
   province: string | null;
   city: string;
+  neighborhood?: string | null;
   address_line1: string;
   address_line2: string | null;
+  building_number?: string | null;
+  unit_number?: string | null;
   postal_code: string;
+  instructions?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  location_source?: "gps" | "map" | "search" | "manual" | null;
   is_default: boolean;
 };
 

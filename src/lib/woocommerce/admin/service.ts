@@ -221,7 +221,7 @@ export async function deleteTerm(actor: AdminActor, kind: "category" | "brand", 
 const ORDER_FIELDS = [
   "id", "number", "status", "currency", "total", "subtotal", "discount_total", "shipping_total",
   "customer_id", "billing", "line_items", "coupon_lines", "shipping_lines", "payment_method",
-  "payment_method_title", "date_created", "date_paid", "customer_note",
+  "payment_method_title", "date_created", "date_paid", "customer_note", "meta_data",
 ].join(",");
 
 export async function listAdminOrders(

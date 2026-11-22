@@ -184,6 +184,25 @@ function OrderDetailInner({ params }: { params: Promise<{ id: string }> }) {
                   <br />
                   کد پستی: {address.postal_code}
                 </p>
+                {order.customer_note && (
+                  <p className="admin-address-note">
+                    <strong>توضیحات تحویل:</strong> {order.customer_note}
+                  </p>
+                )}
+                {order.location && (
+                  <div className="admin-address-location">
+                    <span>
+                      موقعیت تحویل: {order.location.latitude.toFixed(5)}، {order.location.longitude.toFixed(5)}
+                    </span>
+                    <a
+                      href={`https://www.openstreetmap.org/?mlat=${order.location.latitude}&mlon=${order.location.longitude}#map=16/${order.location.latitude}/${order.location.longitude}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      مشاهده روی نقشه
+                    </a>
+                  </div>
+                )}
               </div>
             )}
           </section>

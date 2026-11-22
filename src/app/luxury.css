@@ -927,3 +927,155 @@ body {
   background: var(--lux-gold);
   color: #14100a;
 }
+
+/* ==========================================================================
+   Checkout — address location picker (map / GPS / search)
+   ========================================================================== */
+.address-location {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid var(--lux-line);
+  background: color-mix(in srgb, #0c0d0d 82%, transparent);
+}
+
+.address-location-head .eyebrow {
+  display: inline-block;
+  color: var(--lux-gold);
+  font-size: 10.5px;
+  letter-spacing: 0.19em;
+}
+
+.address-location-head p {
+  margin: 8px 0 0;
+  color: var(--lux-muted);
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.address-location-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 12px 0;
+}
+
+.address-map-wrap {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--lux-line);
+  background: #0c0d0d;
+}
+
+.address-map,
+.address-map--loading {
+  width: 100%;
+  height: 300px;
+  background: #0c0d0d;
+  z-index: 0;
+}
+
+.address-map--loading {
+  background:
+    radial-gradient(70% 70% at 50% 40%, rgba(214, 183, 123, 0.1), transparent 70%),
+    #0c0d0d;
+}
+
+.address-search {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.address-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid var(--lux-line);
+  background: #0c0d0d;
+  color: var(--lux-text);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.address-search input:focus {
+  border-color: var(--lux-gold);
+  outline: 0;
+}
+
+.address-results {
+  max-height: 220px;
+  margin: 8px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--lux-line);
+}
+
+.address-results button {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--lux-line);
+  background: transparent;
+  color: var(--lux-text);
+  text-align: right;
+  cursor: pointer;
+}
+
+.address-results li:last-child button { border-bottom: 0; }
+.address-results button:hover { background: rgba(214, 183, 123, 0.08); }
+.address-results span { display: block; font-size: 12px; line-height: 1.6; }
+.address-results small { color: var(--lux-muted); font-size: 10px; }
+
+.address-pending {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--lux-line-strong);
+  background: rgba(214, 183, 123, 0.06);
+}
+
+.address-pending strong { display: block; color: var(--lux-champagne); font-size: 12px; }
+.address-pending span { color: var(--lux-muted); font-size: 11px; line-height: 1.7; }
+.address-pending-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.address-coordinates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.address-coordinates .field { flex: 1 1 140px; margin: 0; }
+
+.address-location-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+  color: var(--lux-muted);
+  font-size: 11px;
+}
+
+.address-location-meta a { color: var(--lux-champagne); }
+
+@media (max-width: 560px) {
+  .address-map,
+  .address-map--loading { height: 240px; }
+  .address-search { flex-direction: column; }
+  .address-coordinates .button { width: 100%; }
+  .address-pending { align-items: flex-start; flex-direction: column; }
+}
+
+.shipping-default-inline {
+  margin-inline-start: 7px;
+  color: var(--lux-gold);
+  font-size: 9px;
+  font-style: normal;
+  letter-spacing: 0.04em;
+}

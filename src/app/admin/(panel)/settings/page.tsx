@@ -13,6 +13,16 @@ const settingFields: { key: string; label: string; placeholder?: string }[] = [
   { key: "store_support_hours", label: "ساعات پاسخگویی", placeholder: "شنبه تا پنجشنبه، ۹ تا ۱۸" },
 ];
 
+type DiagnosticCheck = { key: string; label: string; status: "ok" | "warning" | "error"; detail: string };
+type DiagnosticReport = { backend: string; checks: DiagnosticCheck[] };
+
+async function fetchDiagnostics(): Promise<DiagnosticReport> {
+  const response = await fetch("/api/admin/diagnostics", { cache: "no-store" });
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(payload?.message ?? "خواندن اطلاعات تشخیصی ناموفق بود.");
+  return payload as DiagnosticReport;
+}
+
 /** تنظیمات فروشگاه: روش‌های پرداخت (نمایش) و اطلاعات تماس (مالک). */
 export default function AdminSettingsPage() {
   const toast = useAdminToast();
@@ -22,6 +32,39 @@ export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [diagnostics, setDiagnostics] = useState<DiagnosticReport | null>(null);
+  const [diagLoading, setDiagLoading] = useState(true);
+  const [diagError, setDiagError] = useState<string | null>(null);
+
+  const loadDiagnostics = useCallback(async () => {
+    setDiagLoading(true);
+    setDiagError(null);
+    try {
+      setDiagnostics(await fetchDiagnostics());
+    } catch (cause) {
+      setDiagError(cause instanceof Error ? cause.message : "خواندن اطلاعات تشخیصی ناموفق بود.");
+    } finally {
+      setDiagLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      setDiagLoading(true);
+      try {
+        const report = await fetchDiagnostics();
+        if (!cancelled) setDiagnostics(report);
+      } catch (cause) {
+        if (!cancelled) setDiagError(cause instanceof Error ? cause.message : "خواندن اطلاعات تشخیصی ناموفق بود.");
+      } finally {
+        if (!cancelled) setDiagLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -70,6 +113,38 @@ export default function AdminSettingsPage() {
   return (
     <>
       <SectionHeader eyebrow="پیکربندی" title="تنظیمات فروشگاه" />
+
+      <section className="admin-form admin-diagnostics">
+        <div className="admin-panel-heading">
+          <div>
+            <span className="admin-eyebrow">تشخیص</span>
+            <h3>سلامت اتصال و پیکربندی</h3>
+          </div>
+          <button className="admin-text-button" type="button" onClick={() => void loadDiagnostics()}>
+            بررسی دوباره
+          </button>
+        </div>
+        {diagLoading ? (
+          <LoadingState label="در حال بررسی اتصال و تنظیمات…" />
+        ) : diagError ? (
+          <p className="form-error" role="alert">{diagError}</p>
+        ) : (
+          <ul className="admin-action-list">
+            {diagnostics?.checks.map((check) => (
+              <li key={check.key}>
+                <span>
+                  <strong>{check.label}</strong>
+                  <small>{check.detail}</small>
+                </span>
+                <StatusPill
+                  value={check.status === "ok" ? "active" : check.status === "warning" ? "pending_payment" : "failed"}
+                  label={check.status === "ok" ? "سالم" : check.status === "warning" ? "هشدار" : "خطا"}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <section className="admin-form">
         <h3>روش‌های پرداخت</h3>

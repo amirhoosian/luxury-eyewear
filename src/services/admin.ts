@@ -24,12 +24,17 @@ import type {
   TelegramTestResult,
 } from "@/types/admin";
 import type { SupportConversation, SupportConversationListPage } from "@/types/support";
+import type { ShippingZone } from "@/lib/shipping/types";
 
 export class AdminApiError extends Error {
   readonly status: number;
-  constructor(status: number, message: string) {
+  readonly code?: string;
+  readonly requestId?: string;
+  constructor(status: number, message: string, code?: string, requestId?: string) {
     super(message);
     this.status = status;
+    this.code = code;
+    this.requestId = requestId;
   }
 }
 
@@ -48,11 +53,17 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, { cache: "no-store", ...init });
   const payload: unknown = await response.json().catch(() => null);
   if (!response.ok) {
+    const record = payload && typeof payload === "object" ? (payload as Record<string, unknown>) : {};
     const message =
-      payload && typeof payload === "object" && "message" in payload
-        ? String((payload as { message?: string }).message ?? "درخواست ناموفق بود.")
+      typeof record.message === "string" && record.message.trim()
+        ? record.message
         : "درخواست ناموفق بود.";
-    throw new AdminApiError(response.status, message);
+    throw new AdminApiError(
+      response.status,
+      message,
+      typeof record.code === "string" ? record.code : undefined,
+      typeof record.requestId === "string" ? record.requestId : undefined,
+    );
   }
   return payload as T;
 }
@@ -184,20 +195,36 @@ export const deleteDiscount = (id: number | string) =>
 /* ------------------------------- روش‌های ارسال ------------------------------- */
 
 export type ShippingMethodPayload = {
-  code?: string;
+  zone_id?: number;
+  method_id?: string;
   name_fa: string;
   name_en?: string;
+  description?: string | null;
   cost: string | number;
+  free_shipping_threshold?: string | number | null;
   estimated_days?: string | null;
   active?: boolean;
+  default?: boolean;
+  sort_order?: number | null;
+  regions?: string[] | string | null;
 };
 
-export const listShippingMethods = () => request<{ methods: AdminShippingMethod[] }>("/api/admin/shipping-methods");
-export const createShippingMethod = (payload: ShippingMethodPayload) => request<{ id: number }>("/api/admin/shipping-methods", jsonInit("POST", payload));
+export const listShippingMethods = () =>
+  request<{ methods: AdminShippingMethod[]; zones: ShippingZone[] }>("/api/admin/shipping-methods");
+export const createShippingMethod = (payload: ShippingMethodPayload) =>
+  request<{ id: number; zone_id: number }>("/api/admin/shipping-methods", jsonInit("POST", payload));
 export const updateShippingMethod = (id: number | string, payload: Partial<ShippingMethodPayload>) =>
   request<{ updated: boolean }>(`/api/admin/shipping-methods/${id}`, jsonInit("PATCH", payload));
-export const deleteShippingMethod = (id: number | string) =>
-  request<{ deleted: boolean }>(`/api/admin/shipping-methods/${id}`, { method: "DELETE" });
+export const deleteShippingMethod = (id: number | string, zoneId?: number) =>
+  request<{ deleted: boolean }>(
+    `/api/admin/shipping-methods/${id}${zoneId === undefined ? "" : `?zone_id=${zoneId}`}`,
+    { method: "DELETE" },
+  );
+export const seedDefaultShippingMethods = () =>
+  request<{ created: number; skipped: boolean; zone_id: number; names: string[] }>(
+    "/api/admin/shipping-methods/seed-defaults",
+    jsonInit("POST", {}),
+  );
 
 /* ------------------------------ مدیران فروشگاه ------------------------------ */
 

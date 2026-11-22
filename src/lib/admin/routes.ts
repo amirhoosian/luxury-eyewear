@@ -1,7 +1,8 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { assertSameOrigin } from "@/lib/api/security";
-import { DirectusError } from "@/lib/directus/server";
+import { AppError } from "@/lib/errors/messages";
+import { errorResponse } from "@/lib/errors/response";
 import { getAdminAccess, type AdminContext } from "./session";
 import { isWooCommerce } from "@/lib/woocommerce/env";
 import { getWooAdminAccess } from "@/lib/woocommerce/admin/guard";
@@ -55,24 +56,18 @@ export function jsonError(status: number, message: string): NextResponse {
 /** پیام خطای Directus/اکستنشن را به پاسخ شفاف کلاینت تبدیل می‌کند. */
 export async function forwardBackendError(response: Response): Promise<NextResponse> {
   const payload: unknown = await response.json().catch(() => null);
+  const record = payload && typeof payload === "object" ? (payload as Record<string, unknown>) : {};
+  const backendCode = typeof record.code === "string" ? record.code : undefined;
   const message =
-    payload && typeof payload === "object" && "errors" in payload
-      ? (payload as { errors?: { message?: string }[] }).errors?.[0]?.message
-      : (payload as { message?: string } | null)?.message;
-  return jsonError(response.status >= 400 ? response.status : 502, message ?? "درخواست به سرویس فروشگاه ناموفق بود.");
+    (record.errors && typeof record.errors === "object"
+      ? (record.errors as { message?: string }[])[0]?.message
+      : undefined) ??
+    (typeof record.message === "string" ? record.message : undefined) ??
+    "درخواست به سرویس فروشگاه ناموفق بود.";
+  return errorResponse(new AppError(message, { status: response.status, backendCode }));
 }
 
-/** پرتاب‌شدهٔ directusRequest (DirectusError) را به پاسخ کلاینت نگاشت می‌کند. */
+/** پرتاب‌شدهٔ directusRequest (DirectusError) یا WcApiError را به پاسخ کلاینت نگاشت می‌کند. */
 export function backendErrorResponse(error: unknown): NextResponse {
-  if (error instanceof DirectusError) return jsonError(error.status >= 400 ? error.status : 502, error.message);
-  // WcApiError carries a status too.
-  if (error && typeof error === "object" && "status" in error) {
-    const status = Number((error as { status?: number }).status);
-    if (Number.isFinite(status) && status >= 400) {
-      const message = error instanceof Error ? error.message : "درخواست به سرویس فروشگاه ناموفق بود.";
-      return jsonError(status, message);
-    }
-  }
-  console.error("Admin API error:", error);
-  return jsonError(502, "درخواست به سرویس فروشگاه ناموفق بود.");
+  return errorResponse(error, "درخواست به سرویس فروشگاه ناموفق بود.");
 }

@@ -143,6 +143,8 @@ export type AdminOrder = {
   shipping_address_snapshot: AdminShippingAddress | null;
   discount_code: string | null;
   shipping_method_name: string | null;
+  customer_note?: string | null;
+  location?: { latitude: number; longitude: number; source?: string | null } | null;
   paid_at: string | null;
   date_created: string;
   customer: AdminCustomerBrief | null;

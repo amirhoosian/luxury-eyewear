@@ -119,6 +119,7 @@ export type WooOrder = {
   payment_method?: string;
   payment_method_title?: string;
   transaction_id?: string;
+  meta_data?: { key: string; value: string }[];
 };
 
 export type WooCustomer = {
@@ -260,6 +261,22 @@ function mapOrderStatus(status: string | undefined): string {
 export function mapAdminOrder(row: WooOrder): AdminOrder {
   const billing = row.billing ?? {};
   const fullName = [billing.first_name, billing.last_name].filter(Boolean).join(" ").trim();
+  let location: AdminOrder["location"] = null;
+  try {
+    const raw = row.meta_data?.find((entry) => entry.key === "onyx_location")?.value;
+    if (raw) {
+      const parsed = JSON.parse(raw) as { latitude?: unknown; longitude?: unknown; source?: unknown };
+      if (typeof parsed.latitude === "number" && typeof parsed.longitude === "number") {
+        location = {
+          latitude: parsed.latitude,
+          longitude: parsed.longitude,
+          source: typeof parsed.source === "string" ? parsed.source : null,
+        };
+      }
+    }
+  } catch {
+    location = null;
+  }
   return {
     id: row.id,
     order_number: row.number ? `#${row.number}` : `#${row.id}`,
@@ -280,6 +297,8 @@ export function mapAdminOrder(row: WooOrder): AdminOrder {
     },
     discount_code: row.coupon_lines?.[0]?.code ?? null,
     shipping_method_name: row.shipping_lines?.[0]?.method_title ?? null,
+    customer_note: row.customer_note ?? null,
+    location,
     paid_at: row.date_paid ?? null,
     date_created: row.date_created ?? new Date().toISOString(),
     customer: row.customer_id
