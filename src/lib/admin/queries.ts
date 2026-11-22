@@ -1,5 +1,6 @@
 import "server-only";
 import { directusRequest } from "@/lib/directus/server";
+import { AppError } from "@/lib/errors/messages";
 import type { AdminContext } from "@/lib/admin/session";
 import type {
   AdminDiscount,
@@ -108,28 +109,82 @@ export function sanitizeProductPayload(role: AdminContext["role"], payload: Reco
   return clean;
 }
 
-/** تصاویر گالری محصول را با sort و is_main بازنویسی می‌کند (مالک و مدیر). */
-export async function replaceProductImages(token: string, productId: number, images: { image: string; alt_text_fa?: string | null; alt_text_en?: string | null }[]): Promise<void> {
-  const existing = await directusRequest<{ data: { id: number }[] }>(
-    `/items/product_images?filter[product_id][_eq]=${productId}&fields=id&limit=-1`,
+/**
+ * آپلود/مرتب‌سازی تصاویر گالری محصول.
+ *
+ * قرارداد حذف: تصاویر هرگز صرفاً به‌دلیل نبودن در آرایهٔ ارسالی حذف نمی‌شوند.
+ * فقط شناسه‌های صریح موجود در `removedImageIds` حذف می‌شوند و پیش از حذف،
+ * تعلق هر شناسه به همین محصول بررسی می‌شود. تصاویرِ ارسال‌نشده (partial
+ * payload) حفظ می‌شوند.
+ */
+export async function replaceProductImages(
+  token: string,
+  productId: number,
+  images: { image: string; alt_text_fa?: string | null; alt_text_en?: string | null }[],
+  removedImageIds: string[] = [],
+): Promise<void> {
+  const existingResponse = await directusRequest<
+    { data: { id: number; image: string; alt_text_fa?: string | null; alt_text_en?: string | null; is_main?: boolean | null }[] }
+  >(
+    `/items/product_images?filter[product_id][_eq]=${productId}&fields=id,image,alt_text_fa,alt_text_en,is_main&limit=-1`,
     { token },
   );
-  for (const row of existing.data) {
-    await directusRequest(`/items/product_images/${row.id}`, { token, method: "DELETE" });
+  const existing = existingResponse.data;
+  const existingIds = new Set(existing.map((row) => row.image));
+
+  // Ownership validation: never delete an image that belongs to another product.
+  const invalidRemoval = removedImageIds.find((id) => !existingIds.has(id));
+  if (invalidRemoval) {
+    throw new AppError("تصویر درخواستی برای حذف به این محصول تعلق ندارد.", { status: 403, code: "forbidden" });
   }
+
+  // Nothing to do: an empty payload with no explicit removals preserves the gallery.
+  if (images.length === 0 && removedImageIds.length === 0) return;
+
+  const removed = new Set(removedImageIds);
+  const existingMap = new Map(existing.map((row) => [row.image, row]));
+  const retained = new Set<number>();
+
   for (const [index, image] of images.entries()) {
-    await directusRequest("/items/product_images", {
-      token,
-      method: "POST",
-      body: {
-        product_id: productId,
-        image: image.image,
-        sort: index + 1,
-        alt_text_fa: image.alt_text_fa ?? null,
-        alt_text_en: image.alt_text_en ?? null,
-        is_main: index === 0,
-      },
-    });
+    if (removed.has(image.image)) continue;
+    const body = {
+      sort: index + 1,
+      alt_text_fa: image.alt_text_fa ?? null,
+      alt_text_en: image.alt_text_en ?? null,
+      is_main: index === 0,
+    };
+    const row = existingMap.get(image.image);
+    if (row) {
+      await directusRequest(`/items/product_images/${row.id}`, { token, method: "PATCH", body });
+      retained.add(row.id);
+    } else {
+      await directusRequest("/items/product_images", {
+        token,
+        method: "POST",
+        body: { product_id: productId, image: image.image, ...body },
+      });
+    }
+  }
+
+  // Omitted images are preserved. When a new main image is submitted, clear the
+  // stale main flag so the gallery keeps exactly one main image.
+  if (images.length > 0) {
+    for (const row of existing) {
+      if (!retained.has(row.id) && !removed.has(row.image) && row.is_main) {
+        await directusRequest(`/items/product_images/${row.id}`, {
+          token,
+          method: "PATCH",
+          body: { is_main: false },
+        });
+      }
+    }
+  }
+
+  // Delete only explicitly requested images (already ownership-validated).
+  for (const row of existing) {
+    if (removed.has(row.image)) {
+      await directusRequest(`/items/product_images/${row.id}`, { token, method: "DELETE" });
+    }
   }
 }
 

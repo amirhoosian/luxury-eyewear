@@ -1,5 +1,6 @@
 import "server-only";
 import { wcRequest } from "@/lib/woocommerce/client";
+import { AppError } from "@/lib/errors/messages";
 import type {
   AdminCustomerProfile,
   AdminDiscount,
@@ -19,6 +20,7 @@ import {
   mapVariations,
   type WooCoupon,
   type WooCustomer,
+  type WooImage,
   type WooOrder,
   type WooProduct,
   type WooTerm,
@@ -106,7 +108,7 @@ export type WooProductInput = {
   short_description?: string | null;
   categories?: { id: number }[];
   brands?: { id: number }[];
-  images?: { id: number }[];
+  images?: { id: number; alt?: string }[];
   manage_stock?: boolean;
   stock_quantity?: number;
   stock_status?: "instock" | "outofstock" | "onbackorder";
@@ -128,6 +130,98 @@ export async function updateAdminProduct(actor: AdminActor, id: string, input: P
     ? await wcRequest<WooVariation[]>(`/products/${encodeURIComponent(id)}/variations`, { query: { per_page: 100 } }).catch(() => [])
     : [];
   return mapAdminProduct(updated, variations);
+}
+
+/* ---------------------------- product gallery ----------------------------- */
+
+export type WooProductImageInput = { image: string; alt_text_fa?: string | null; alt_text_en?: string | null };
+export type WooProductImageUpdate = { id: number; alt?: string };
+
+/**
+ * Compute the final WooCommerce gallery for a product without ever deleting an
+ * image merely because it was omitted from the payload.
+ *
+ * - `images` is the gallery submitted by the admin form; it may be partial.
+ * - Existing images omitted from a partial payload are appended, not deleted.
+ * - Only ids in `removedImageIds` are deleted, and every id is validated
+ *   against the product's current images first.
+ * - An empty gallery with no explicit removals authorizes no change.
+ */
+export function planWooProductImages(
+  currentImages: WooImage[],
+  images: WooProductImageInput[],
+  removedImageIds: string[],
+): { changed: false } | { changed: true; images: WooProductImageUpdate[] } {
+  const currentIds = new Set(currentImages.map((image) => String(image.id)));
+  const invalidRemoval = removedImageIds.find((id) => !currentIds.has(id));
+  if (invalidRemoval) {
+    throw new AppError("تصویر درخواستی برای حذف به این محصول تعلق ندارد.", { status: 403, code: "forbidden" });
+  }
+
+  const removed = new Set(removedImageIds);
+  const existingById = new Map(currentImages.map((image) => [String(image.id), image]));
+
+  const seen = new Set<string>();
+  const desired = images
+    .map((image) => {
+      const id = Number(image.image);
+      const alt = image.alt_text_fa === undefined
+        ? existingById.get(String(id))?.alt ?? undefined
+        : image.alt_text_fa ?? "";
+      return { id, alt };
+    })
+    .filter((image) => {
+      if (!Number.isInteger(image.id) || image.id <= 0) return false;
+      const key = String(image.id);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+  if (desired.length === 0 && removed.size === 0) return { changed: false };
+
+  const desiredIds = new Set(desired.map((image) => String(image.id)));
+  const omittedCurrent = currentImages.filter(
+    (image) => !desiredIds.has(String(image.id)) && !removed.has(String(image.id)),
+  );
+
+  let ordered: WooProductImageUpdate[];
+  if (omittedCurrent.length === 0) {
+    // Complete payload: honour the submitted order exactly.
+    ordered = desired.filter((image) => !removed.has(String(image.id)));
+  } else {
+    // Partial payload: keep the current gallery (and its main image), then
+    // append newly uploaded images at the end.
+    const existingDesired = desired.filter((image) => currentIds.has(String(image.id)));
+    const newDesired = desired.filter((image) => !currentIds.has(String(image.id)));
+    ordered = [
+      ...existingDesired,
+      ...omittedCurrent.map((image) => ({ id: image.id, alt: image.alt ?? undefined })),
+      ...newDesired,
+    ].filter((image) => !removed.has(String(image.id)));
+  }
+
+  return {
+    changed: true,
+    images: ordered.map((image) => (image.alt === undefined ? { id: image.id } : { id: image.id, alt: image.alt })),
+  };
+}
+
+/**
+ * Fetch the product's current images and compute the update payload. This
+ * performs no writes: the caller sends the result together with the product
+ * fields so a failed product update cannot partially destroy the gallery.
+ */
+export async function resolveAdminProductImages(
+  id: string,
+  images: WooProductImageInput[],
+  removedImageIds: string[],
+): Promise<WooProductImageUpdate[] | undefined> {
+  const current = await wcRequest<WooProduct>(`/products/${encodeURIComponent(id)}`, {
+    query: { _fields: "id,images" },
+  });
+  const plan = planWooProductImages(current.images ?? [], images, removedImageIds);
+  return plan.changed ? plan.images : undefined;
 }
 
 export async function archiveAdminProduct(actor: AdminActor, id: string): Promise<void> {

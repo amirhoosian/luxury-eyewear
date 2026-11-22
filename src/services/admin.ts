@@ -104,7 +104,7 @@ export const updateProduct = (id: string | number, payload: ProductPayload) =>
 export const archiveProduct = (id: string | number) =>
   request<{ archived: boolean }>(`/api/admin/products/${id}`, { method: "DELETE" });
 
-export const uploadImage = async (file: File): Promise<{ fileId: string }> => {
+export const uploadImage = async (file: File): Promise<{ fileId: string; url?: string }> => {
   const form = new FormData();
   form.set("file", file);
   const response = await fetch("/api/admin/uploads", { method: "POST", body: form });
@@ -115,7 +115,7 @@ export const uploadImage = async (file: File): Promise<{ fileId: string }> => {
       : "آپلود فایل ناموفق بود.";
     throw new AdminApiError(response.status, message);
   }
-  return payload as { fileId: string };
+  return payload as { fileId: string; url?: string };
 };
 
 export const adjustInventory = (body: { product_id: number; variant_id?: number | null; quantity_change: number; reason: string }) =>

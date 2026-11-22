@@ -5,7 +5,7 @@ import ProductImage from "@/components/ProductImage";
 import { uploadImage } from "@/services/admin";
 import { Trash } from "@phosphor-icons/react";
 
-export type GalleryImage = { image: string; alt_text_fa: string | null; alt_text_en: string | null };
+export type GalleryImage = { image: string; src?: string | null; alt_text_fa: string | null; alt_text_en: string | null };
 
 const MAX_FILE_SIZE = 8 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"];
@@ -14,10 +14,12 @@ const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "im
  * مدیریت تصاویر گالری محصول: آپلود (فقط مالک)، پیش‌نمایش، حذف و جابه‌جایی.
  * تصویر نخست به‌عنوان تصویر اصلی ذخیره می‌شود.
  */
-export default function ProductImages({ images, onChange, canUpload }: {
+export default function ProductImages({ images, onChange, canUpload, onRemove }: {
   images: GalleryImage[];
   onChange: (images: GalleryImage[]) => void;
   canUpload: boolean;
+  /** Called when the admin explicitly removes an image (used to track deletions). */
+  onRemove?: (image: GalleryImage) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -43,8 +45,8 @@ export default function ProductImages({ images, onChange, canUpload }: {
     try {
       const uploaded: GalleryImage[] = [];
       for (const file of accepted) {
-        const { fileId } = await uploadImage(file);
-        uploaded.push({ image: fileId, alt_text_fa: null, alt_text_en: null });
+        const { fileId, url } = await uploadImage(file);
+        uploaded.push({ image: fileId, src: url ?? null, alt_text_fa: null, alt_text_en: null });
       }
       onChange([...images, ...uploaded]);
     } catch (cause) {
@@ -64,6 +66,10 @@ export default function ProductImages({ images, onChange, canUpload }: {
   };
 
   const remove = (index: number) => {
+    const target = images[index];
+    if (!target) return;
+    // Explicit deletion only: the form forwards this id to the backend.
+    onRemove?.(target);
     onChange(images.filter((_, current) => current !== index));
   };
 
@@ -98,7 +104,7 @@ export default function ProductImages({ images, onChange, canUpload }: {
           {images.map((image, index) => (
             <li key={`${image.image}-${index}`} className="admin-image-item">
               <span className="admin-image-thumb">
-                <ProductImage src={`/api/assets/${image.image}`} alt={image.alt_text_fa ?? "تصویر محصول"} fill sizes="96px" />
+                <ProductImage src={image.src ?? `/api/assets/${image.image}`} alt={image.alt_text_fa ?? "تصویر محصول"} fill sizes="96px" />
               </span>
               <span className="admin-image-controls">
                 {index === 0 && <small className="admin-image-main-tag">تصویر اصلی</small>}
