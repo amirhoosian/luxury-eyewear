@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import EditorialBanner from "@/components/home/EditorialBanner";
 import HomeCatalog from "@/components/home/HomeCatalog";
-import BrandStrip from "@/components/home/BrandStrip";
 
 import CatalogOverlayProvider from "@/components/home/CatalogOverlayProvider";
 import HeroVideo from "@/components/hero/HeroVideo";
@@ -16,9 +15,6 @@ export default function Home() {
       <div className="page-flow">
         <Suspense fallback={<div className="collection-section shell"><p className="form-message" role="status">در حال خواندن کلکسیون…</p></div>}>
           <HomeCatalog />
-        </Suspense>
-        <Suspense fallback={null}>
-          <BrandStrip />
         </Suspense>
         <TryOnTeaser />
         <EditorialBanner />

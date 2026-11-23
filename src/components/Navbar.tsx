@@ -13,7 +13,6 @@ import {
   SquaresFour,
   Storefront,
   Sun,
-  Tag,
   User,
   X,
 } from "@phosphor-icons/react";
@@ -28,7 +27,6 @@ import { useSession } from "@/context/SessionContext";
 const links = [
   { href: "/products", label: "فروشگاه", icon: <Storefront size={18} weight="regular" aria-hidden="true" /> },
   { href: "/#collection", label: "کلکسیون", icon: <SquaresFour size={18} weight="regular" aria-hidden="true" /> },
-  { href: "/#categories", label: "برندها", icon: <Tag size={18} weight="regular" aria-hidden="true" /> },
   { href: "/#contact", label: "تماس با ما", icon: <Phone size={18} weight="regular" aria-hidden="true" /> },
 ];
 
