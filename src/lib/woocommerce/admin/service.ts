@@ -326,7 +326,19 @@ export async function listAdminOrders(
   const page = Math.max(params.page ?? 1, 1);
   const query: Record<string, string | number> = { per_page: perPage, page, orderby: "date", order: "desc", _fields: ORDER_FIELDS };
   if (params.query?.trim()) query.search = params.query.trim();
-  if (params.status) query.status = params.status;
+  if (params.status) {
+    // ONYX filter values → WooCommerce core statuses. Fulfilment-only stages
+    // (shipped/ready) are shown in the list via the derived stage.
+    const statusMap: Record<string, string> = {
+      pending_payment: "pending",
+      payment_review: "on-hold",
+      paid: "processing",
+      processing: "processing",
+      shipped: "processing",
+      delivered: "completed",
+    };
+    query.status = statusMap[params.status] ?? params.status;
+  }
   const orders = await wcRequest<WooOrder[]>("/orders", { query });
   return { orders: orders.map(mapAdminOrder), total: orders.length };
 }

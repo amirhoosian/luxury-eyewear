@@ -781,3 +781,40 @@ img.tryon-preview { position: absolute; inset: 0; transform: none; }
 .cart-toast.is-error > svg { color: var(--color-error); }
 @keyframes cart-toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @media (max-width: 560px) { .cart-toast { bottom: 14px; } }
+
+/* --------------------- تسویه‌حساب: چندآدرسی و وضعیت سفارش --------------------- */
+.shipping-option-main { display: flex; flex: 1; align-items: center; gap: 12px; cursor: pointer; }
+.shipping-option-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; }
+.shipping-option-actions .danger, .text-link.danger { color: var(--color-error); }
+.address-form-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.address-form-heading strong { color: var(--color-page-text); font-weight: 400; font-size: 13px; }
+.order-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 10px; }
+.order-status-message { margin: 8px 0 10px; color: var(--color-text-muted); font-size: 12px; line-height: 1.9; }
+.order-status.status-awaiting_payment, .order-status.status-pending { background: color-mix(in srgb, var(--color-error) 12%, transparent); color: var(--color-error); }
+.order-status.status-payment_review, .order-status.status-payment_rejected { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-strong); }
+.order-status.status-preparing, .order-status.status-ready_to_ship { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-strong); }
+.account-order-address { margin: 12px 0; padding: 13px 15px; border: 1px solid var(--color-border); }
+.account-order-address strong { font-weight: 400; }
+.account-order-address p { margin: 6px 0 0; color: var(--color-text-muted); font-size: 11px; line-height: 2; }
+
+/* --------------------------- صفحهٔ پرداخت و ارسال رسید --------------------------- */
+.order-payment { display: flex; flex-direction: column; gap: 20px; }
+.order-payment-head { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+.order-payment-head h2 { margin: 6px 0 0; font-size: clamp(24px, 3vw, 34px); font-weight: 350; letter-spacing: -.04em; }
+.order-payment-status { margin: 0; padding: 12px 15px; border-right: 2px solid var(--accent); background: var(--accent-soft); color: var(--color-page-text); font-size: 12px; line-height: 2; }
+.order-payment-amount { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border: 1px solid var(--color-border); }
+.order-payment-amount span { color: var(--color-text-muted); font-size: 10px; }
+.order-payment-amount strong { color: var(--accent-strong); font-size: 22px; font-weight: 400; }
+.order-payment-amount small { color: var(--color-text-muted); font-size: 10px; }
+.order-payment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.payment-card-panel, .payment-upload-panel, .payment-status-panel { padding: 18px; border: 1px solid var(--color-border); }
+.payment-card-panel h3, .payment-upload-panel h3, .payment-status-panel h3 { margin: 0 0 14px; font-size: 15px; font-weight: 400; }
+.payment-card-title { margin: 0 0 12px; color: var(--color-page-text); font-weight: 400; }
+.payment-account { margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--color-border); }
+.payment-account-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 0; color: var(--color-text-muted); font-size: 11px; }
+.payment-account-value { display: inline-flex; align-items: center; gap: 8px; color: var(--color-page-text); }
+.payment-instructions { margin: 8px 0 0; color: var(--color-text-muted); font-size: 11px; line-height: 2; white-space: pre-line; }
+.payment-upload-form { display: flex; flex-direction: column; gap: 14px; }
+.payment-status-panel { grid-column: 1 / -1; }
+.payment-history { margin-top: 12px; }
+@media (max-width: 760px) { .order-payment-grid { grid-template-columns: 1fr; } }

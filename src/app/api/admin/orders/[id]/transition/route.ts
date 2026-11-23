@@ -1,14 +1,16 @@
 import { NextResponse } from "next/server";
 import { backendErrorResponse, guardAdmin, jsonError } from "@/lib/admin/routes";
 import { isWooCommerce } from "@/lib/woocommerce/env";
-import { updateOrderStatus, type AdminActor } from "@/lib/woocommerce/admin/service";
+import type { AdminActor } from "@/lib/woocommerce/admin/service";
+import { transitionWooOrder } from "@/lib/woocommerce/admin/order-flow";
 import { directusRequest } from "@/lib/directus/server";
 import { getAdminOrder as getDirectusOrder } from "@/lib/admin/queries";
 import { allowedOrderTransitions, orderTransitionLabels } from "@/lib/admin/labels";
+import type { OrderStage } from "@/lib/orders/lifecycle";
 
 /**
  * تغییر وضعیت سفارش.
- * - WooCommerce: محدود به گذارهای مجاز هستهٔ Woo (pending→processing→completed …).
+ * - WooCommerce: گذارهای چرخهٔ ONYX (پرداخت و ارسال جدا) + تاریخچه.
  * - Directus: گذارهای تحت کنترل اکستنشن.
  */
 
@@ -18,9 +20,7 @@ function actor(ctx: { role: string; userId: string; email: string }): AdminActor
   return { id: ctx.userId, email: ctx.email, role: ctx.role === "owner" ? "super_admin" : "manager" };
 }
 
-// WooCommerce core status transitions are validated against this allow-list of
-// known statuses; Woo itself enforces the legal transition graph.
-const validOrderStatuses = ["pending", "processing", "on-hold", "completed", "cancelled", "refunded", "failed"];
+const wooStages: OrderStage[] = ["preparing", "ready_to_ship", "shipped", "delivered", "cancelled"];
 
 export async function POST(request: Request, context: RouteContext) {
   const guard = await guardAdmin(request);
@@ -32,10 +32,9 @@ export async function POST(request: Request, context: RouteContext) {
 
   try {
     if (isWooCommerce()) {
-      // We trust Woo's own transition rules; validate the target is a known status.
-      if (!validOrderStatuses.includes(status)) return jsonError(400, "وضعیت درخواستی نامعتبر است.");
-      await updateOrderStatus(actor(guard.ctx), id, status);
-      return NextResponse.json({ data: { status } });
+      if (!wooStages.includes(status as OrderStage)) return jsonError(400, "وضعیت درخواستی نامعتبر است.");
+      const order = await transitionWooOrder(actor(guard.ctx), id, status as OrderStage);
+      return NextResponse.json({ data: order });
     }
 
     if (!orderTransitionLabels[status]) return jsonError(400, "وضعیت درخواستی نامعتبر است.");

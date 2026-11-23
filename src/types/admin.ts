@@ -137,6 +137,12 @@ export type AdminOrder = {
   id: number;
   order_number: string;
   status: string;
+  /** ONYX lifecycle stage (payment + fulfilment combined). */
+  stage?: string;
+  stage_label?: string;
+  stage_message?: string;
+  payment_status?: string;
+  fulfillment_status?: string;
   currency: string;
   subtotal: string;
   discount_total: string;
@@ -154,6 +160,14 @@ export type AdminOrder = {
   payments?: AdminOrderPayment[];
   shipments?: AdminOrderShipment[];
   refunds?: AdminOrderRefund[];
+  tracking?: { carrier_name: string; tracking_number: string; shipped_at: string | null } | null;
+  history?: {
+    at: string;
+    kind: string;
+    from: string | null;
+    to: string;
+    actor: string;
+  }[];
 };
 
 export type AdminShippingAddress = {
@@ -165,6 +179,12 @@ export type AdminShippingAddress = {
   address_line1?: string;
   address_line2?: string | null;
   postal_code?: string;
+  building_number?: string | null;
+  unit_number?: string | null;
+  neighborhood?: string | null;
+  instructions?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
 };
 
 export type AdminPaymentQueueItem = {

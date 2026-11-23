@@ -1,13 +1,20 @@
 import { NextResponse } from "next/server";
 import { backendErrorResponse, guardAdmin, jsonError } from "@/lib/admin/routes";
 import { directusRequest } from "@/lib/directus/server";
+import { isWooCommerce } from "@/lib/woocommerce/env";
+import type { AdminActor } from "@/lib/woocommerce/admin/service";
+import { reviewWooPayment } from "@/lib/woocommerce/admin/order-flow";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
+function actor(ctx: { role: string; userId: string; email: string }): AdminActor {
+  return { id: ctx.userId, email: ctx.email, role: ctx.role === "owner" ? "super_admin" : "manager" };
+}
+
 /**
  * تصمیم نهایی دربارهٔ پرداخت کارت‌به‌کارت: تأیید یا رد با ذکر دلیل.
- * منطق و ضبط reviewed_by/reviewed_at سمت اکستنشن انجام می‌شود؛ این مسیر
- * فقط ورودی را اعتبارسنجی و ارسال می‌کند.
+ * - WooCommerce: شناسهٔ سفارش است؛ پرداخت، وضعیت آماده‌سازی و تاریخچه به‌روزرسانی می‌شود.
+ * - Directus: منطق در اکستنشن eyewear-commerce است.
  */
 export async function POST(request: Request, context: RouteContext) {
   const guard = await guardAdmin(request);
@@ -19,11 +26,22 @@ export async function POST(request: Request, context: RouteContext) {
   if (decision === "reject" && !body?.rejection_reason?.trim()) {
     return jsonError(400, "برای رد پرداخت، ذکر دلیل الزامی است.");
   }
-  const payload =
-    decision === "approve"
-      ? { decision: "approve" }
-      : { decision: "reject", rejection_reason: body?.rejection_reason?.trim() };
+
   try {
+    if (isWooCommerce()) {
+      const order = await reviewWooPayment(
+        actor(guard.ctx),
+        id,
+        decision,
+        decision === "reject" ? body?.rejection_reason : undefined,
+      );
+      return NextResponse.json({ data: order });
+    }
+
+    const payload =
+      decision === "approve"
+        ? { decision: "approve" }
+        : { decision: "reject", rejection_reason: body?.rejection_reason?.trim() };
     const response = await directusRequest<{ data: unknown }>(
       `/eyewear-commerce/payments/${encodeURIComponent(id)}/review`,
       { token: guard.ctx.token, method: "POST", body: payload },

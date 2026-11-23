@@ -88,29 +88,53 @@ describe("WooCommerce customer address", () => {
     expect(mapCustomerAddress({ id: 7, email: "x@example.com" })).toBeNull();
   });
 
+  it("does not resurrect a deleted last address from the native shipping mirror", () => {
+    expect(
+      mapCustomerAddress({
+        id: 7,
+        email: "x@example.com",
+        shipping: {
+          first_name: "علی",
+          last_name: "رضایی",
+          address_1: "خیابان ولیعصر، پلاک ۱۰",
+          city: "تهران",
+          state: "تهران",
+          postcode: "1234567890",
+          country: "IR",
+          phone: "09121234567",
+        },
+        meta_data: [{ key: "onyx_addresses", value: JSON.stringify({ version: 1, addresses: [] }) }],
+      }),
+    ).toBeNull();
+  });
+
   it("persists the address and coordinates", async () => {
     mockWc.mockImplementation((async (path: string) => {
       if (path === "/customers/7") return customer;
       return {};
     }) as never);
 
-    const saved = await saveWooCustomerAddress("7", {
+    const result = await saveWooCustomerAddress("7", {
       recipient_name: "علی رضایی",
       phone: "09121234567",
       province: "تهران",
       city: "تهران",
+      neighborhood: "سعادت‌آباد",
       address_line1: "خیابان ولیعصر، پلاک ۱۰",
+      building_number: "10",
+      unit_number: "3",
       postal_code: "1234567890",
       latitude: 35.6892,
       longitude: 51.389,
       location_source: "gps",
     });
 
-    expect(saved.latitude).toBe(35.6892);
+    expect(result.address.latitude).toBe(35.6892);
+    expect(result.addresses).toHaveLength(1);
     const put = mockWc.mock.calls.find(([path, options]) => path === "/customers/7" && (options as { method?: string })?.method === "PUT");
     const body = (put?.[1] as { body: { shipping: Record<string, string>; meta_data: { key: string; value: string }[] } }).body;
     expect(body.shipping.address_1).toBe("خیابان ولیعصر، پلاک ۱۰");
-    expect(body.meta_data.some((entry) => entry.key === "onyx_address")).toBe(true);
+    expect(body.meta_data.some((entry) => entry.key === "onyx_addresses")).toBe(true);
   });
 
   it("rejects an invalid address with a 400", async () => {

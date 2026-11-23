@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { useSession } from "@/context/SessionContext";
 import { formatPrice, toPersianDigits } from "@/utils/format";
@@ -45,6 +46,9 @@ const emptyDraft: AddressDraft = {
 };
 
 const emptyDraftErrors: Partial<Record<keyof AddressDraft, string>> = {};
+
+const SELECTED_ADDRESS_STORAGE_KEY = "onyx-checkout-address-id";
+const SELECTED_SHIPPING_STORAGE_KEY = "onyx-checkout-shipping-id";
 
 function validateDraft(draft: AddressDraft): Partial<Record<keyof AddressDraft, string>> {
   const errors: Partial<Record<keyof AddressDraft, string>> = {};
@@ -93,10 +97,13 @@ function legacyToShipping(rows: Record<string, unknown>[]): ShippingMethod[] {
 
 export default function CheckoutContent() {
   const { status, user } = useSession();
-  const { cart, serverCartActive, subtotal } = useCart();
+  const { cart, serverCartActive, subtotal, clearCart } = useCart();
+  const router = useRouter();
   const [backend, setBackend] = useState<"directus" | "woocommerce" | null>(null);
   const [addresses, setAddresses] = useState<CommerceAddress[] | null>(null);
   const [selectedAddressId, setSelectedAddressId] = useState<number | null>(null);
+  const [editingAddressId, setEditingAddressId] = useState<number | null>(null);
+  const [isSavingAddress, setIsSavingAddress] = useState(false);
   const [shippingMethods, setShippingMethods] = useState<ShippingMethod[]>([]);
   const [shippingMethodId, setShippingMethodId] = useState<number | null>(null);
   const [shippingQuoteLoaded, setShippingQuoteLoaded] = useState(false);
@@ -107,7 +114,13 @@ export default function CheckoutContent() {
   const [draft, setDraft] = useState<AddressDraft>(emptyDraft);
   const [draftErrors, setDraftErrors] = useState<Partial<Record<keyof AddressDraft, string>>>(emptyDraftErrors);
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
-  const [placedOrder, setPlacedOrder] = useState<{ orderNumber: string; total: string; status: string } | null>(null);
+  const [placedOrder, setPlacedOrder] = useState<{
+    orderId: string;
+    orderNumber: string;
+    total: string;
+    status: string;
+    paymentUrl: string;
+  } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Resolve the active backend at request time (the layout is statically
@@ -136,7 +149,27 @@ export default function CheckoutContent() {
       if (response?.ok) {
         const list: CommerceAddress[] = Array.isArray(payload?.data) ? payload.data : [];
         setAddresses(list);
-        setSelectedAddressId(list.find((address) => address.is_default)?.id ?? list[0]?.id ?? null);
+        let storedId: number | null = null;
+        try {
+          const raw = window.localStorage.getItem(SELECTED_ADDRESS_STORAGE_KEY);
+          const parsed = raw ? Number(raw) : null;
+          if (parsed !== null && Number.isSafeInteger(parsed)) storedId = parsed;
+        } catch {
+          storedId = null;
+        }
+        const preferred =
+          list.find((address) => address.id === storedId) ??
+          list.find((address) => address.is_default) ??
+          list[0] ??
+          null;
+        setSelectedAddressId(preferred?.id ?? null);
+        if (preferred) {
+          try {
+            window.localStorage.setItem(SELECTED_ADDRESS_STORAGE_KEY, String(preferred.id));
+          } catch {
+            // Storage can be unavailable (private mode); selection still works.
+          }
+        }
         if (list.length === 0) setShowAddressForm(true);
       }
     })();
@@ -192,7 +225,27 @@ export default function CheckoutContent() {
         if (response.ok && Array.isArray(payload?.methods)) {
           const list = payload.methods as ShippingMethod[];
           setShippingMethods(list);
-          setShippingMethodId(payload.default_method_id ?? list[0]?.id ?? null);
+          let storedMethodId: number | null = null;
+          try {
+            const raw = window.localStorage.getItem(SELECTED_SHIPPING_STORAGE_KEY);
+            const parsed = raw ? Number(raw) : null;
+            if (parsed !== null && Number.isSafeInteger(parsed)) storedMethodId = parsed;
+          } catch {
+            storedMethodId = null;
+          }
+          const preferred =
+            list.find((method) => method.id === storedMethodId) ??
+            list.find((method) => method.id === payload.default_method_id) ??
+            list[0] ??
+            null;
+          setShippingMethodId(preferred?.id ?? null);
+          if (preferred) {
+            try {
+              window.localStorage.setItem(SELECTED_SHIPPING_STORAGE_KEY, String(preferred.id));
+            } catch {
+              // Ignore storage failures.
+            }
+          }
           setShippingError(typeof payload.message === "string" ? payload.message : null);
         } else if (response.status === 503) {
           // Directus fallback: keep the existing commerce endpoint working.
@@ -200,7 +253,7 @@ export default function CheckoutContent() {
           const legacy = await legacyResponse?.json().catch(() => null);
           const list = legacyToShipping(Array.isArray(legacy?.data) ? legacy.data : []);
           setShippingMethods(list);
-          setShippingMethodId(list[0]?.id ?? null);
+          setShippingMethodId(list.find((method) => method.is_default)?.id ?? list[0]?.id ?? null);
           setShippingError(list.length > 0 ? null : "برای آدرس انتخاب‌شده روش ارسال فعالی وجود ندارد.");
         } else {
           setShippingMethods([]);
@@ -266,7 +319,8 @@ export default function CheckoutContent() {
           <p>مبلغ کل: {formatPrice(Number(placedOrder.total))} — وضعیت: در انتظار پرداخت</p>
           <p className="demo-note">پرداخت این سفارش از طریق انتقال بانکی و تأیید کارشناس فروشگاه انجام می‌شود؛ هیچ پرداخت آنلاینی در این مرحله انجام نشده است.</p>
           <div className="checkout-success-actions">
-            <Link className="button button-light" href="/account/orders">سفارش‌های من</Link>
+            <Link className="button button-light" href={placedOrder.paymentUrl}>پرداخت و ارسال رسید</Link>
+            <Link className="text-link" href="/account/orders">سفارش‌های من</Link>
             <Link className="text-link" href="/products">ادامه خرید</Link>
           </div>
         </div>
@@ -310,8 +364,101 @@ export default function CheckoutContent() {
     (shippingQuoteLoaded && shippingMethods.length === 0) ||
     !selectedAddress;
 
+  const selectAddress = (addressId: number) => {
+    setSelectedAddressId(addressId);
+    try {
+      window.localStorage.setItem(SELECTED_ADDRESS_STORAGE_KEY, String(addressId));
+    } catch {
+      // Storage can be unavailable; selection still applies for this visit.
+    }
+  };
+
+  const selectShipping = (methodId: number) => {
+    setShippingMethodId(methodId);
+    try {
+      window.localStorage.setItem(SELECTED_SHIPPING_STORAGE_KEY, String(methodId));
+    } catch {
+      // Ignore storage failures.
+    }
+  };
+
+  const startCreateAddress = () => {
+    setEditingAddressId(null);
+    setDraft(emptyDraft);
+    setDraftErrors(emptyDraftErrors);
+    setShowAddressForm(true);
+    setMessage(null);
+  };
+
+  const startEditAddress = (address: CommerceAddress) => {
+    setEditingAddressId(address.id);
+    setDraft({
+      recipient_name: address.recipient_name,
+      phone: address.phone,
+      province: address.province ?? "",
+      city: address.city,
+      neighborhood: address.neighborhood ?? "",
+      address_line1: address.address_line1,
+      building_number: address.building_number ?? "",
+      unit_number: address.unit_number ?? "",
+      postal_code: address.postal_code,
+      instructions: address.instructions ?? "",
+      latitude: address.latitude ?? null,
+      longitude: address.longitude ?? null,
+      location_source: address.location_source ?? null,
+    });
+    setDraftErrors(emptyDraftErrors);
+    setShowAddressForm(true);
+    setMessage(null);
+  };
+
+  const cancelAddressEdit = () => {
+    setShowAddressForm(false);
+    setEditingAddressId(null);
+    setDraft(emptyDraft);
+    setDraftErrors(emptyDraftErrors);
+    setMessage(null);
+  };
+
+  const removeAddress = async (address: CommerceAddress) => {
+    if (!window.confirm(`آدرس «${address.recipient_name} — ${address.city}» حذف شود؟`)) return;
+    try {
+      const response = await fetch(`/api/commerce/addresses/${address.id}`, { method: "DELETE" }).catch(() => null);
+      const payload = await response?.json().catch(() => null);
+      if (!response?.ok) {
+        setMessage({
+          kind: "error",
+          text: toUserMessage(payload, "حذف آدرس ممکن نشد؛ لطفاً دوباره تلاش کنید."),
+        });
+        return;
+      }
+      const list: CommerceAddress[] = Array.isArray(payload?.data) ? payload.data : [];
+      setAddresses(list);
+      if (list.length === 0) {
+        setShowAddressForm(true);
+        setEditingAddressId(null);
+        setSelectedAddressId(null);
+        try {
+          window.localStorage.removeItem(SELECTED_ADDRESS_STORAGE_KEY);
+        } catch {
+          // Ignore storage failures.
+        }
+      }
+      if (selectedAddressId === address.id && list.length > 0) {
+        const next = list.find((entry) => entry.is_default) ?? list[0] ?? null;
+        setSelectedAddressId(next?.id ?? null);
+        if (next) selectAddress(next.id);
+      }
+      if (editingAddressId === address.id) cancelAddressEdit();
+      setMessage({ kind: "success", text: "آدرس حذف شد." });
+    } catch {
+      setMessage({ kind: "error", text: "حذف آدرس ممکن نشد؛ اتصال اینترنت را بررسی کنید." });
+    }
+  };
+
   const saveAddress = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSavingAddress) return;
     const errors = validateDraft(draft);
     setDraftErrors(errors);
     if (Object.keys(errors).length > 0) return;
@@ -334,28 +481,49 @@ export default function CheckoutContent() {
       return;
     }
 
-    const response = await fetch("/api/commerce/addresses", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...draft,
-        phone,
-        postal_code: postal,
-        location_source: draft.location_source ?? (draft.latitude !== null ? "manual" : null),
-        country: "ایران",
-        is_default: (addresses?.length ?? 0) === 0,
-      }),
-    }).catch(() => null);
+    setIsSavingAddress(true);
+    setMessage(null);
+    const editing = editingAddressId !== null;
+    const response = await fetch(
+      editing ? `/api/commerce/addresses/${editingAddressId}` : "/api/commerce/addresses",
+      {
+        method: editing ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...draft,
+          phone,
+          postal_code: postal,
+          location_source: draft.location_source ?? (draft.latitude !== null ? "manual" : null),
+          country: "ایران",
+          is_default: (addresses?.length ?? 0) === 0,
+        }),
+      },
+    ).catch(() => null);
+    setIsSavingAddress(false);
+
     if (response?.ok) {
       const payload = await response.json().catch(() => null);
-      const created = payload?.data as CommerceAddress | undefined;
-      if (created) {
-        setAddresses((current) => [created, ...(current ?? [])]);
-        setSelectedAddressId(created.id);
+      const saved = payload?.data as CommerceAddress | undefined;
+      if (Array.isArray(payload?.addresses)) {
+        setAddresses(payload.addresses as CommerceAddress[]);
+      } else {
+        setAddresses((current) => {
+          if (!saved) return current ?? [];
+          const exists = (current ?? []).some((address) => address.id === saved.id);
+          return exists
+            ? (current ?? []).map((address) => (address.id === saved.id ? saved : address))
+            : [saved, ...(current ?? [])];
+        });
       }
+      if (saved) selectAddress(saved.id);
       setShowAddressForm(false);
+      setEditingAddressId(null);
       setDraft(emptyDraft);
-      setMessage(null);
+      setDraftErrors(emptyDraftErrors);
+      setMessage({
+        kind: "success",
+        text: editing ? "آدرس با موفقیت ویرایش شد." : "آدرس جدید ذخیره شد و برای این سفارش انتخاب شد.",
+      });
       return;
     }
     const payload = await response?.json().catch(() => null);
@@ -403,12 +571,34 @@ export default function CheckoutContent() {
         discount_code: discountCode.trim() || undefined,
       }),
     }).catch(() => null);
-    setIsSubmitting(false);
     const payload = await response?.json().catch(() => null);
     if (response?.ok && payload?.data) {
-      setPlacedOrder({ orderNumber: payload.data.order_number, total: payload.data.total, status: payload.data.status });
+      const orderId = String(payload.data.order_id ?? "");
+      const paymentUrl =
+        typeof payload.data.payment_url === "string" && payload.data.payment_url
+          ? payload.data.payment_url
+          : orderId
+            ? `/account/orders/${orderId}/pay`
+            : "/account/orders";
+      setPlacedOrder({
+        orderId,
+        orderNumber: payload.data.order_number,
+        total: payload.data.total,
+        status: payload.data.status,
+        paymentUrl,
+      });
+      // The order exists; empty the cart so a refresh cannot place it twice.
+      // Woo returns an order id and owns the payment page; Directus keeps the
+      // previous inline success screen.
+      if (orderId) {
+        await clearCart().catch(() => undefined);
+        router.push(paymentUrl);
+      } else {
+        setIsSubmitting(false);
+      }
       return;
     }
+    setIsSubmitting(false);
     setMessage({
       kind: "error",
       text: toUserMessage(payload, "ثبت سفارش ممکن نشد؛ لطفاً دوباره تلاش کنید."),
@@ -447,23 +637,35 @@ export default function CheckoutContent() {
             {addresses && addresses.length > 0 && (
               <div className="address-options">
                 {addresses.map((address) => (
-                  <label className={`shipping-option ${selectedAddressId === address.id ? "is-active" : ""}`} key={address.id}>
-                    <input type="radio" name="address" checked={selectedAddressId === address.id} onChange={() => setSelectedAddressId(address.id)} />
-                    <span className="shipping-option-label">
-                      <strong>{address.recipient_name}</strong>
-                      <small>{address.city}، {address.address_line1} — {toPersianDigits(address.postal_code)}</small>
-                      {address.latitude !== null && address.latitude !== undefined && address.longitude !== null && address.longitude !== undefined && (
-                        <small dir="ltr">موقعیت: {address.latitude.toFixed(5)}، {address.longitude.toFixed(5)}</small>
-                      )}
-                    </span>
-                  </label>
+                  <div className={`shipping-option ${selectedAddressId === address.id ? "is-active" : ""}`} key={address.id}>
+                    <label className="shipping-option-main">
+                      <input type="radio" name="address" checked={selectedAddressId === address.id} onChange={() => selectAddress(address.id)} />
+                      <span className="shipping-option-label">
+                        <strong>{address.recipient_name}{address.is_default ? " (پیش‌فرض)" : ""}</strong>
+                        <small>{address.city}، {address.address_line1} — {toPersianDigits(address.postal_code)}</small>
+                        {address.latitude !== null && address.latitude !== undefined && address.longitude !== null && address.longitude !== undefined && (
+                          <small dir="ltr">موقعیت: {address.latitude.toFixed(5)}، {address.longitude.toFixed(5)}</small>
+                        )}
+                      </span>
+                    </label>
+                    {backend === "woocommerce" && (
+                      <span className="shipping-option-actions">
+                        <button className="text-link" type="button" onClick={() => startEditAddress(address)}>ویرایش</button>
+                        <button className="text-link danger" type="button" onClick={() => void removeAddress(address)}>حذف</button>
+                      </span>
+                    )}
+                  </div>
                 ))}
               </div>
             )}
             {!showAddressForm ? (
-              <button className="text-link" type="button" onClick={() => setShowAddressForm(true)}>افزودن آدرس جدید</button>
+              <button className="text-link" type="button" onClick={startCreateAddress}>افزودن آدرس جدید</button>
             ) : (
               <form className="address-form" onSubmit={saveAddress} noValidate>
+                <div className="address-form-heading">
+                  <strong>{editingAddressId !== null ? "ویرایش آدرس" : "افزودن آدرس جدید"}</strong>
+                  <button className="text-link" type="button" onClick={cancelAddressEdit}>انصراف</button>
+                </div>
                 <div className="field-grid">
                   <label className="field">
                     <span>نام گیرنده</span>
@@ -540,7 +742,9 @@ export default function CheckoutContent() {
                 {Object.values(draftErrors).filter(Boolean).length > 0 && (
                   <p className="form-error" role="alert">{Object.values(draftErrors).find(Boolean)}</p>
                 )}
-                <button className="button button-outline" type="submit">ذخیره آدرس</button>
+                <button className="button button-outline" type="submit" disabled={isSavingAddress}>
+                  {isSavingAddress ? "در حال ذخیره…" : editingAddressId !== null ? "ذخیره تغییرات" : "ذخیره آدرس"}
+                </button>
               </form>
             )}
           </fieldset>
@@ -561,7 +765,7 @@ export default function CheckoutContent() {
               <div className="shipping-options">
                 {shippingMethods.map((method) => (
                   <label className={`shipping-option ${shippingMethodId === method.id ? "is-active" : ""}`} key={`${method.zone_id}-${method.id}`}>
-                    <input type="radio" name="shipping" checked={shippingMethodId === method.id} onChange={() => setShippingMethodId(method.id)} />
+                    <input type="radio" name="shipping" checked={shippingMethodId === method.id} onChange={() => selectShipping(method.id)} />
                     <span className="shipping-option-label">
                       <strong>
                         {method.name_fa}

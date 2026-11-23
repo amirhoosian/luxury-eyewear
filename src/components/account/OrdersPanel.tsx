@@ -3,19 +3,36 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatPrice, toPersianDigits } from "@/utils/format";
+import { stageLabels, type OrderStage } from "@/lib/orders/lifecycle";
 
 type OrderRow = {
   id: number;
   order_number: string;
   status: string;
+  stage: OrderStage;
+  status_message: string;
   total: string;
   date_created: string;
+  payment_url: string | null;
+  can_submit_receipt: boolean;
+  tracking: { carrier_name: string; tracking_number: string } | null;
 };
 
 type OrderDetail = OrderRow & {
   subtotal?: string;
   discount_total?: string;
   shipping_total?: string;
+  payment_status?: string;
+  fulfillment_status?: string;
+  shipping_address?: {
+    recipient_name: string;
+    phone: string;
+    province: string | null;
+    city: string;
+    address_line1: string;
+    address_line2: string | null;
+    postal_code: string;
+  } | null;
   items?: {
     id: number;
     product_name_fa: string;
@@ -32,6 +49,8 @@ type PaymentRow = {
   amount: string;
   reference_number: string | null;
   submitted_at: string | null;
+  rejection_reason: string | null;
+  receipt_url: string | null;
 };
 
 type ShipmentRow = {
@@ -42,23 +61,20 @@ type ShipmentRow = {
   shipped_at: string | null;
 };
 
-const statusLabels: Record<string, string> = {
-  pending_payment: "در انتظار پرداخت",
-  payment_review: "در بررسی پرداخت",
-  paid: "پرداخت شده",
-  processing: "در حال آماده‌سازی",
-  shipped: "ارسال شده",
-  delivered: "تحویل شده",
-  cancelled: "لغو شده",
-  refunded: "بازپرداخت شده",
-};
-
 const paymentStatusLabels: Record<string, string> = {
-  initiated: "آغاز شده",
-  awaiting_review: "در انتظار بررسی فروشگاه",
+  awaiting_payment: "در انتظار پرداخت",
+  receipt_submitted: "در انتظار بررسی",
   approved: "تأیید شده",
   rejected: "رد شده",
-  failed: "ناموفق",
+  cancelled: "لغو شده",
+};
+
+const fulfillmentStatusLabels: Record<string, string> = {
+  awaiting_payment: "در انتظار پرداخت",
+  preparing: "در حال آماده‌سازی",
+  ready_to_ship: "آمادهٔ ارسال",
+  shipped: "ارسال شده",
+  delivered: "تحویل شده",
   cancelled: "لغو شده",
 };
 
@@ -155,13 +171,27 @@ export default function OrdersPanel() {
             <article className="order-card" key={order.id}>
               <div className="order-topline">
                 <strong>{order.order_number}</strong>
-                <span className={`order-status status-${order.status}`}>{statusLabels[order.status] ?? order.status}</span>
+                <span className={`order-status status-${order.stage}`}>{stageLabels[order.stage] ?? order.status}</span>
               </div>
               <time>{formatDate(order.date_created)}</time>
+              {order.status_message && <p className="order-status-message" role="status">{order.status_message}</p>}
+              {order.tracking?.tracking_number && (
+                <p className="muted-note">
+                  کد رهگیری: <bdi dir="ltr">{order.tracking.tracking_number}</bdi>
+                  {order.tracking.carrier_name ? ` — ${order.tracking.carrier_name}` : ""}
+                </p>
+              )}
               <div className="order-total"><span>مبلغ کل</span><strong>{formatPrice(Number(order.total))}</strong></div>
-              <button className="text-link" type="button" onClick={() => void openDetail(order.id)}>
-                {detail?.id === order.id ? "بستن جزئیات" : "مشاهدهٔ جزئیات"}
-              </button>
+              <div className="order-card-actions">
+                <button className="text-link" type="button" onClick={() => void openDetail(order.id)}>
+                  {detail?.id === order.id ? "بستن جزئیات" : "مشاهدهٔ جزئیات"}
+                </button>
+                {order.payment_url && (
+                  <Link className="text-link" href={order.payment_url}>
+                    {order.can_submit_receipt ? "پرداخت و ارسال رسید" : "صفحه پرداخت سفارش"}
+                  </Link>
+                )}
+              </div>
             </article>
           ))}
         </div>
@@ -173,6 +203,20 @@ export default function OrdersPanel() {
       {detail && !detailLoading && (
         <div className="account-order-detail">
           <h3>جزئیات سفارش {detail.order_number}</h3>
+          <p className="order-status-message" role="status">{detail.status_message}</p>
+          {detail.shipping_address && (
+            <div className="account-order-address">
+              <strong>نشانی تحویل</strong>
+              <p>
+                {detail.shipping_address.recipient_name} · {detail.shipping_address.phone}
+                <br />
+                {detail.shipping_address.province ? `${detail.shipping_address.province}، ` : ""}
+                {detail.shipping_address.city} — {detail.shipping_address.address_line1}
+                <br />
+                کد پستی: {toPersianDigits(detail.shipping_address.postal_code)}
+              </p>
+            </div>
+          )}
           {(detail.items ?? []).length === 0 ? (
             <p className="muted-note">اقلام این سفارش در دسترس نیست.</p>
           ) : (
@@ -205,6 +249,15 @@ export default function OrdersPanel() {
           <div className="detail-line"><span>ارسال</span><strong>{formatPrice(Number(detail.shipping_total ?? 0))}</strong></div>
           <div className="detail-line"><span>مبلغ کل</span><strong>{formatPrice(Number(detail.total))}</strong></div>
 
+          <div className="detail-line">
+            <span>وضعیت پرداخت</span>
+            <strong>{paymentStatusLabels[detail.payment_status ?? ""] ?? detail.payment_status ?? "—"}</strong>
+          </div>
+          <div className="detail-line">
+            <span>وضعیت ارسال</span>
+            <strong>{fulfillmentStatusLabels[detail.fulfillment_status ?? ""] ?? detail.fulfillment_status ?? "—"}</strong>
+          </div>
+
           <h3>پرداخت</h3>
           {detailPayments.length === 0 ? (
             <p className="muted-note">برای این سفارش پرداختی ثبت نشده است.</p>
@@ -215,15 +268,19 @@ export default function OrdersPanel() {
                   {formatPrice(Number(payment.amount))}
                   {payment.reference_number && <> — پیگیری: <bdi dir="ltr">{payment.reference_number}</bdi></>}
                   {formatDateTime(payment.submitted_at) && <> — {formatDateTime(payment.submitted_at)}</>}
+                  {payment.rejection_reason && <> — {payment.rejection_reason}</>}
                 </span>
-                <strong>{paymentStatusLabels[payment.status] ?? payment.status}</strong>
+                <span>
+                  {paymentStatusLabels[payment.status] ?? payment.status}
+                  {payment.receipt_url && (
+                    <>
+                      {" · "}
+                      <a className="text-link" href={payment.receipt_url} target="_blank" rel="noreferrer">مشاهده رسید</a>
+                    </>
+                  )}
+                </span>
               </div>
             ))
-          )}
-          {detailPayments.some((payment) => payment.status === "rejected") && (
-            <p className="muted-note">
-              اگر پرداخت رد شده باشد، دلیل آن در پیام فروشگاه برای شما ارسال می‌شود؛ می‌توانید رسید تازه‌ای ثبت کنید.
-            </p>
           )}
 
           {detailShipments.length > 0 && (
@@ -235,6 +292,7 @@ export default function OrdersPanel() {
                     {shipment.carrier_name} — <bdi dir="ltr">{shipment.tracking_number}</bdi>
                     {shipment.shipped_at && <> — {formatDateTime(shipment.shipped_at)}</>}
                   </span>
+                  <strong>{shipment.status === "delivered" ? "تحویل شده" : "ارسال شده"}</strong>
                 </div>
               ))}
             </>

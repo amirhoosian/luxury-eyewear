@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import AccountShell from "@/components/account/AccountShell";
 
 export const metadata: Metadata = {
@@ -7,5 +7,15 @@ export const metadata: Metadata = {
 };
 
 export default function AccountLayout({ children }: { children: ReactNode }) {
-  return <AccountShell>{children}</AccountShell>;
+  return (
+    <Suspense
+      fallback={
+        <main className="account-page shell">
+          <p className="form-message" role="status">در حال بارگذاری حساب کاربری…</p>
+        </main>
+      }
+    >
+      <AccountShell>{children}</AccountShell>
+    </Suspense>
+  );
 }

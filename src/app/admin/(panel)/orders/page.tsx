@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { EmptyState, ErrorState, LoadingState, SectionHeader, StatusPill, useAdminToast } from "@/components/admin/ui";
 import { formatDateFaFull, formatToman, orderStatusLabels, toFaDigits } from "@/lib/admin/labels";
+import { stageLabels, type OrderStage } from "@/lib/orders/lifecycle";
 import { getPaymentQueue, listOrders, reviewPayment } from "@/services/admin";
 import type { AdminOrder, AdminPaymentQueueItem } from "@/types/admin";
 
@@ -196,7 +197,17 @@ function OrdersInner() {
                   <td><strong dir="ltr">{order.order_number}</strong></td>
                   <td>{order.customer?.name ?? "—"}</td>
                   <td>{formatToman(order.total)}</td>
-                  <td><StatusPill value={order.status} label={orderStatusLabels[order.status] ?? order.status} /></td>
+                  <td>
+                    <StatusPill
+                      value={order.stage ?? order.status}
+                      label={
+                        order.stage
+                          ? stageLabels[order.stage as OrderStage] ?? order.status
+                          : orderStatusLabels[order.status] ?? order.status
+                      }
+                    />
+                    {order.payment_status === "receipt_submitted" && <small className="table-subline">در انتظار بررسی رسید</small>}
+                  </td>
                   <td>{formatDateFaFull(order.date_created)}</td>
                   <td><Link className="admin-text-button" href={`/admin/orders/${order.id}`}>جزئیات</Link></td>
                 </tr>

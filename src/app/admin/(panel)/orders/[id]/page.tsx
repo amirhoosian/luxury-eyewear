@@ -12,7 +12,12 @@ import {
   paymentStatusLabels,
   toFaDigits,
 } from "@/lib/admin/labels";
-import { createShipment, getOrder, transitionOrder } from "@/services/admin";
+import {
+  allowedStageTransitions,
+  stageLabels,
+  type OrderStage,
+} from "@/lib/orders/lifecycle";
+import { createShipment, getOrder, reviewPayment, transitionOrder } from "@/services/admin";
 import type { AdminOrder } from "@/types/admin";
 
 export default function AdminOrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -23,6 +28,23 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
   );
 }
 
+const historyLabels: Record<string, string> = {
+  order: "ثبت سفارش",
+  payment: "بررسی پرداخت",
+  fulfillment: "تغییر وضعیت سفارش",
+  shipment: "ثبت ارسال",
+  tracking_updated: "به‌روزرسانی رهگیری",
+};
+
+const fulfillmentLabels: Record<string, string> = {
+  awaiting_payment: "در انتظار پرداخت",
+  preparing: "در حال آماده‌سازی",
+  ready_to_ship: "آمادهٔ ارسال",
+  shipped: "ارسال شده",
+  delivered: "تحویل شده",
+  cancelled: "لغو شده",
+};
+
 function OrderDetailInner({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const toast = useAdminToast();
@@ -32,6 +54,9 @@ function OrderDetailInner({ params }: { params: Promise<{ id: string }> }) {
   const [carrier, setCarrier] = useState("");
   const [tracking, setTracking] = useState("");
   const [isShipping, setIsShipping] = useState(false);
+  const [isReviewing, setIsReviewing] = useState(false);
+  const [rejecting, setRejecting] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -59,6 +84,31 @@ function OrderDetailInner({ params }: { params: Promise<{ id: string }> }) {
     }
   };
 
+  const decidePayment = async (decision: "approve" | "reject") => {
+    if (!order) return;
+    if (decision === "reject" && !rejectReason.trim()) {
+      toast.push("error", "برای رد پرداخت، ذکر دلیل الزامی است.");
+      return;
+    }
+    setIsReviewing(true);
+    try {
+      await reviewPayment(order.id, decision, decision === "reject" ? rejectReason.trim() : undefined);
+      toast.push(
+        "success",
+        decision === "approve"
+          ? "پرداخت تأیید شد و سفارش وارد مرحله آماده‌سازی شد."
+          : "پرداخت رد شد و سفارش به وضعیت پیش از پرداخت برگشت.",
+      );
+      setRejecting(false);
+      setRejectReason("");
+      await load();
+    } catch (cause) {
+      toast.push("error", cause instanceof Error ? cause.message : "ثبت تصمیم ناموفق بود.");
+    } finally {
+      setIsReviewing(false);
+    }
+  };
+
   const submitShipment = async (event: FormEvent) => {
     event.preventDefault();
     if (!carrier.trim() || !tracking.trim()) {
@@ -68,7 +118,7 @@ function OrderDetailInner({ params }: { params: Promise<{ id: string }> }) {
     setIsShipping(true);
     try {
       await createShipment(id, { carrier_name: carrier.trim(), tracking_number: tracking.trim() });
-      toast.push("success", "مرسوله ثبت شد و سفارش «ارسال‌شده» علامت خورد.");
+      toast.push("success", "مرسوله ثبت شد و وضعیت ارسال به‌روزرسانی شد.");
       setCarrier("");
       setTracking("");
       await load();
@@ -97,18 +147,28 @@ function OrderDetailInner({ params }: { params: Promise<{ id: string }> }) {
   }
 
   const address = order.shipping_address_snapshot;
-  const allowed = allowedOrderTransitions[order.status] ?? [];
-  const latestPayment = order.payments?.[0];
+  const isWooFlow = Boolean(order.payment_status || order.fulfillment_status);
+  const stage = (order.stage ?? order.status) as OrderStage;
+  const allowed = isWooFlow ? allowedStageTransitions(stage) : allowedOrderTransitions[order.status] ?? [];
+  const statusLabel = (value: string) =>
+    isWooFlow ? stageLabels[value as OrderStage] ?? orderStatusLabels[value] ?? value : orderStatusLabels[value] ?? value;
+  const canShip = isWooFlow
+    ? ["preparing", "ready_to_ship", "shipped"].includes(stage)
+    : order.status === "processing";
 
   return (
     <>
       <SectionHeader eyebrow="فروش / جزئیات سفارش" title={`سفارش ${order.order_number}`} />
       <div className="admin-edit-meta">
-        <StatusPill value={order.status} label={orderStatusLabels[order.status] ?? order.status} />
+        <StatusPill value={stage} label={statusLabel(stage)} />
+        {order.payment_status && <span>پرداخت: {paymentStatusLabels[order.payment_status] ?? order.payment_status}</span>}
+        {order.fulfillment_status && <span>ارسال: {fulfillmentLabels[order.fulfillment_status] ?? order.fulfillment_status}</span>}
         <span>ثبت: {formatDateFaFull(order.date_created)}</span>
         {order.paid_at && <span>پرداخت: {formatDateFaFull(order.paid_at)}</span>}
         <Link href="/admin/orders" className="admin-text-button">همهٔ سفارش‌ها</Link>
       </div>
+
+      {order.stage_message && <p className="admin-muted-note" role="status">{order.stage_message}</p>}
 
       <div className="admin-order-grid">
         <section className="admin-panel">
@@ -181,6 +241,8 @@ function OrderDetailInner({ params }: { params: Promise<{ id: string }> }) {
                   <br />
                   {address.address_line1}
                   {address.address_line2 ? `، ${address.address_line2}` : ""}
+                  {address.building_number ? ` — پلاک ${address.building_number}` : ""}
+                  {address.unit_number ? `، واحد ${address.unit_number}` : ""}
                   <br />
                   کد پستی: {address.postal_code}
                 </p>
@@ -211,9 +273,15 @@ function OrderDetailInner({ params }: { params: Promise<{ id: string }> }) {
             <div className="admin-panel-heading">
               <div>
                 <span className="admin-eyebrow">پرداخت</span>
-                <h3>وضعیت پرداخت‌ها</h3>
+                <h3>وضعیت پرداخت</h3>
               </div>
             </div>
+            {order.payment_status && (
+              <div className="detail-line">
+                <span>وضعیت فعلی</span>
+                <strong>{paymentStatusLabels[order.payment_status] ?? order.payment_status}</strong>
+              </div>
+            )}
             {(order.payments ?? []).length === 0 ? (
               <p className="admin-muted-note">هیچ پرداختی برای این سفارش ثبت نشده است.</p>
             ) : (
@@ -226,8 +294,17 @@ function OrderDetailInner({ params }: { params: Promise<{ id: string }> }) {
                     {payment.transfer_date && <small>تاریخ انتقال: {formatDateFaFull(payment.transfer_date)}</small>}
                     {payment.rejection_reason && <small className="admin-timeline-reject">دلیل رد: {payment.rejection_reason}</small>}
                     {payment.receipt_file_id && (
-                      <a className="admin-text-button" href={`/api/assets/${payment.receipt_file_id}`} target="_blank" rel="noreferrer">
-                        مشاهدهٔ تصویر رسید
+                      <a
+                        className="admin-text-button"
+                        href={
+                          isWooFlow
+                            ? `/api/admin/orders/${order.id}/receipt?payment=${encodeURIComponent(payment.receipt_file_id)}`
+                            : `/api/assets/${payment.receipt_file_id}`
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        مشاهدهٔ رسید پرداخت
                       </a>
                     )}
                     {payment.reviewed_at && <small>بررسی: {formatDateFaFull(payment.reviewed_at)}</small>}
@@ -235,8 +312,41 @@ function OrderDetailInner({ params }: { params: Promise<{ id: string }> }) {
                 ))}
               </ul>
             )}
-            {latestPayment?.status === "awaiting_review" && (
-              <p className="admin-muted-note">این پرداخت از <Link href="/admin/orders">صف بررسی پرداخت</Link> قابل تأیید یا رد است.</p>
+
+            {stage === "payment_review" && (
+              <div className="admin-payment-decision">
+                <p className="admin-muted-note">رسید پرداخت ثبت شده و منتظر تصمیم شماست.</p>
+                <div className="admin-row-actions">
+                  <button
+                    className="admin-secondary-button"
+                    type="button"
+                    disabled={isReviewing}
+                    onClick={() => void decidePayment("approve")}
+                  >
+                    {isReviewing ? "در حال ثبت…" : "تأیید پرداخت"}
+                  </button>
+                  {!rejecting ? (
+                    <button className="admin-text-button danger" type="button" onClick={() => setRejecting(true)}>رد پرداخت</button>
+                  ) : (
+                    <div className="admin-payment-reject">
+                      <input
+                        value={rejectReason}
+                        placeholder="دلیل رد پرداخت (نمایش به مشتری)"
+                        onChange={(event) => setRejectReason(event.target.value)}
+                      />
+                      <button
+                        className="admin-text-button danger"
+                        type="button"
+                        disabled={!rejectReason.trim() || isReviewing}
+                        onClick={() => void decidePayment("reject")}
+                      >
+                        ثبت رد
+                      </button>
+                      <button className="admin-text-button" type="button" onClick={() => setRejecting(false)}>انصراف</button>
+                    </div>
+                  )}
+                </div>
+              </div>
             )}
           </section>
 
@@ -256,11 +366,12 @@ function OrderDetailInner({ params }: { params: Promise<{ id: string }> }) {
                     <strong>{shipment.carrier_name}</strong>
                     <small dir="ltr">{shipment.tracking_number}</small>
                     {shipment.shipped_at && <small>ارسال: {formatDateFaFull(shipment.shipped_at)}</small>}
+                    {shipment.delivered_at && <small>تحویل: {formatDateFaFull(shipment.delivered_at)}</small>}
                   </li>
                 ))}
               </ul>
             )}
-            {order.status === "processing" && (
+            {canShip && (
               <form className="admin-inline-form" onSubmit={submitShipment}>
                 <div className="admin-form-grid">
                   <label>
@@ -273,11 +384,49 @@ function OrderDetailInner({ params }: { params: Promise<{ id: string }> }) {
                   </label>
                 </div>
                 <button className="admin-secondary-button" type="submit" disabled={isShipping}>
-                  {isShipping ? "در حال ثبت…" : "ثبت ارسال"}
+                  {isShipping
+                    ? "در حال ثبت…"
+                    : order.fulfillment_status === "shipped"
+                      ? "به‌روزرسانی اطلاعات ارسال"
+                      : "ثبت ارسال"}
                 </button>
               </form>
             )}
+            {order.tracking?.tracking_number && (
+              <p className="admin-muted-note">
+                کد رهگیری فعلی: <bdi dir="ltr">{order.tracking.tracking_number}</bdi>
+                {order.tracking.carrier_name ? ` — ${order.tracking.carrier_name}` : ""}
+              </p>
+            )}
           </section>
+
+          {isWooFlow && (
+            <section className="admin-panel">
+              <div className="admin-panel-heading">
+                <div>
+                  <span className="admin-eyebrow">تاریخچه</span>
+                  <h3>تاریخچهٔ وضعیت</h3>
+                </div>
+              </div>
+              {(order.history ?? []).length === 0 ? (
+                <p className="admin-muted-note">تاریخچه‌ای ثبت نشده است.</p>
+              ) : (
+                <ul className="admin-timeline">
+                  {order.history?.map((entry, index) => (
+                    <li key={`${entry.at}-${index}`}>
+                      <strong>{historyLabels[entry.kind] ?? entry.kind}</strong>
+                      <span>
+                        {entry.from ? `${stageLabels[entry.from as OrderStage] ?? entry.from} ← ` : ""}
+                        {stageLabels[entry.to as OrderStage] ?? entry.to}
+                      </span>
+                      <small>{entry.actor}</small>
+                      <small>{formatDateFaFull(entry.at)}</small>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
 
           {(order.refunds ?? []).length > 0 && (
             <section className="admin-panel">
@@ -313,9 +462,9 @@ function OrderDetailInner({ params }: { params: Promise<{ id: string }> }) {
                 {allowed.map((status) => (
                   <ConfirmButton
                     key={status}
-                    label={orderTransitionLabels[status] ?? status}
+                    label={isWooFlow ? stageLabels[status as OrderStage] ?? status : orderTransitionLabels[status] ?? status}
                     confirmLabel="بله، ثبت شود"
-                    message={`وضعیت سفارش به «${orderStatusLabels[status] ?? status}» تغییر کند؟`}
+                    message={`وضعیت سفارش به «${isWooFlow ? stageLabels[status as OrderStage] ?? status : orderStatusLabels[status] ?? status}» تغییر کند؟`}
                     onConfirm={() => void doTransition(status)}
                     disabled={isTransitioning}
                     danger={status === "cancelled"}

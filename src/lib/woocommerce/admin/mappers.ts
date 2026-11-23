@@ -7,6 +7,7 @@ import type {
   AdminShippingMethod,
   AdminTaxonomy,
 } from "@/types/admin";
+import { deriveOrderStage, stageLabels, stageMessage } from "@/lib/orders/lifecycle";
 
 /**
  * WooCommerce wc/v3 → admin UI mapping.
@@ -119,7 +120,7 @@ export type WooOrder = {
   payment_method?: string;
   payment_method_title?: string;
   transaction_id?: string;
-  meta_data?: { key: string; value: string }[];
+  meta_data?: { key: string; value: unknown }[];
 };
 
 export type WooCustomer = {
@@ -261,6 +262,41 @@ function mapOrderStatus(status: string | undefined): string {
   return status ?? "pending";
 }
 
+function jsonMeta<T>(row: WooOrder, key: string, fallback: T): T {
+  const raw = (row.meta_data ?? []).find((entry) => entry.key === key)?.value;
+  if (raw === null || raw === undefined || raw === "") return fallback;
+  if (typeof raw === "string") {
+    try {
+      return JSON.parse(raw) as T;
+    } catch {
+      return fallback;
+    }
+  }
+  return raw as T;
+}
+
+type AdminOrderMetaPayment = {
+  id?: number;
+  status?: string;
+  amount?: string;
+  currency?: string;
+  reference_number?: string | null;
+  submitted_at?: string | null;
+  reviewed_at?: string | null;
+  reviewed_by?: string | null;
+  rejection_reason?: string | null;
+  receipt_file?: string;
+};
+
+type AdminOrderMetaShipment = {
+  id?: number;
+  carrier_name?: string;
+  tracking_number?: string;
+  status?: string;
+  shipped_at?: string | null;
+  delivered_at?: string | null;
+};
+
 export function mapAdminOrder(row: WooOrder): AdminOrder {
   const billing = row.billing ?? {};
   const fullName = [billing.first_name, billing.last_name].filter(Boolean).join(" ").trim();
@@ -268,7 +304,7 @@ export function mapAdminOrder(row: WooOrder): AdminOrder {
   try {
     const raw = row.meta_data?.find((entry) => entry.key === "onyx_location")?.value;
     if (raw) {
-      const parsed = JSON.parse(raw) as { latitude?: unknown; longitude?: unknown; source?: unknown };
+      const parsed = JSON.parse(String(raw)) as { latitude?: unknown; longitude?: unknown; source?: unknown };
       if (typeof parsed.latitude === "number" && typeof parsed.longitude === "number") {
         location = {
           latitude: parsed.latitude,
@@ -280,24 +316,103 @@ export function mapAdminOrder(row: WooOrder): AdminOrder {
   } catch {
     location = null;
   }
+
+  const addressSnapshot = jsonMeta<Record<string, unknown> | null>(row, "onyx_shipping_address", null);
+  const snapshotText = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+
+  const rawPayments = jsonMeta<AdminOrderMetaPayment[]>(row, "onyx_payments", []);
+  const payments: AdminOrder["payments"] = (Array.isArray(rawPayments) ? rawPayments : []).map((payment, index) => {
+    const paymentId = Number(payment.id) || index + 1;
+    return {
+      id: paymentId,
+      payment_type: "manual_bank_transfer",
+      status: payment.status ?? "awaiting_review",
+      amount: payment.amount ?? row.total ?? "0",
+      currency: payment.currency ?? row.currency ?? "IRT",
+      transfer_date: null,
+      reference_number: payment.reference_number ?? null,
+      receipt_file_id: payment.receipt_file ? String(paymentId) : null,
+      rejection_reason: payment.rejection_reason ?? null,
+      submitted_at: payment.submitted_at ?? null,
+      reviewed_at: payment.reviewed_at ?? null,
+    };
+  });
+
+  const rawShipments = jsonMeta<AdminOrderMetaShipment[]>(row, "onyx_shipments", []);
+  const shipments: AdminOrder["shipments"] = (Array.isArray(rawShipments) ? rawShipments : []).map(
+    (shipment, index) => ({
+      id: Number(shipment.id) || index + 1,
+      carrier_name: shipment.carrier_name ?? "",
+      tracking_number: shipment.tracking_number ?? "",
+      status: shipment.status ?? "shipped",
+      shipped_at: shipment.shipped_at ?? null,
+      delivered_at: shipment.delivered_at ?? null,
+    }),
+  );
+
+  const paymentStatus = String(
+    (row.meta_data ?? []).find((entry) => entry.key === "onyx_payment_status")?.value ?? "awaiting_payment",
+  );
+  const fulfillmentStatus = String(
+    (row.meta_data ?? []).find((entry) => entry.key === "onyx_fulfillment_status")?.value ?? "awaiting_payment",
+  );
+  const stage = deriveOrderStage({ wooStatus: row.status, paymentStatus, fulfillmentStatus });
+  const latestShipment = shipments.length > 0 ? shipments[shipments.length - 1] : null;
+  const tracking = latestShipment
+    ? {
+        carrier_name: latestShipment.carrier_name,
+        tracking_number: latestShipment.tracking_number,
+        shipped_at: latestShipment.shipped_at,
+      }
+    : null;
+  const history = jsonMeta<AdminOrder["history"]>(row, "onyx_status_history", []);
+
+  const snapshotAddress = addressSnapshot
+    ? {
+        recipient_name: snapshotText(addressSnapshot.recipient_name) || fullName || undefined,
+        phone: snapshotText(addressSnapshot.phone) || billing.phone || undefined,
+        country: snapshotText(addressSnapshot.country) || billing.country || undefined,
+        province: snapshotText(addressSnapshot.province) || null,
+        city: snapshotText(addressSnapshot.city) || undefined,
+        address_line1: snapshotText(addressSnapshot.address_line1) || undefined,
+        address_line2: snapshotText(addressSnapshot.address_line2) || null,
+        postal_code: snapshotText(addressSnapshot.postal_code) || undefined,
+        building_number: snapshotText(addressSnapshot.building_number) || null,
+        unit_number: snapshotText(addressSnapshot.unit_number) || null,
+        neighborhood: snapshotText(addressSnapshot.neighborhood) || null,
+        instructions: snapshotText(addressSnapshot.instructions) || null,
+        latitude:
+          typeof addressSnapshot.latitude === "number" ? (addressSnapshot.latitude as number) : null,
+        longitude:
+          typeof addressSnapshot.longitude === "number" ? (addressSnapshot.longitude as number) : null,
+      }
+    : null;
+
   return {
     id: row.id,
     order_number: row.number ? `#${row.number}` : `#${row.id}`,
     status: mapOrderStatus(row.status),
+    stage,
+    stage_label: stageLabels[stage],
+    stage_message: stageMessage(stage, tracking),
+    payment_status: paymentStatus,
+    fulfillment_status: fulfillmentStatus,
     currency: row.currency ?? "IRT",
     subtotal: row.subtotal ?? "0",
     discount_total: row.discount_total ?? "0",
     shipping_total: row.shipping_total ?? "0",
     total: row.total ?? "0",
-    shipping_address_snapshot: {
-      recipient_name: fullName || undefined,
-      phone: billing.phone || undefined,
-      country: billing.country || undefined,
-      province: billing.state || null,
-      city: billing.city || undefined,
-      address_line1: [billing.address_1, billing.address_2].filter(Boolean).join(" ") || undefined,
-      postal_code: billing.postcode || undefined,
-    },
+    shipping_address_snapshot:
+      snapshotAddress ??
+      ({
+        recipient_name: fullName || undefined,
+        phone: billing.phone || undefined,
+        country: billing.country || undefined,
+        province: billing.state || null,
+        city: billing.city || undefined,
+        address_line1: [billing.address_1, billing.address_2].filter(Boolean).join(" ") || undefined,
+        postal_code: billing.postcode || undefined,
+      } satisfies AdminOrder["shipping_address_snapshot"]),
     discount_code: row.coupon_lines?.[0]?.code ?? null,
     shipping_method_name: row.shipping_lines?.[0]?.method_title ?? null,
     customer_note: row.customer_note ?? null,
@@ -322,9 +437,11 @@ export function mapAdminOrder(row: WooOrder): AdminOrder {
       unit_price: String(item.price ?? "0"),
       line_total: item.total ?? "0",
     })),
-    payments: [],
-    shipments: [],
+    payments,
+    shipments,
     refunds: [],
+    tracking,
+    history: Array.isArray(history) ? history : [],
   };
 }
 

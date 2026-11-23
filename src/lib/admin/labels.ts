@@ -21,8 +21,10 @@ export const orderStatusLabels: Record<string, string> = {
 };
 
 export const paymentStatusLabels: Record<string, string> = {
+  awaiting_payment: "در انتظار پرداخت",
   initiated: "آغاز شده",
   awaiting_review: "در انتظار بررسی",
+  receipt_submitted: "در انتظار بررسی",
   approved: "تأیید شده",
   rejected: "رد شده",
   failed: "ناموفق",
