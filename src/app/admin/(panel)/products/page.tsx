@@ -13,7 +13,7 @@ import {
   toFaDigits,
 } from "@/lib/admin/labels";
 import { archiveProduct, listProducts } from "@/services/admin";
-import type { AdminProductListPage } from "@/types/admin";
+import type { AdminProductImage, AdminProductListPage } from "@/types/admin";
 import { Plus } from "@phosphor-icons/react";
 
 const statusOptions = [
@@ -22,6 +22,15 @@ const statusOptions = [
   { value: "draft", label: "پیش‌نویس" },
   { value: "archived", label: "بایگانی" },
 ];
+
+/**
+ * Thumbnail source for a list row.
+ * WooCommerce rows carry the WordPress media URL in `src`; Directus rows only
+ * carry the file id, which is served through the authenticated asset proxy.
+ */
+function thumbnailSrc(image: AdminProductImage | undefined): string {
+  return image?.src ?? (image?.image ? `/api/assets/${image.image}` : "/hero-eyewear-fallback.svg");
+}
 
 export default function AdminProductsPage() {
   const toast = useAdminToast();
@@ -130,7 +139,7 @@ export default function AdminProductsPage() {
                     <div className="admin-product-cell">
                       <span className="admin-thumb">
                         <ProductImage
-                          src={product.images[0]?.image ? `/api/assets/${product.images[0].image}` : "/hero-eyewear-fallback.svg"}
+                          src={thumbnailSrc(product.images[0])}
                           alt=""
                           productName={product.name_fa}
                           fill
