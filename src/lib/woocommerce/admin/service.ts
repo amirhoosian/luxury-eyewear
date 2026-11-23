@@ -1,5 +1,5 @@
 import "server-only";
-import { wcRequest } from "@/lib/woocommerce/client";
+import { wcRequest, WcApiError } from "@/lib/woocommerce/client";
 import { AppError } from "@/lib/errors/messages";
 import type {
   AdminCustomerProfile,
@@ -117,19 +117,71 @@ export type WooProductInput = {
 };
 
 export async function createAdminProduct(actor: AdminActor, input: WooProductInput): Promise<{ id: number }> {
-  const created = await wcRequest<WooProduct>("/products", { method: "POST", body: input });
-  return { id: created.id };
+  const sku = input.sku.trim();
+  if (sku) {
+    // WooCommerce 9+ stores a SKU lock in the product lookup table. A trashed
+    // product keeps its SKU there, so a new product with the same SKU fails
+    // with a raw "already present in the lookup table" error. Detect that case
+    // before creating anything and return an actionable Persian message.
+    const [trashed, active] = await Promise.all([
+      wcRequest<WooProduct[]>("/products", {
+        query: { sku, status: "trash", per_page: 1 },
+        revalidate: 0,
+      }).catch(() => [] as WooProduct[]),
+      wcRequest<WooProduct[]>("/products", {
+        query: { sku, status: "any", per_page: 1 },
+        revalidate: 0,
+      }).catch(() => [] as WooProduct[]),
+    ]);
+    if (trashed[0]) {
+      throw new AppError(
+        `این کد محصول قبلاً برای محصول «${trashed[0].name}» استفاده شده و آن محصول در سطل زباله است. ابتدا محصول قبلی را بازیابی یا برای همیشه حذف کنید، یا کد محصول دیگری انتخاب کنید.`,
+        { status: 409, code: "conflict", fields: { sku: "این کد محصول در سطل زباله استفاده شده است." } },
+      );
+    }
+    if (active[0]) {
+      throw new AppError(
+        `این کد محصول قبلاً برای محصول «${active[0].name}» استفاده شده است. کد محصول دیگری انتخاب کنید.`,
+        { status: 409, code: "conflict", fields: { sku: "این کد محصول قبلاً استفاده شده است." } },
+      );
+    }
+  }
+
+  try {
+    const created = await wcRequest<WooProduct>("/products", { method: "POST", body: input });
+    return { id: created.id };
+  } catch (error) {
+    throw mapSkuConflict(error);
+  }
+}
+
+function mapSkuConflict(error: unknown): unknown {
+  if (
+    error instanceof WcApiError &&
+    error.status === 400 &&
+    /lookup table|already present/i.test(error.message)
+  ) {
+    return new AppError(
+      "این کد محصول در حال ثبت یا قبلاً استفاده شده است. اگر محصول قبلی در سطل زباله است، ابتدا آن را بازیابی یا حذف کنید.",
+      { status: 409, code: "conflict", fields: { sku: "این کد محصول در دسترس نیست." } },
+    );
+  }
+  return error;
 }
 
 export async function updateAdminProduct(actor: AdminActor, id: string, input: Partial<WooProductInput>): Promise<AdminProduct> {
-  const updated = await wcRequest<WooProduct>(`/products/${encodeURIComponent(id)}`, {
-    method: "PUT",
-    body: input,
-  });
-  const variations = updated.type === "variable"
-    ? await wcRequest<WooVariation[]>(`/products/${encodeURIComponent(id)}/variations`, { query: { per_page: 100 } }).catch(() => [])
-    : [];
-  return mapAdminProduct(updated, variations);
+  try {
+    const updated = await wcRequest<WooProduct>(`/products/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      body: input,
+    });
+    const variations = updated.type === "variable"
+      ? await wcRequest<WooVariation[]>(`/products/${encodeURIComponent(id)}/variations`, { query: { per_page: 100 } }).catch(() => [])
+      : [];
+    return mapAdminProduct(updated, variations);
+  } catch (error) {
+    throw mapSkuConflict(error);
+  }
 }
 
 /* ---------------------------- product gallery ----------------------------- */

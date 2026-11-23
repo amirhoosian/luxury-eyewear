@@ -30,11 +30,19 @@ export class AdminApiError extends Error {
   readonly status: number;
   readonly code?: string;
   readonly requestId?: string;
-  constructor(status: number, message: string, code?: string, requestId?: string) {
+  readonly fields?: Record<string, string>;
+  constructor(
+    status: number,
+    message: string,
+    code?: string,
+    requestId?: string,
+    fields?: Record<string, string>,
+  ) {
     super(message);
     this.status = status;
     this.code = code;
     this.requestId = requestId;
+    this.fields = fields;
   }
 }
 
@@ -58,11 +66,20 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
       typeof record.message === "string" && record.message.trim()
         ? record.message
         : "درخواست ناموفق بود.";
+    const fields =
+      record.fields && typeof record.fields === "object"
+        ? Object.fromEntries(
+            Object.entries(record.fields as Record<string, unknown>).filter(
+              (entry): entry is [string, string] => typeof entry[1] === "string",
+            ),
+          )
+        : undefined;
     throw new AdminApiError(
       response.status,
       message,
       typeof record.code === "string" ? record.code : undefined,
       typeof record.requestId === "string" ? record.requestId : undefined,
+      fields,
     );
   }
   return payload as T;

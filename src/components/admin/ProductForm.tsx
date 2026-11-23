@@ -7,6 +7,7 @@ import { useAdminSession, useAdminToast } from "@/components/admin/ui";
 import { formatToman, toFaDigits } from "@/lib/admin/labels";
 import {
   adjustInventory,
+  AdminApiError,
   createProduct,
   createTaxonomy,
   getTaxonomies,
@@ -187,6 +188,9 @@ export default function ProductForm({ product }: { product: AdminProduct | null 
         return;
       }
     } catch (cause) {
+      if (cause instanceof AdminApiError && cause.fields) {
+        setFieldErrors((current) => ({ ...current, ...cause.fields }));
+      }
       toast.push("error", cause instanceof Error ? cause.message : "ذخیرهٔ محصول ناموفق بود.");
     } finally {
       setIsSaving(null);
