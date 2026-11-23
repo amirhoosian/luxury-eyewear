@@ -521,18 +521,20 @@ export async function updateStoreSettings(actor: AdminActor, values: Record<stri
 
 /**
  * Upload an image to the WordPress Media Library via the REST API.
- * Authenticated with the consumer key/secret (server-side).
+ *
+ * The core `wp/v2/media` endpoint authenticates a WordPress user, not a
+ * WooCommerce consumer key/secret. Use the admin's existing `onyx_at` session
+ * JWT as a Bearer token; the ONYX headless-auth mu-plugin resolves it to the
+ * WordPress user (the owner is an administrator with `upload_files`).
  */
-export async function uploadMedia(file: File): Promise<{ id: number; src: string }> {
-  const { wordpressInternalUrl, wcCredentials } = await import("@/lib/woocommerce/env");
-  const { consumerKey, consumerSecret } = wcCredentials();
+export async function uploadMedia(file: File, token: string): Promise<{ id: number; src: string }> {
+  const { wordpressInternalUrl } = await import("@/lib/woocommerce/env");
   const url = `${wordpressInternalUrl()}/wp-json/wp/v2/media`;
   const form = new FormData();
   form.set("file", file, file.name);
-  const auth = `Basic ${Buffer.from(`${consumerKey}:${consumerSecret}`).toString("base64")}`;
   const response = await fetch(url, {
     method: "POST",
-    headers: { Authorization: auth },
+    headers: { Authorization: `Bearer ${token}` },
     body: form,
     signal: AbortSignal.timeout(120000),
   }).catch(() => null);

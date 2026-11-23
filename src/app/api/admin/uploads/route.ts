@@ -2,11 +2,12 @@ import { NextResponse } from "next/server";
 import { backendErrorResponse, guardAdmin, jsonError } from "@/lib/admin/routes";
 import { isWooCommerce } from "@/lib/woocommerce/env";
 import { uploadMedia } from "@/lib/woocommerce/admin/service";
+import { readSessionToken } from "@/lib/woocommerce/session";
 import { DIRECTUS_URL, directusRequest } from "@/lib/directus/server";
 
 /**
  * آپلود تصویر محصول یا ویدیوی برند.
- * - WooCommerce: کتابخانهٔ رسانهٔ وردپرس (wp/v2/media) با احراز consumer key/secret.
+ * - WooCommerce: کتابخانهٔ رسانهٔ وردپرس (wp/v2/media) با توکن نشست مدیر (JWT).
  * - Directus: /files در پوشهٔ store-media (فقط مالک).
  *
  * تصاویر و ویدیوها هر دو به‌صورت فایل در مخزن رسانه ذخیره می‌شوند؛ فقط URL
@@ -57,7 +58,9 @@ export async function POST(request: Request) {
 
   try {
     if (isWooCommerce()) {
-      const media = await uploadMedia(file);
+      const token = await readSessionToken();
+      if (!token) return jsonError(401, "برای این عملیات باید وارد حساب شوید.");
+      const media = await uploadMedia(file, token);
       return NextResponse.json({ fileId: String(media.id), url: media.src });
     }
 

@@ -69,6 +69,8 @@ services:
       - wp_data:/var/www/html
       # ONYX headless auth bridge (JWT) — always available, even on a fresh volume.
       - ./docker/wordpress-mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      # Keep PHP upload limits aligned with the admin upload route (8 MB).
+      - ./docker/onyx-uploads.ini:/usr/local/etc/php/conf.d/onyx-uploads.ini:ro
     networks:
       - onyx
     healthcheck:
