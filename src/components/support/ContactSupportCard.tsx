@@ -14,7 +14,7 @@ export default function ContactSupportCard() {
         <Headset size={26} weight="regular" />
       </span>
       <div className="contact-support-card-copy">
-        <h3>پشتیبانی زنده ONYX</h3>
+        <h3>پشتیبانی زنده</h3>
         <p>
           برای مشاوره خرید، پیگیری سفارش یا خدمات پس از فروش، همین حالا با کارشناسان ما
           گفتگو کنید. پاسخ‌ها در همین گفتگو برای شما ذخیره می‌شوند.

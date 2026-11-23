@@ -7,19 +7,16 @@ import {
   Heart,
   List,
   MagnifyingGlass,
-  Moon,
   Phone,
   ShoppingBag,
   SquaresFour,
   Storefront,
-  Sun,
   User,
   X,
 } from "@phosphor-icons/react";
 import NotificationBell from "@/components/NotificationBell";
 import SearchOverlay from "@/components/SearchOverlay";
 import Wordmark from "@/components/Wordmark";
-import { useAppearance } from "@/context/AppearanceContext";
 import { useCart } from "@/context/CartContext";
 import { useFavorites } from "@/context/FavoritesContext";
 import { useSession } from "@/context/SessionContext";
@@ -30,24 +27,6 @@ const links = [
   { href: "/#contact", label: "تماس با ما", icon: <Phone size={18} weight="regular" aria-hidden="true" /> },
 ];
 
-function ThemeToggle() {
-  const { theme, setTheme } = useAppearance();
-  const isDark = theme === "dark";
-  return (
-    <button
-      className="icon-button nav-icon-trigger theme-toggle"
-      type="button"
-      onClick={() => setTheme(isDark ? "light" : "dark")}
-      aria-label={isDark ? "فعال کردن پوسته روشن" : "فعال کردن پوسته تیره"}
-    >
-      {isDark ? (
-        <Sun size={19} weight="regular" aria-hidden="true" />
-      ) : (
-        <Moon size={19} weight="regular" aria-hidden="true" />
-      )}
-    </button>
-  );
-}
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -169,7 +148,6 @@ export default function Navbar() {
             >
               <User size={19} weight="regular" aria-hidden="true" />
             </Link>
-            <ThemeToggle />
             <NotificationBell />
           </div>
           <div className="nav-actions-primary">

@@ -145,7 +145,7 @@ export default function HeroSlider() {
   return (
     <section
       className="hero-campaign"
-      aria-label="کمپین‌های عینک ONYX SHOP"
+      aria-label="کمپین‌های عینک"
       aria-roledescription="اسلایدر"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}

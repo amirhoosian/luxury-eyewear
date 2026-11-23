@@ -11,7 +11,7 @@ export default function Footer() {
         <div className="contact-heading">
           <span className="eyebrow">در تماس بمانید</span>
           <h2>
-            با ONYX SHOP <em>صحبت کنید</em>
+            با ما <em>صحبت کنید</em>
           </h2>
           <p>برای انتخاب فریم، همکاری یا پرسش درباره سفارش، پیام خود را برای ما بنویسید.</p>
         </div>

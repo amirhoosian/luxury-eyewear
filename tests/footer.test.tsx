@@ -22,7 +22,7 @@ describe("Footer store identity", () => {
     expect(screen.getAllByText("صاحب فروشگاه: روحیان")).toHaveLength(1);
     expect(screen.getByRole("link", { name: "شماره تماس: 09300690733" })).toHaveAttribute("href", "tel:09300690733");
     expect(screen.getAllByRole("link", { name: "شماره تماس: 09300690733" })).toHaveLength(1);
-    expect(screen.getByRole("heading", { name: /با ONYX SHOP/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /با ما/ })).toBeInTheDocument();
     expect(screen.getByText("تمامی حقوق این فروشگاه محفوظ است.")).toBeInTheDocument();
     expect(screen.getByText("طراحی و توسعه توسط امیرحسین روحیان")).toBeInTheDocument();
   });

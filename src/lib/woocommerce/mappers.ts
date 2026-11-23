@@ -40,10 +40,12 @@ export type WooStoreProduct = {
   is_on_sale?: boolean;
   is_in_stock?: boolean;
   prices?: {
-    price: number | null;
-    regular_price: number | null;
-    sale_price: number | null;
+    price: number | string | null;
+    regular_price: number | string | null;
+    sale_price: number | string | null;
     currency_code?: string;
+    /** Number of decimal places in the store currency (e.g. 2 for IRT). */
+    currency_minor_unit?: number;
   };
   images?: WooStoreImage[];
   categories?: WooStoreTerm[];
@@ -58,11 +60,13 @@ export type WooStoreProduct = {
   variations?: { id: number; attributes: Record<string, string>; }[];
 };
 
-/** Convert a Woo price (minor units as string/number) to a major-unit number. */
-function toNumber(value: number | string | null | undefined): number {
+/** Convert a Woo Store API price (minor units) to a major-unit number. */
+function toNumber(value: number | string | null | undefined, minorUnit = 0): number {
   if (value === null || value === undefined || value === "") return 0;
   const parsed = typeof value === "number" ? value : Number(value);
-  return Number.isFinite(parsed) ? parsed : 0;
+  if (!Number.isFinite(parsed)) return 0;
+  const places = Number.isInteger(minorUnit) && minorUnit > 0 && minorUnit <= 4 ? minorUnit : 0;
+  return parsed / 10 ** places;
 }
 
 function pickAttr(attributes: WooStoreProduct["attributes"], ...names: string[]): string | undefined {
@@ -77,9 +81,10 @@ function pickAttr(attributes: WooStoreProduct["attributes"], ...names: string[])
 }
 
 export function mapStoreProduct(row: WooStoreProduct): Product {
-  const price = toNumber(row.prices?.price);
-  const regular = toNumber(row.prices?.regular_price);
-  const sale = toNumber(row.prices?.sale_price);
+  const minorUnit = row.prices?.currency_minor_unit;
+  const price = toNumber(row.prices?.price, minorUnit);
+  const regular = toNumber(row.prices?.regular_price, minorUnit);
+  const sale = toNumber(row.prices?.sale_price, minorUnit);
   const hasSale = sale > 0 && sale !== regular;
 
   const images = (row.images ?? []).map((image) => image.src).filter(Boolean);

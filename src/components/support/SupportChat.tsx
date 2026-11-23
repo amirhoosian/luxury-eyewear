@@ -251,7 +251,7 @@ export default function SupportChat() {
         <div
           className="onyx-support-panel"
           role="dialog"
-          aria-label="پشتیبانی آنلاین ONYX"
+          aria-label="پشتیبانی آنلاین"
           id="onyx-support-panel"
         >
           <header className="onyx-support-head">
@@ -259,7 +259,7 @@ export default function SupportChat() {
               <Headset size={20} />
             </span>
             <div className="onyx-support-head-text">
-              <strong>پشتیبانی ONYX</strong>
+              <strong>پشتیبانی</strong>
               <span>پاسخگویی به مشتریان</span>
             </div>
             <button
@@ -444,7 +444,7 @@ export default function SupportChat() {
                     >
                       <p>{message.body}</p>
                       <span className="onyx-support-meta">
-                        {message.role === "support" ? "پشتیبانی ONYX" : message.author} ·{" "}
+                        {message.role === "support" ? "پشتیبانی" : message.author} ·{" "}
                         {formatTime(message.date)}
                       </span>
                     </div>

@@ -54,7 +54,7 @@ export default function RegisterForm() {
 
   return (
     <AuthShell
-      title="ساخت حساب ONYX SHOP"
+      title="ایجاد حساب کاربری"
       subtitle="با یک حساب، سفارش‌ها و علاقه‌مندی‌های خود را همراه داشته باشید."
       footer={<span>قبلاً ثبت‌نام کرده‌اید؟ <Link href="/login">وارد شوید</Link></span>}
     >

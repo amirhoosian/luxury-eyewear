@@ -98,7 +98,7 @@ export default function BrandCatalogOverlay({
     >
       <header className="catalog-head shell">
         <div>
-          <span className="eyebrow">ONYX SHOP / کاتالوگ</span>
+          <span className="eyebrow">کاتالوگ</span>
           <h2 id="catalog-title">کاتالوگ <em>برندها</em></h2>
         </div>
         <button className="catalog-close" type="button" onClick={onClose} aria-label="بستن کاتالوگ" ref={closeRef}>
@@ -118,7 +118,7 @@ export default function BrandCatalogOverlay({
         {data && (
           <>
             <div className="catalog-intro">
-              <p>برندها و فریم‌های منتشرشده در فروشگاه ONYX SHOP را مرور کنید.</p>
+              <p>برندها و فریم‌های منتشرشده را مرور کنید.</p>
               <span>{toPersianDigits(data.brands.length)} برند / {toPersianDigits(data.products.length)} فریم</span>
             </div>
 
@@ -126,7 +126,7 @@ export default function BrandCatalogOverlay({
               <section className="catalog-brand" key={brand.slug} aria-labelledby={`brand-${brand.slug}`}>
                 <div className="catalog-brand-head">
                   <div>
-                    <span className="eyebrow">ONYX / BRAND</span>
+                    <span className="eyebrow">BRAND</span>
                     <h3 id={`brand-${brand.slug}`}>{brand.name}</h3>
                   </div>
                   <span className="catalog-brand-count">{toPersianDigits(brand.count)} فریم</span>

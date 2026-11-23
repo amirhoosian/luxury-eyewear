@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import CatalogData from "@/components/catalog/CatalogData";
 
 export const metadata: Metadata = {
-  title: "فروشگاه | ONYX SHOP",
-  description: "کلکسیون کامل عینک‌های آفتابی ONYX SHOP با جستجو و فیلتر دسته‌بندی و برند.",
+  title: "فروشگاه",
+  description: "کلکسیون کامل عینک‌های آفتابی با جستجو و فیلتر دسته‌بندی و برند.",
 };
 
 type ProductsPageProps = {

@@ -21,7 +21,32 @@ const wooSort: Record<ProductSortKey, string> = {
 
 const PER_PAGE_MAX = 48;
 
-function buildQuery(filters: CatalogFilters): Record<string, string | number | boolean> {
+let currencyMinorUnitCache: number | null = null;
+
+/** Reset the cached Store API minor unit (test helper). */
+export function resetWooCurrencyMinorUnitCache(): void {
+  currencyMinorUnitCache = null;
+}
+
+/**
+ * WooCommerce Store API price filters are expressed in the currency's smallest
+ * unit (e.g. 100000 for 1,000 Toman when the currency has 2 decimals). Fetch
+ * a product once to learn `currency_minor_unit`; if the store is empty the
+ * fallback of 0 cannot change any result.
+ */
+async function getCurrencyMinorUnit(): Promise<number> {
+  if (currencyMinorUnitCache !== null) return currencyMinorUnitCache;
+  const { data } = await storeApiRequest<WooStoreProduct[]>("/products", {
+    query: { per_page: 1 },
+    revalidate: 300,
+  }).catch(() => ({ data: [] as WooStoreProduct[] }));
+  const raw = data[0]?.prices?.currency_minor_unit;
+  const unit = typeof raw === "number" && Number.isInteger(raw) && raw >= 0 && raw <= 4 ? raw : 0;
+  currencyMinorUnitCache = unit;
+  return unit;
+}
+
+function buildQuery(filters: CatalogFilters, minorUnit: number): Record<string, string | number | boolean> {
   const perPage = Math.min(Math.max(filters.perPage ?? 12, 1), PER_PAGE_MAX);
   const page = Math.max(filters.page ?? 1, 1);
   const sort = filters.sort ?? "featured";
@@ -35,10 +60,12 @@ function buildQuery(filters: CatalogFilters): Record<string, string | number | b
   if (filters.brand) query.brand = filters.brand;
   if (filters.query?.trim()) query.search = filters.query.trim();
   if (typeof filters.minPrice === "number" && Number.isFinite(filters.minPrice)) {
-    query.min_price = String(Math.max(0, Math.floor(filters.minPrice)));
+    const factor = 10 ** minorUnit;
+    query.min_price = String(Math.max(0, Math.floor(filters.minPrice * factor)));
   }
   if (typeof filters.maxPrice === "number" && Number.isFinite(filters.maxPrice)) {
-    query.max_price = String(Math.max(0, Math.floor(filters.maxPrice)));
+    const factor = 10 ** minorUnit;
+    query.max_price = String(Math.max(0, Math.floor(filters.maxPrice * factor)));
   }
   if (filters.sale) query.on_sale = true;
   if (filters.inStock) query.stock_status = "instock";
@@ -46,7 +73,11 @@ function buildQuery(filters: CatalogFilters): Record<string, string | number | b
 }
 
 export async function listWooProducts(filters: CatalogFilters = {}): Promise<CatalogPage> {
-  const query = buildQuery(filters);
+  const hasPriceFilter =
+    (typeof filters.minPrice === "number" && Number.isFinite(filters.minPrice)) ||
+    (typeof filters.maxPrice === "number" && Number.isFinite(filters.maxPrice));
+  const minorUnit = hasPriceFilter ? await getCurrencyMinorUnit() : 0;
+  const query = buildQuery(filters, minorUnit);
   const perPage = Number(query.per_page);
   const page = Number(query.page);
 

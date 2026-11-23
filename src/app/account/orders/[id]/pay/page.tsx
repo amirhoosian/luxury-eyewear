@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import OrderPaymentPanel from "@/components/account/OrderPaymentPanel";
 
 export const metadata: Metadata = {
-  title: "پرداخت سفارش | ONYX SHOP",
+  title: "پرداخت سفارش",
   robots: { index: false, follow: false },
 };
 

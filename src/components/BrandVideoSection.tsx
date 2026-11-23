@@ -8,7 +8,7 @@ export default async function BrandVideoSection() {
   return (
     <section className="brand-video-section shell" id="brand-film">
       <div className="section-heading brand-video-heading">
-        <div><span className="eyebrow">تصویر برند / ONYX SHOP</span><h2>نگاه ما به <em>فرم</em></h2></div>
+        <div><span className="eyebrow">تصویر برند</span><h2>نگاه ما به <em>فرم</em></h2></div>
         <span className="section-index">۰۲ / ۰۳</span>
       </div>
       <div className="brand-video-layout">
@@ -17,7 +17,7 @@ export default async function BrandVideoSection() {
           <span className="eyebrow">فیلم کوتاه استودیو</span>
           <h3>{video.title}</h3>
           <p>{video.description}</p>
-          <span className="video-meta">۰۱ / روایت ONYX SHOP</span>
+          <span className="video-meta">۰۱ / روایت برند</span>
         </div>
       </div>
     </section>

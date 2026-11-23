@@ -46,6 +46,28 @@ describe("woocommerce product mapping", () => {
     expect(product.inStock).toBe(true);
   });
 
+  it("converts Store API minor units using currency_minor_unit", () => {
+    const product = mapStoreProduct({
+      ...sample,
+      prices: {
+        price: 180000000,
+        regular_price: 180000000,
+        sale_price: 170000000,
+        currency_code: "IRT",
+        currency_minor_unit: 2,
+      },
+    });
+    expect(product.price).toBe(1700000);
+    expect(product.basePrice).toBe(1800000);
+    expect(product.onSale).toBe(true);
+  });
+
+  it("does not convert when currency_minor_unit is absent (legacy major-unit data)", () => {
+    const product = mapStoreProduct(sample);
+    expect(product.price).toBe(1090000);
+    expect(product.basePrice).toBe(1290000);
+  });
+
   it("extracts color swatches from the Color attribute", () => {
     const product = mapStoreProduct(sample);
     expect(product.availableColors).toEqual([{ name: "طلایی", value: "#565a56" }]);

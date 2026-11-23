@@ -129,7 +129,7 @@ export default function NotificationBell() {
           <div className="notification-panel" role="dialog" aria-label="اعلان‌ها">
             <header className="notification-panel-head">
               <div>
-                <span className="notification-panel-eyebrow">ONYX SHOP</span>
+                <span className="notification-panel-eyebrow">اعلان‌ها</span>
                 <h3>اعلان‌ها</h3>
               </div>
               {unread > 0 && <span className="notification-panel-count">{toFaDigits(unread)} خوانده‌نشده</span>}

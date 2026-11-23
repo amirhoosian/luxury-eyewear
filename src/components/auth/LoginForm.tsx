@@ -39,7 +39,7 @@ export default function LoginForm() {
 
   return (
     <AuthShell
-      title="ورود به ONYX SHOP"
+      title="ورود به حساب کاربری"
       subtitle="برای پیگیری سفارش‌ها و علاقه‌مندی‌ها وارد حساب خود شوید."
       footer={
         <>

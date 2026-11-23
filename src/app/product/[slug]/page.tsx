@@ -13,8 +13,8 @@ type ProductPageProps = {
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug).catch(() => undefined);
-  if (!product) return { title: "محصول پیدا نشد | ONYX SHOP" };
-  return { title: `${product.name} | ONYX SHOP`, description: product.description };
+  if (!product) return { title: "محصول پیدا نشد" };
+  return { title: `${product.name}`, description: product.description };
 }
 
 export async function ProductContent({ params }: ProductPageProps) {

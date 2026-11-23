@@ -27,7 +27,6 @@ export default function AuthShell({ title, subtitle, children, footer }: AuthShe
             ۰۱ / ۰۳
           </span>
           <div className="auth-editorial-copy">
-            <span className="eyebrow">ONYX SHOP</span>
             <p className="auth-editorial-title">
               Vision <em>Beyond</em> Limits
             </p>

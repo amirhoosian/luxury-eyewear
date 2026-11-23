@@ -3,7 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import AccountShell from "@/components/account/AccountShell";
 
 export const metadata: Metadata = {
-  title: "حساب کاربری | ONYX SHOP",
+  title: "حساب کاربری",
 };
 
 export default function AccountLayout({ children }: { children: ReactNode }) {

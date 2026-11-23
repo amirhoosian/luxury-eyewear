@@ -35,7 +35,7 @@ import { ProductContent, generateMetadata } from "@/app/product/[slug]/page";
 describe("product route", () => {
   it("generates Persian metadata for a known product", async () => {
     const metadata = await generateMetadata({ params: Promise.resolve({ slug: "sahand-black" }) });
-    expect(metadata.title).toBe("سهند مشکی | ONYX SHOP");
+    expect(metadata.title).toBe("سهند مشکی");
     expect(metadata.description).toContain("فریمی");
   });
 

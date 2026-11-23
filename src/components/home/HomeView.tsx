@@ -20,7 +20,7 @@ export default function HomeView({ products, loadError = false }: HomeViewProps)
       <section className="collection-section shell" id="collection">
         <div className="section-heading collection-heading">
           <div>
-            <span className="eyebrow">جدیدترین‌های ONYX</span>
+            <span className="eyebrow">جدیدترین‌ها</span>
             <h2>
               فریم‌های <em>جدید</em>
             </h2>

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import CheckoutContent from "@/components/checkout/CheckoutContent";
 
 export const metadata: Metadata = {
-  title: "تسویه حساب | ONYX SHOP",
-  description: "تکمیل اطلاعات ارسال و ثبت سفارش در فروشگاه ONYX SHOP.",
+  title: "تسویه حساب",
+  description: "تکمیل اطلاعات ارسال و ثبت سفارش.",
 };
 
 export default function CheckoutPage() {

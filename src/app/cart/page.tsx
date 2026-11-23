@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import CartPageContent from "@/components/cart/CartPageContent";
 
 export const metadata: Metadata = {
-  title: "سبد خرید | ONYX SHOP",
-  description: "سبد خرید شما در فروشگاه ONYX SHOP.",
+  title: "سبد خرید",
+  description: "سبد خرید شما.",
 };
 
 export default function CartPage() {

@@ -22,7 +22,7 @@ type ProductCatalogViewProps = {
 };
 
 const defaultIntro: CatalogIntro = {
-  eyebrow: "فروشگاه ONYX SHOP",
+  eyebrow: "فروشگاه",
   title: "کلکسیون",
   accent: "کامل",
   description: "همه فریم‌های آفتابی و نسخه‌های محدود در یک نگاه.",

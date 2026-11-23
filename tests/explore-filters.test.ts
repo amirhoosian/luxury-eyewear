@@ -7,15 +7,21 @@ vi.mock("@/lib/woocommerce/storeApi", () => ({
   storeApiRequest: requestMock,
 }));
 
-import { listWooProducts } from "@/lib/woocommerce/products";
+import { listWooProducts, resetWooCurrencyMinorUnitCache } from "@/lib/woocommerce/products";
 
 beforeEach(() => {
   requestMock.mockReset();
   requestMock.mockResolvedValue({ data: [], totalPages: 1, totalItems: 0 });
+  resetWooCurrencyMinorUnitCache();
 });
 
 describe("WooCommerce catalog filter wiring", () => {
   it("maps search, category, brand, price range, sale, stock, sort and paging to Store API params", async () => {
+    // First request learns the Store API currency precision (IRT has 2).
+    requestMock
+      .mockResolvedValueOnce({ data: [{ prices: { currency_minor_unit: 2 } }], totalPages: 1, totalItems: 1 })
+      .mockResolvedValueOnce({ data: [], totalPages: 1, totalItems: 0 });
+
     await listWooProducts({
       query: "aviator",
       category: "aviator",
@@ -29,15 +35,15 @@ describe("WooCommerce catalog filter wiring", () => {
       perPage: 24,
     });
 
-    expect(requestMock).toHaveBeenCalledTimes(1);
-    const [path, options] = requestMock.mock.calls[0] as [string, { query: Record<string, unknown> }];
+    expect(requestMock).toHaveBeenCalledTimes(2);
+    const [path, options] = requestMock.mock.calls[1] as [string, { query: Record<string, unknown> }];
     expect(path).toBe("/products");
     expect(options.query).toMatchObject({
       search: "aviator",
       category: "aviator",
       brand: "ray-ban",
-      min_price: "1000",
-      max_price: "5000",
+      min_price: "100000",
+      max_price: "500000",
       on_sale: true,
       stock_status: "instock",
       orderby: "price",

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import ResetPasswordForm from "@/components/auth/ResetPasswordForm";
 
 export const metadata: Metadata = {
-  title: "تعیین رمز جدید | ONYX SHOP",
+  title: "تعیین رمز جدید",
 };
 
 export default function ResetPasswordPage() {

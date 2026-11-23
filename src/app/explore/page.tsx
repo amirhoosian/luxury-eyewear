@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import CatalogData from "@/components/catalog/CatalogData";
 
 export const metadata: Metadata = {
-  title: "کشف کلکسیون | ONYX SHOP",
+  title: "کشف کلکسیون",
   description:
-    "کلکسیون کامل عینک‌های آفتابی ONYX SHOP؛ فیلتر برند، دسته‌بندی، بازه قیمت و مرتب‌سازی.",
+    "کلکسیون کامل عینک‌های آفتابی؛ فیلتر برند، دسته‌بندی، بازه قیمت و مرتب‌سازی.",
 };
 
 type ExplorePageProps = {

@@ -18,7 +18,7 @@ export default function CartPageContent() {
         </header>
         <div className="empty-state">
           <strong>سبد خرید شما خالی است.</strong>
-          <p>از فروشگاه ONYX SHOP فریم مورد علاقه‌تان را انتخاب کنید.</p>
+          <p>فریم مورد علاقه‌تان را انتخاب کنید.</p>
           <Link className="button button-light" href="/products">مشاهده فروشگاه</Link>
         </div>
       </main>

@@ -20,6 +20,7 @@ import "./cart-extras.css";
 import "./visual-redesign.css";
 import "./luxury.css";
 import "./hero-lifestyle.css";
+import "./theme-warm.css";
 
 const vazirmatn = Vazirmatn({
   variable: "--font-vazirmatn",
@@ -49,7 +50,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fa" dir="rtl" className={vazirmatn.variable} data-scroll-behavior="smooth">
+    <html lang="fa" dir="rtl" className={vazirmatn.variable} data-scroll-behavior="smooth" data-theme="light" data-accent="champagne">
       <body>
         <AppearanceProvider>
           <SessionProvider>
