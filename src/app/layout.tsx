@@ -21,7 +21,6 @@ import "./visual-redesign.css";
 import "./luxury.css";
 import "./hero-lifestyle.css";
 import "./theme-warm.css";
-import "./hero-editorial.css";
 import "./storefront-polish.css";
 import "./coming-soon.css";
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Heart,
@@ -28,6 +29,8 @@ const links = [
 
 
 export default function Navbar() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -49,7 +52,7 @@ export default function Navbar() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -71,7 +74,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className={`site-header${isScrolled ? " is-scrolled" : ""}`}>
+    <header className={`site-header${isHome ? " site-header--overlay" : ""}${isScrolled ? " is-scrolled" : ""}`}>
       <div className="shell nav-inner">
         <button
           className="icon-button menu-button"
