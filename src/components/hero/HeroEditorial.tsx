@@ -33,8 +33,8 @@ export default function HeroEditorial() {
               مشاهده کلکسیون
               <ArrowDown size={18} weight="regular" aria-hidden="true" />
             </Link>
-            <Link className="text-link" href="/try-on">
-              تست مجازی عینک
+            <Link className="text-link" href="/#try-on">
+              تست مجازی — به‌زودی
               <ArrowUpRight size={15} weight="regular" aria-hidden="true" />
             </Link>
           </div>

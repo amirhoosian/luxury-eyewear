@@ -1,0 +1,157 @@
+/* ==========================================================================
+   ONYX SHOP — Virtual try-on coming soon
+   A calm, typography-led announcement. No camera, no upload, no fake CTA.
+   ========================================================================== */
+
+.coming-soon-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background:
+    radial-gradient(50% 70% at 50% 8%, rgba(176, 141, 87, 0.12), transparent 68%),
+    linear-gradient(180deg, #f7f5f0 0%, #f1ede6 100%);
+  padding: clamp(66px, 8vw, 104px) 0;
+  text-align: center;
+}
+
+.coming-soon-section::before,
+.coming-soon-section::after {
+  position: absolute;
+  top: 50%;
+  width: clamp(34px, 7vw, 92px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(176, 141, 87, 0.55));
+  content: "";
+}
+
+.coming-soon-section::before {
+  right: clamp(20px, 6vw, 92px);
+}
+
+.coming-soon-section::after {
+  left: clamp(20px, 6vw, 92px);
+  transform: scaleX(-1);
+}
+
+.coming-soon-shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  max-width: 760px;
+  margin-inline: auto;
+  flex-direction: column;
+  align-items: center;
+}
+
+.coming-soon-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid #e3ddd3;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #827a6d;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.coming-soon-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b08d57;
+  box-shadow: 0 0 0 4px rgba(176, 141, 87, 0.12);
+}
+
+.coming-soon-shell .eyebrow {
+  margin-top: 24px;
+  color: #8c6a3f;
+  font-size: 10.5px;
+  letter-spacing: 0.19em;
+}
+
+.coming-soon-shell h2 {
+  margin: 18px 0 20px;
+  color: #242522;
+  font-size: clamp(31px, 5vw, 54px);
+  font-weight: 350;
+  line-height: 1.28;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.coming-soon-shell h2 em {
+  color: #b08d57;
+  font-style: normal;
+}
+
+.coming-soon-description {
+  max-width: 570px;
+  margin: 0;
+  color: #6f675c;
+  font-size: 14.5px;
+  line-height: 2.15;
+  text-wrap: balance;
+  text-align: center;
+}
+
+.coming-soon-support {
+  max-width: 500px;
+  margin: 12px 0 0;
+  color: #827a6d;
+  font-size: 12.5px;
+  line-height: 2;
+}
+
+.coming-soon-rule {
+  width: 54px;
+  height: 1px;
+  margin-top: 30px;
+  background: rgba(176, 141, 87, 0.5);
+}
+
+.coming-soon-note {
+  margin-top: 14px;
+  color: #827a6d;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 760px) {
+  .coming-soon-section {
+    padding: 54px 0 58px;
+  }
+
+  .coming-soon-section::before,
+  .coming-soon-section::after {
+    display: none;
+  }
+
+  .coming-soon-shell h2 {
+    font-size: clamp(28px, 8vw, 38px);
+    line-height: 1.32;
+  }
+
+  .coming-soon-description {
+    font-size: 13.5px;
+    line-height: 2.05;
+  }
+
+  .coming-soon-support {
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 420px) {
+  .coming-soon-shell h2 {
+    font-size: 27px;
+  }
+
+  .coming-soon-status {
+    font-size: 9.5px;
+  }
+}

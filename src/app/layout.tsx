@@ -23,6 +23,7 @@ import "./hero-lifestyle.css";
 import "./theme-warm.css";
 import "./hero-editorial.css";
 import "./storefront-polish.css";
+import "./coming-soon.css";
 
 const vazirmatn = Vazirmatn({
   variable: "--font-vazirmatn",

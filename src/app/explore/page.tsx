@@ -46,7 +46,7 @@ export default function ExplorePage({ searchParams }: ExplorePageProps) {
             title: "چشم‌انداز",
             accent: "شما",
             description: "مجموعه‌ای منتخب از فریم‌های آفتابی؛ برای هر نگاه، یک قاب. پیش از انتخاب، سبک خود را در تست مجازی ببینید.",
-            cta: { href: "/try-on", label: "شروع تست مجازی" },
+            cta: { href: "/#try-on", label: "تست مجازی — به‌زودی" },
           }}
         />
       </Suspense>

@@ -1,23 +1,11 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import TryOnStudio from "@/components/tryon/TryOnStudio";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "تست مجازی",
-  description: "پیش‌نمایش نمایشی فریم‌ها روی تصویر شما؛ نسخه هوشمند در حال توسعه است.",
-};
-
-export default function TryOnPage() {
-  return (
-    <main className="tryon-page shell">
-      <header className="page-heading">
-        <span className="eyebrow">در حال توسعه</span>
-        <h1>تست مجازی <em>فریم‌ها</em></h1>
-        <p>با دوربین یا یک عکس، پیش‌نمایش نمایشی فریم را ببینید.</p>
-      </header>
-      <Suspense fallback={<p className="form-message" role="status">در حال بارگذاری تست مجازی…</p>}>
-        <TryOnStudio />
-      </Suspense>
-    </main>
-  );
+/**
+ * The public virtual try-on studio is temporarily unavailable.
+ * Keep the implementation (`src/components/tryon/TryOnStudio.tsx`) for a future
+ * release, but send visitors to the Coming Soon announcement instead of
+ * exposing a broken camera experience.
+ */
+export default function TryOnPage(): never {
+  redirect("/#try-on");
 }

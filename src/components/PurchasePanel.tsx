@@ -59,7 +59,7 @@ export default function PurchasePanel({ product }: { product: Product }) {
         </button>
       </div>
       {feedback && <p className={feedback.kind === "error" ? "form-error" : "success-message"} role={feedback.kind === "error" ? "alert" : "status"}>{feedback.text}</p>}
-      <Link className="try-on-button" href={`/try-on?product=${product.slug}&name=${encodeURIComponent(product.name)}`}>تست زنده روی صورت <ArrowUpRight size={19} weight="regular" aria-hidden="true" /></Link>
+      <Link className="try-on-button" href={`/try-on?product=${product.slug}&name=${encodeURIComponent(product.name)}`}>تست مجازی — به‌زودی <ArrowUpRight size={19} weight="regular" aria-hidden="true" /></Link>
     </>
   );
 }

@@ -4,7 +4,7 @@ import HomeCatalog from "@/components/home/HomeCatalog";
 
 import CatalogOverlayProvider from "@/components/home/CatalogOverlayProvider";
 import HeroEditorial from "@/components/hero/HeroEditorial";
-import TryOnTeaser from "@/components/TryOnTeaser";
+import ComingSoonTryOn from "@/components/ComingSoonTryOn";
 import TrustBenefits from "@/components/TrustBenefits";
 
 export default function Home() {
@@ -22,7 +22,7 @@ export default function Home() {
         >
           <HomeCatalog />
         </Suspense>
-        <TryOnTeaser />
+        <ComingSoonTryOn />
         <EditorialBanner />
       </div>
     </CatalogOverlayProvider>

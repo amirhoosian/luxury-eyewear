@@ -31,7 +31,7 @@ export default function Footer() {
           <Link href="/products">همه عینک‌های آفتابی</Link>
           <Link href="/explore">کشف کلکسیون</Link>
           <Link href="/#collection">کلکسیون جدید</Link>
-          <Link href="/try-on">تست مجازی</Link>
+          <Link href="/#try-on">تست مجازی — به‌زودی</Link>
         </div>
 
         <div className="footer-column">
