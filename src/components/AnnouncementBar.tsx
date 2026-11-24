@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
 import { ArrowUpRight, Megaphone, X } from "@phosphor-icons/react";
 import type { AdminAnnouncement } from "@/types/admin";
 import { sortAnnouncements } from "@/lib/announcements";
@@ -13,8 +12,6 @@ const DISMISS_KEY = "onyx_announcement_dismissed";
  * WordPress-backed `onyx/v1` API and lets visitors dismiss them per browser.
  */
 export default function AnnouncementBar() {
-  const pathname = usePathname();
-  const isHome = pathname === "/";
   const [items, setItems] = useState<AdminAnnouncement[]>([]);
   const [dismissed, setDismissed] = useState<string[]>(() => {
     if (typeof window === "undefined") return [];
@@ -72,7 +69,7 @@ export default function AnnouncementBar() {
   };
 
   return (
-    <div className={`onyx-announcement-bar${isHome ? " onyx-announcement-bar--overlay" : ""} style-${item.style ?? "default"}`} role="region" aria-label="اعلان فروشگاه">
+    <div className={`onyx-announcement-bar style-${item.style ?? "default"}`} role="region" aria-label="اعلان فروشگاه">
       <span className="onyx-announcement-icon" aria-hidden="true"><Megaphone size={16} weight="regular" /></span>
       {item.image && (
         // eslint-disable-next-line @next/next/no-img-element

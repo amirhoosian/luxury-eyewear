@@ -1,0 +1,174 @@
+/* ==========================================================================
+   ONYX SHOP — Storefront polish
+   Footer wordmark, arrow-link alignment, trust strip, try-on editorial visual.
+   Loaded last so these refinements win the cascade.
+   ========================================================================== */
+
+/* ----------------------------- footer logo ------------------------------- */
+.footer-wordmark {
+  display: inline-flex;
+  align-items: center;
+  color: #242522;
+}
+
+.footer-wordmark-text {
+  display: inline-block;
+  color: #242522;
+  font-family: var(--font-vazirmatn), sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  direction: ltr;
+  text-transform: uppercase;
+}
+
+/* --------------------------- text + arrow links -------------------------- */
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.text-link svg,
+.button svg,
+.try-on-button svg {
+  flex: 0 0 auto;
+}
+
+/* ------------------------------ trust strip ------------------------------ */
+.trust-strip {
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: #f1ede6;
+}
+
+.trust-strip-inner {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 3vw, 38px);
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.trust-item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 11px;
+}
+
+.trust-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  border: 1px solid #e3ddd3;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #8c6a3f;
+}
+
+.trust-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.trust-copy strong {
+  color: #242522;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.trust-copy small {
+  color: #827a6d;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+/* --------------------------- try-on editorial ---------------------------- */
+.try-on-visual {
+  position: relative;
+  display: block;
+  min-height: 0;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid #e3ddd3;
+  border-radius: 2px;
+  background: #e8e4dc;
+}
+
+.try-on-editorial {
+  position: absolute;
+  inset: 0;
+}
+
+.try-on-editorial-image {
+  object-fit: cover;
+  object-position: center 32%;
+}
+
+.try-on-editorial-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 58%, rgba(36, 37, 34, 0.42) 100%);
+}
+
+.try-on-editorial-caption {
+  position: absolute;
+  bottom: 13px;
+  left: 15px;
+  z-index: 2;
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+}
+
+@media (max-width: 760px) {
+  .trust-strip-inner {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding-top: 13px;
+    padding-bottom: 13px;
+  }
+
+  .trust-item + .trust-item {
+    padding-top: 10px;
+    border-top: 1px solid rgba(36, 37, 34, 0.08);
+  }
+
+  .try-on-visual {
+    aspect-ratio: 4 / 3;
+    max-height: 360px;
+  }
+}
+
+@media (max-width: 560px) {
+  .footer-wordmark-text {
+    font-size: 18px;
+  }
+
+  .trust-icon {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  .trust-copy strong {
+    font-size: 11.5px;
+  }
+
+  .trust-copy small {
+    font-size: 9.5px;
+  }
+
+  .try-on-visual {
+    aspect-ratio: 4 / 3;
+    max-height: 310px;
+  }
+}

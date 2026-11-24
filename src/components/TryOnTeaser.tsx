@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { ArrowUpRight, Sparkle } from "@phosphor-icons/react";
+import { ArrowUpRight } from "@phosphor-icons/react";
 
 export default function TryOnTeaser() {
   const [email, setEmail] = useState("");
@@ -56,15 +57,16 @@ export default function TryOnTeaser() {
       </div>
 
       <div className="try-on-visual" aria-hidden="true">
-        <div className="try-on-scan">
-          <span className="try-on-scan-frame try-on-scan-frame--left" />
-          <span className="try-on-scan-frame try-on-scan-frame--right" />
-          <span className="try-on-scan-bridge" />
-          <span className="try-on-scan-dot try-on-scan-dot--a" />
-          <span className="try-on-scan-dot try-on-scan-dot--b" />
-          <span className="try-on-scan-dot try-on-scan-dot--c" />
-          <span className="try-on-scan-line" />
-          <Sparkle className="try-on-scan-sparkle" size={28} weight="thin" />
+        <div className="try-on-editorial">
+          <Image
+            className="try-on-editorial-image"
+            src="/images/hero/onyx-campaign-hero.jpg"
+            alt=""
+            fill
+            sizes="(max-width: 560px) 92vw, 46vw"
+          />
+          <span className="try-on-editorial-shade" />
+          <span className="try-on-editorial-caption">ONYX / VIRTUAL TRY-ON</span>
         </div>
       </div>
     </section>

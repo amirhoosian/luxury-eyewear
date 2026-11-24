@@ -3,17 +3,23 @@ import EditorialBanner from "@/components/home/EditorialBanner";
 import HomeCatalog from "@/components/home/HomeCatalog";
 
 import CatalogOverlayProvider from "@/components/home/CatalogOverlayProvider";
-import HeroVideo from "@/components/hero/HeroVideo";
+import HeroEditorial from "@/components/hero/HeroEditorial";
 import TryOnTeaser from "@/components/TryOnTeaser";
+import TrustBenefits from "@/components/TrustBenefits";
 
 export default function Home() {
   return (
     <CatalogOverlayProvider>
-      <Suspense fallback={<div className="hero-campaign hero-campaign--loading" aria-hidden="true" />}>
-        <HeroVideo />
-      </Suspense>
+      <HeroEditorial />
+      <TrustBenefits />
       <div className="page-flow">
-        <Suspense fallback={<div className="collection-section shell"><p className="form-message" role="status">در حال خواندن کلکسیون…</p></div>}>
+        <Suspense
+          fallback={
+            <div className="collection-section shell">
+              <p className="form-message" role="status">در حال خواندن کلکسیون…</p>
+            </div>
+          }
+        >
           <HomeCatalog />
         </Suspense>
         <TryOnTeaser />

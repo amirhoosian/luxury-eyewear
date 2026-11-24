@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import ContactSupportCard from "@/components/support/ContactSupportCard";
 import { storeInformation } from "@/data/store";
 import { brand } from "@/lib/brand";
@@ -21,8 +20,7 @@ export default function Footer() {
       <section className="shell footer-grid footer-grid--lux" aria-label="اطلاعات فروشگاه">
         <div className="footer-column footer-brand">
           <Link className="wordmark footer-wordmark" href="/" aria-label="ONYX SHOP، صفحه اصلی">
-            <Image className="footer-logo footer-logo-dark" src="/onyx-logo.svg" alt="" aria-hidden="true" width={180} height={45} />
-            <Image className="footer-logo footer-logo-light" src="/onyx-logo-light.svg" alt="" aria-hidden="true" width={180} height={45} />
+            <span className="footer-wordmark-text" dir="ltr">ONYX SHOP</span>
           </Link>
           <p className="footer-tagline">Vision Beyond Limits</p>
           <p className="footer-note">فرم‌هایی برای نگاه کردن، ماندن و به یاد آوردن.</p>
